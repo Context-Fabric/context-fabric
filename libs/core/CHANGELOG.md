@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-12-01
+
 ### Changed
 - The `.cfm` cache format is now version 2 (`.cfm/2/`). Caches of version 1 are ignored and compiled again on the first load; the old `.cfm/1/` directory can be deleted
 
