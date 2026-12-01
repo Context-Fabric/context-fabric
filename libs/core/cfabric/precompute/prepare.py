@@ -17,6 +17,7 @@ import collections
 import functools
 import array
 from collections.abc import Callable
+import logging
 from typing import TYPE_CHECKING, Any
 
 from cfabric.utils.helpers import itemize
@@ -849,6 +850,39 @@ def sectionsFromApi(
             sec2.setdefault(n0, {}).setdefault(heading1, {})[heading2] = n2
 
     return dict(sec1=sec1, sec2=sec2, seqFromNode=seqFromNode, nodeFromSeq=nodeFromSeq)
+
+
+def structureFromApi(
+    api: Api,
+    structureTypes: list[str] | tuple[str, ...],
+    structureFeats: list[str] | tuple[str, ...],
+) -> StructureResult | NoStructureResult:
+    """Compute structure data from a loaded API.
+
+    The counterpart of `sectionsFromApi` for `structure`: used when loading
+    from .cfm format, where the raw data that `structure` expects is not
+    at hand. It feeds `structure` the same data, taken from the API.
+    """
+    F = api.F
+    Fs = api.Fs
+    maxSlot = F.otype.maxSlot
+    maxNode = F.otype.maxNode
+    slotType = F.otype.slotType
+    fOtype = F.otype.v
+    otypeData = tuple(fOtype(n) for n in range(maxSlot + 1, maxNode + 1))
+    # Row i of the levUp data holds the embedders of node i + 1, as in `structure`.
+    levUp = api.C.levUp.data
+    sFeats = [dict(Fs(f).items()) for f in structureFeats]
+    return structure(
+        lambda *a, **k: None,
+        lambda msg, *a, **k: logging.getLogger(__name__).warning(msg),
+        (otypeData, maxSlot, maxNode, slotType),
+        (None,),
+        {"structureTypes": ",".join(structureTypes)},
+        api.C.rank.data,
+        levUp,
+        *sFeats,
+    )
 
 
 def structure(

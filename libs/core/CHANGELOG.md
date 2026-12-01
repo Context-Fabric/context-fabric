@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The `.cfm` cache format is now version 2 (`.cfm/2/`). Caches of version 1 are ignored and compiled again on the first load; the old `.cfm/1/` directory can be deleted
+
 ### Fixed
+- A corpus loaded from its `.cfm` cache now answers as when loaded from `.tf` files (#15, #33):
+  - an explicit `-1` in an integer node feature was read back as missing (`None`, left out of `items()` and `freqList()`), e.g. BHSA `dist`, Old Babylonian `repeat`; missing values are now stored as the smallest int32
+  - `E.<edge>.b()` raised `AttributeError: 'tuple' object has no attribute 'tolist'` for edges without values (BHSA `mother`, `functional_parent`, `distributional_parent`)
+  - the section structure (`T.top`, `T.structure`, `T.headingFromNode`, `T.nodeFromHeading`) was missing
+  - `E.<edge>.f/t/b`, edge `items()` and `F.<int feature>.items()` returned numpy scalars instead of `int`
 - `T.sectionFeatureTypes` was `str` for every level on the first load of a corpus (from `.tf` files, before the `.cfm` cache exists), so numeric chapters and verses could not be looked up from references like `Genesis 1:1` in that session
 - `S.search` / `S.fetch` docstrings had the generator-vs-tuple behaviour of `limit` the wrong way round
 

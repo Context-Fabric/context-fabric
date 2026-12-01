@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from cfabric.core.config import MISSING_INT
+
 if TYPE_CHECKING:
     from numpy.typing import NDArray
 
@@ -395,10 +397,10 @@ class IntFeatureArray:
     ----------
     values : np.ndarray
         Array of integer values (dtype=int32)
-        MISSING (-1) indicates no value
+        MISSING (the smallest int32) indicates no value
     """
 
-    MISSING = -1
+    MISSING = MISSING_INT
 
     def __init__(self, values: NDArray[np.int32]) -> None:
         """
@@ -477,7 +479,7 @@ class IntFeatureArray:
         valid_indices = np.where(mask)[0]
 
         for idx in valid_indices:
-            node = idx + 1  # Convert 0-indexed to 1-indexed
+            node = int(idx) + 1  # Convert 0-indexed to 1-indexed
             yield (node, int(self.values[idx]))
 
     def to_dict(self) -> dict[int, int]:

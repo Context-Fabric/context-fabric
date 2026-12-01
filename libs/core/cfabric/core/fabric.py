@@ -50,6 +50,7 @@ from cfabric.precompute.prepare import (
     sections,
     sectionsFromApi,
     structure,
+    structureFromApi,
 )
 from cfabric.features.computed import (
     Computed,
@@ -1345,6 +1346,14 @@ class Fabric:
             sections_data = sectionsFromApi(api, self.sectionTypes, self.sectionFeats)
             if sections_data is not None:
                 setattr(api.C, 'sections', Computed(api, sections_data))
+        if self.structureOK:
+            structure_data = structureFromApi(
+                api, self.structureTypes, self.structureFeats
+            )
+            if structure_data[0] is not None:
+                setattr(api.C, 'structure', Computed(api, structure_data))
+            else:
+                self.structureOK = False
         addText(api)
         addSearch(api, self.silent)
 
