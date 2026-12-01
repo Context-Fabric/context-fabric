@@ -85,7 +85,7 @@ class CSRArray:
 
     def __getitem__(self, i: int) -> tuple[int, ...]:
         """Get data for row i as tuple."""
-        return tuple(self.data[self.indptr[i]:self.indptr[i + 1]])
+        return tuple(self.data[self.indptr[i]:self.indptr[i + 1]].tolist())
 
     def get_as_tuple(self, i: int) -> tuple[int, ...]:
         """Get data for row i as tuple (alias for __getitem__)."""
@@ -238,7 +238,10 @@ class CSRArrayWithValues(CSRArray):
     def __getitem__(self, i: int) -> tuple[tuple[int, ...], tuple[Any, ...]]:
         """Get (indices, values) for row i as tuples."""
         start, end = self.indptr[i], self.indptr[i + 1]
-        return tuple(self.indices[start:end]), tuple(self.values[start:end])
+        return (
+            tuple(self.indices[start:end].tolist()),
+            tuple(self.values[start:end].tolist()),
+        )
 
     def get_as_dict(self, i: int) -> dict[int, Any]:
         """Get as {index: value} dict for row i."""

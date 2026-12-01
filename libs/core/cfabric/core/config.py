@@ -146,8 +146,12 @@ SEARCH_FAIL_FACTOR = 4
 # CFM (Context Fabric Mmap) Format Constants
 # ============================================================================
 
-CFM_VERSION = "1"
+CFM_VERSION = "2"
 """Memory-mapped format version.
+
+Version 2 (context-fabric 0.5.9) stores missing integer node values as
+`MISSING_INT` instead of -1, so that -1 survives compilation. Caches of
+version 1 are ignored and compiled again.
 
 The .cfm format stores features as memory-mapped numpy arrays for:
 - Shared memory across async workers
@@ -169,8 +173,11 @@ TYPE_DTYPE = 'uint8'
 """Dtype for node type indices (supports up to 255 types)."""
 
 # Sentinel values for missing data
-MISSING_INT = -1
-"""Sentinel for missing integer feature values."""
+MISSING_INT = -(2**31)
+"""Sentinel for missing integer feature values (the smallest int32).
+
+Not -1: corpora use -1 as a real value (BHSA `dist`, Old Babylonian `repeat`).
+"""
 
 MISSING_STR_INDEX = 0xFFFFFFFF
 """Sentinel for missing string feature indices."""

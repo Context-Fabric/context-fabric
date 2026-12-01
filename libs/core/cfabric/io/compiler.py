@@ -84,7 +84,7 @@ class Compiler:
     Usage
     -----
     compiler = Compiler(source_dir='/path/to/tf/files')
-    success = compiler.compile(output_dir='/path/to/output/.cfm/1/')
+    success = compiler.compile(output_dir='/path/to/output/.cfm/2/')
 
     Parameters
     ----------

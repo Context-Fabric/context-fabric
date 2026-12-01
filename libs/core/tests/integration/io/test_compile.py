@@ -5,6 +5,7 @@ import tempfile
 import shutil
 from pathlib import Path
 from cfabric.core import Fabric
+from cfabric.core.config import CFM_VERSION
 from cfabric.io.compiler import Compiler, compile_corpus
 
 
@@ -26,7 +27,7 @@ class TestCompiler:
         success = compiler.compile()
 
         assert success
-        cfm_path = mini_corpus_copy / '.cfm' / '1'
+        cfm_path = mini_corpus_copy / '.cfm' / CFM_VERSION
         assert cfm_path.exists()
         assert (cfm_path / 'meta.json').exists()
         assert (cfm_path / 'warp').is_dir()
@@ -39,7 +40,7 @@ class TestCompiler:
         compiler = Compiler(str(mini_corpus_copy))
         compiler.compile()
 
-        warp_dir = mini_corpus_copy / '.cfm' / '1' / 'warp'
+        warp_dir = mini_corpus_copy / '.cfm' / CFM_VERSION / 'warp'
         assert (warp_dir / 'otype.npy').exists()
         assert (warp_dir / 'otype_types.json').exists()
         assert (warp_dir / 'oslots_indptr.npy').exists()
@@ -50,7 +51,7 @@ class TestCompiler:
         compiler = Compiler(str(mini_corpus_copy))
         compiler.compile()
 
-        computed_dir = mini_corpus_copy / '.cfm' / '1' / 'computed'
+        computed_dir = mini_corpus_copy / '.cfm' / CFM_VERSION / 'computed'
         assert (computed_dir / 'rank.npy').exists()
         assert (computed_dir / 'order.npy').exists()
         assert (computed_dir / 'levels.json').exists()
@@ -75,7 +76,7 @@ class TestCompileCorpus:
         success = compile_corpus(str(mini_corpus_copy))
 
         assert success
-        assert (mini_corpus_copy / '.cfm' / '1' / 'meta.json').exists()
+        assert (mini_corpus_copy / '.cfm' / CFM_VERSION / 'meta.json').exists()
 
 
 class TestFabricCompile:
@@ -102,7 +103,7 @@ class TestFabricCompile:
         success = TF.compile()
 
         assert success
-        assert (test_dir / '.cfm' / '1' / 'meta.json').exists()
+        assert (test_dir / '.cfm' / CFM_VERSION / 'meta.json').exists()
 
 
 class TestLoadCfm:
