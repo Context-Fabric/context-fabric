@@ -45,7 +45,8 @@ dev = [
     "pytest-cov",
     "ruff",
 ]
-mcp = ["cfabric-mcp>=0.1.0"]
+mcp = ["cfabric-mcp>=0.1.9"]
+explorer = ["cfabric-browser[window]>=0.1.2"]
 benchmarks = ["cfabric-benchmarks>=0.1.0"]
 docs = [
     "griffe>=1.0",

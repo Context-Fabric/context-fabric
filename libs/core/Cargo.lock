@@ -47,7 +47,7 @@ checksum = "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801"
 
 [[package]]
 name = "context_fabric_core"
-version = "0.6.0-rc.1"
+version = "0.6.0"
 dependencies = [
  "memmap2",
  "mimalloc",

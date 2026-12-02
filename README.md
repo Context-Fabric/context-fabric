@@ -69,7 +69,7 @@ The server provides 10 tools for discovery, search, and data access—designed f
   caccht-explorer                         # start it
   ```
 
-  For faster searching, also install the Rust core, still a release candidate: `pip install --pre "context-fabric==0.6.0rc1"`.
+  Or with the core and the MCP server in one go: `pip install "context-fabric[explorer,mcp]"`. From context-fabric 0.6.0 on, the core is the Rust one, which searches several times faster.
 
 → [Guide to CACCHT Explorer](https://caccht.github.io/explorer/) · [Explorer README](libs/explorer/README.md) (options, API, development)
 
