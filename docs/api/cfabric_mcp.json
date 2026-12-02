@@ -773,7 +773,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(, Api)]"
+                "type": "tuple[(, Any)]"
               },
               "decorators": []
             },
@@ -801,7 +801,7 @@
                 }
               ],
               "returns": {
-                "type": "Api"
+                "type": "Any"
               },
               "decorators": []
             },
@@ -955,7 +955,7 @@
           "attributes": {
             "_corpora": {
               "name": "_corpora",
-              "type": "dict[(str, tuple[(, Api)])]",
+              "type": "dict[(str, tuple[(, Any)])]",
               "docstring": {
                 "summary": "",
                 "description": "",
@@ -1016,9 +1016,9 @@
       },
       "modules": {},
       "aliases": {
-        "Api": {
-          "name": "Api",
-          "target": "cfabric.core.api.Api"
+        "Any": {
+          "name": "Any",
+          "target": "typing.Any"
         },
         "CorpusInfo": {
           "name": "CorpusInfo",
@@ -1035,10 +1035,6 @@
         "PathLike": {
           "name": "PathLike",
           "target": "os.PathLike"
-        },
-        "TYPE_CHECKING": {
-          "name": "TYPE_CHECKING",
-          "target": "typing.TYPE_CHECKING"
         },
         "annotations": {
           "name": "annotations",
@@ -2225,8 +2221,8 @@
               },
               "decorators": [
                 {
-                  "endlineno": 90,
-                  "lineno": 90,
+                  "endlineno": 88,
+                  "lineno": 88,
                   "value": {
                     "cls": "ExprName",
                     "member": null,
@@ -2486,6 +2482,34 @@
           ],
           "returns": {
             "type": "dict[(str, Any)]"
+          },
+          "decorators": []
+        },
+        "_template_errors": {
+          "name": "_template_errors",
+          "kind": "function",
+          "signature": "(search_api: Any, template: str)",
+          "docstring": {
+            "summary": "Study `template`; its error messages when it is bad, else `None`.",
+            "description": "Study `template`; its error messages when it is bad, else `None`.\n\nThe syntax and semantic errors come from `S.exe`, one per line. Errors\nthat Text-Fabric reports outside those lists (a template without atoms,\nor atoms not connected by relations) come from the `SearchTemplateError`\nthat fetching the bad template raises.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "search_api",
+              "type": "Any",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "template",
+              "type": "str",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "list[str] | None"
           },
           "decorators": []
         },
@@ -2934,8 +2958,8 @@
           },
           "decorators": [
             {
-              "endlineno": 34,
-              "lineno": 34,
+              "endlineno": 35,
+              "lineno": 35,
               "value": {
                 "cls": "ExprName",
                 "member": null,
@@ -2950,10 +2974,6 @@
         "Any": {
           "name": "Any",
           "target": "typing.Any"
-        },
-        "Api": {
-          "name": "Api",
-          "target": "cfabric.core.api.Api"
         },
         "CachedSearchResult": {
           "name": "CachedSearchResult",
@@ -2979,9 +2999,9 @@
           "name": "NodeInfo",
           "target": "cfabric.results.NodeInfo"
         },
-        "TYPE_CHECKING": {
-          "name": "TYPE_CHECKING",
-          "target": "typing.TYPE_CHECKING"
+        "SearchTemplateError": {
+          "name": "SearchTemplateError",
+          "target": "cfabric.SearchTemplateError"
         },
         "_corpus_manager": {
           "name": "_corpus_manager",
