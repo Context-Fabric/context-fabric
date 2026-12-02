@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.0] - Unreleased (release candidate 0.6.0rc1) ([ck])
+## [0.6.0] - Unreleased (release candidate 0.6.0rc1, 2026-10-15) ([ck])
 
 The core engine is rewritten in Rust and ships as a compiled extension
 (`cfabric._core`, built with PyO3 and maturin). Every query is served from a
@@ -24,6 +24,7 @@ and for performance figures.
 - The package version comes from `Cargo.toml`.
 
 ### Added
+- Extras `explorer` (CACCHT Explorer, `cfabric-browser[window]`) and `mcp` (now `cfabric-mcp>=0.1.9`): `pip install "context-fabric[explorer,mcp]"`.
 - `Fabric.compile(path)` and `Fabric.openMapped(path)` to build and open a cache explicitly.
 - Batch calls: `F.<feature>.vs` / `vs_array`, `L.u_many` / `L.d_many`, `T.text_many`.
 - Text-Fabric API surface: the `api` aliases (`Feature`, `FeatureString`, `AllFeatures`, `Locality`, ..., `loadLog`), `api.TF`, `ignored`, and an `api` back-reference on every member; the `TF.info` / `warning` / `error` / `indent` / `setSilent` messages; `TF.api`, `clearCache`, `featureSets`, `features`, `featuresRequested` / `featuresIgnored`; `T.text(func=, explain=, **kwargs)`, `T.<section0>Name` / `T.<section0>Node`, `T.config`, `T.defaultFormats`, `T.splitFormat`, `T.headings`, `T.up` / `T.down`; `F.otype.all` / `support` / `sInterval`, `N.sortKeyChunk` / `makeSortKeyChunk`; `C.levUp`, `C.levDown`, `C.sections`, `C.characters`, `C.boundary`, `C.structure`; `sets=` and `shallow=` in search; `TF.save` writes `.tf` files that Text-Fabric loads; corpora composed from several locations or modules.
@@ -32,6 +33,7 @@ and for performance figures.
 - `describe_text_formats` (the MCP `get_text_formats` tool) pairs `-orig-` formats with `-translit-` transliterations as well as `-trans-` ones, so N1904 reports its pairs.
 
 ### Fixed
+- The faults of 0.5.8's reused `.cfm` cache, fixed in 0.5.9 (#15, #33), do not occur: a reused `.cfr` cache keeps an explicit `-1` as a value (node and edge features), `E.<edge>.b` works, the section structure is there, and values are `int`s (`tests/python/test_cache_roundtrip.py`).
 - Results follow Text-Fabric on BHSA: the 34 reference ETCBC queries return Text-Fabric's result sets, and public-API values and return types are compared with Text-Fabric 13.0.19 on BHSA, N1904 and BANKS (`tests/parity`).
 - `L.i` returns nodes in canonical order.
 - Search: operator-prefixed atom lines (`< w`, `<: w`, `:> w`, `=: w`, `:= w`, `:k> w`) relate siblings as in Text-Fabric; quantifiers run as one sub-search with set algebra; `f*` imposes no condition; edge value conditions `-f>n>`, `-f<n>`, `-f#>`, `-f*>` work and `-f#v>` admits edges without a value; `limit=0` or a negative limit falls back to the fail limit; `S.study()` followed by `S.fetch()` works.
@@ -46,6 +48,20 @@ and for performance figures.
 ### Removed
 - `cfabric.NodeList` and `cfabric.SearchResult` (no remaining users; `NodeInfo`, `FeatureInfo` and `CorpusInfo` stay).
 - `cfabric.download(compiled_only=True)`: it fetched `.cfm` caches, which this release cannot read; caches are built locally.
+
+## [0.5.9] - 2026-12-01
+
+### Changed
+- The `.cfm` cache format is now version 2 (`.cfm/2/`). Caches of version 1 are ignored and compiled again on the first load; the old `.cfm/1/` directory can be deleted
+
+### Fixed
+- A corpus loaded from its `.cfm` cache now answers as when loaded from `.tf` files (#15, #33):
+  - an explicit `-1` in an integer node feature was read back as missing (`None`, left out of `items()` and `freqList()`), e.g. BHSA `dist`, Old Babylonian `repeat`; missing values are now stored as the smallest int32
+  - `E.<edge>.b()` raised `AttributeError: 'tuple' object has no attribute 'tolist'` for edges without values (BHSA `mother`, `functional_parent`, `distributional_parent`)
+  - the section structure (`T.top`, `T.structure`, `T.headingFromNode`, `T.nodeFromHeading`) was missing
+  - `E.<edge>.f/t/b`, edge `items()` and `F.<int feature>.items()` returned numpy scalars instead of `int`
+- `T.sectionFeatureTypes` was `str` for every level on the first load of a corpus (from `.tf` files, before the `.cfm` cache exists), so numeric chapters and verses could not be looked up from references like `Genesis 1:1` in that session
+- `S.search` / `S.fetch` docstrings had the generator-vs-tuple behaviour of `limit` the wrong way round
 
 ## [0.5.8] - 2026-10-14
 

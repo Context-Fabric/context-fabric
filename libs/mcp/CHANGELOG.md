@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A bad search template returns Text-Fabric's messages from context-fabric's template check, including templates whose atoms are not connected by relations or that have no atoms, which Text-Fabric reports outside `S.exe.badSyntax` / `badSemantics`
 - Searches without a positive limit stop at Text-Fabric's fail limit of `4 * maxNode` results, so a runaway template no longer exhausts memory
 
+### Added
+- The fix and `tools.using(registry)` of 0.1.9
+
+## [0.1.9] - 2026-11-04
+
+### Fixed
+- `search_syntax_guide("quantifiers")` explained `/where/ … /have/` as "contains both": an atom under `/have/` is a new one, so its example found the clauses in which every verb has some noun beside it, including all clauses without a verb (63,877 in the BHSA, against 45,896 with both). It now names the atom in `/where/` and refers to it in `/have/`, and gives "both" as two `/with/` blocks.
+
+### Added
+- `tools.using(registry)`: run the tools on another registry of corpora (anything with `get`, `get_api`, `list_corpora` and `current`, like `CorpusManager`) for the duration of a block (a context variable, safe across threads), so that the browser can offer the same tools on its own corpora; without it they work on the server's own corpora, as before
+
 ## [0.1.8] - 2026-10-14
 
 ### Added
