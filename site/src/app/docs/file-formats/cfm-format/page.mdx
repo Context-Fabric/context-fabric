@@ -22,7 +22,7 @@ corpus/
 ├── word.tf
 ├── ...
 └── .cfm/
-    └── 1/                        # Format version
+    └── 2/                        # Format version
         ├── meta.json             # Corpus metadata
         ├── warp/                 # Core structural features
         │   ├── otype.npy
@@ -52,7 +52,7 @@ The `meta.json` file contains corpus-level information:
 
 ```json
 {
-  "cfm_version": "1",
+  "cfm_version": "2",
   "source": "bhsa",
   "max_slot": 426584,
   "max_node": 1446801,
@@ -75,12 +75,12 @@ Integer node features are stored as dense NumPy arrays:
 - **File**: `features/{name}.npy`
 - **Type**: `int32`
 - **Size**: One element per node
-- **Missing values**: Sentinel value `-1`
+- **Missing values**: Sentinel value `-2147483648` (the smallest `int32`), so that `-1` remains an ordinary value
 
 ```python
 # Access pattern
 value = array[node - 1]  # 1-indexed nodes → 0-indexed array
-if value != -1:
+if value != -2147483648:
     # Node has a value
 ```
 
@@ -206,4 +206,4 @@ The `.cfm` directory can be safely deleted—it will be regenerated on next load
 
 The format version (`cfm_version` in meta.json) tracks breaking changes. If Context-Fabric updates its format, it will recompile existing corpora automatically.
 
-Current version: `1`
+Current version: `2` (since context-fabric 0.5.9; version `1` used `-1` for missing integer values, which lost real `-1` values)
