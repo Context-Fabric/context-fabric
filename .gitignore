@@ -42,7 +42,7 @@ dist/
 *.egg-info/
 .eggs/
 
-# TF-specific
+# TF / Context-Fabric generated caches
 .tf/
 .cfm/
 # the Rust core's compiled cache (context-fabric 0.6)
@@ -57,6 +57,7 @@ dist/
 # Virtual environments
 venv/
 .venv/
+.venv-*/
 env/
 .env/
 

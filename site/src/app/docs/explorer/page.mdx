@@ -20,7 +20,7 @@ It needs Python 3.13 or newer:
 pip install "cfabric-browser[window]"
 ```
 
-This also installs the core (`context-fabric`) and `cfabric-mcp`. For the Rust core, install its release candidate as well: `pip install --pre "context-fabric==0.6.0rc1"`.
+This also installs the core (`context-fabric`) and `cfabric-mcp`; from `context-fabric` 0.6.0 on, the core is the Rust one. The same in one go, from the core's side: `pip install "context-fabric[explorer,mcp]"`.
 
 The `window` extra adds a window of its own (pywebview); without it, the program opens in your web browser.
 

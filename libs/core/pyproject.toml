@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
 
 [project]
 name = "context-fabric"
-version = "0.5.9"
+dynamic = ["version"]
 description = "Graph-based corpus engine for annotated text with efficient traversal and search"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Cody Kingham"},
     {name = "Dirk Roorda"},
@@ -17,10 +18,11 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
     "Topic :: Text Processing :: Linguistic",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
@@ -31,18 +33,20 @@ keywords = [
     "corpus",
     "graph",
 ]
-dependencies = [
-    "numpy>=1.26",
-    "pyyaml>=5.3",
-]
+dependencies = []
 
 [project.optional-dependencies]
+numpy = ["numpy>=1.26"]
+download = ["huggingface-hub>=0.20"]
 dev = [
+    "mypy>=1.18",
+    "numpy>=1.26",
     "pytest>=7.0",
     "pytest-cov",
     "ruff",
 ]
-mcp = ["cfabric-mcp>=0.1.0"]
+mcp = ["cfabric-mcp>=0.1.9"]
+explorer = ["cfabric-browser[window]>=0.1.2"]
 benchmarks = ["cfabric-benchmarks>=0.1.0"]
 docs = [
     "griffe>=1.0",
@@ -55,9 +59,37 @@ Documentation = "https://context-fabric.ai/docs"
 Repository = "https://github.com/Context-Fabric/context-fabric"
 Issues = "https://github.com/Context-Fabric/context-fabric/issues"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["cfabric*"]
+[tool.maturin]
+features = ["python", "extension-module"]
+module-name = "cfabric._core"
+python-source = "."
+include = [
+    { path = "cfabric/py.typed", format = ["sdist", "wheel"] },
+]
+exclude = [
+    "**/.cfr/**",
+    "**/__pycache__/**",
+]
+
+[tool.cibuildwheel]
+# One abi3 wheel per platform covers every CPython >= 3.13.
+build = "cp313-*"
+skip = "*-musllinux_*"
+# The suite includes the check that cfabric.VERSION matches the installed
+# distribution version (tests/python/test_public_api.py) and the stubtest check.
+test-requires = ["pytest", "numpy", "mypy"]
+test-command = "pytest {package}/tests/python -p no:cacheprovider -q"
+
+[tool.cibuildwheel.linux]
+# manylinux containers ship without Rust.
+before-all = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+environment = { PATH = "$HOME/.cargo/bin:$PATH" }
+
+[tool.cibuildwheel.macos]
+# Built on an arm64 runner; maturin cross-compiles x86_64 from ARCHFLAGS.
+archs = ["arm64", "x86_64"]
+before-all = "rustup target add aarch64-apple-darwin x86_64-apple-darwin"
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
