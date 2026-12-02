@@ -33,7 +33,7 @@ A search's results are kept for a while; a link to an older search runs it again
 *Cite*, in the top bar or above a passage or a search, gives a citation to copy (*Copy*). It names the passage or the search, the text with its version and DOI, the version of the Explorer and of Context-Fabric, and the date. For instance:
 
 ```
-Genesis 1. BHSA = Biblia Hebraica Stuttgartensia Amstelodamensis, version 2021. https://doi.org/10.5281/zenodo.1007624. Read with CACCHT Explorer 0.1.0 (context-fabric 0.6.0rc1), 2026-10-21.
+Genesis 1. BHSA = Biblia Hebraica Stuttgartensia Amstelodamensis, version 2021. https://doi.org/10.5281/zenodo.1007624. Read with CACCHT Explorer 0.1.3 (context-fabric 0.6.0), 2026-10-21.
 ```
 
 For a search, the citation gives the template and the number of results, so that others can repeat it. A search [proposed by Claude](asking-claude.md) adds who proposed it, when, and for what request, and whether you changed the template.

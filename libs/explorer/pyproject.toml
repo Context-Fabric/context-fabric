@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cfabric-browser"
-version = "0.1.2"
+version = "0.1.3"
 description = "CACCHT Explorer, a graphical browser for Context-Fabric corpora: search, read and compare, offline"
 readme = "README.md"
 license = {text = "MIT"}
@@ -27,8 +27,8 @@ classifiers = [
 ]
 
 dependencies = [
-    # only its public API: the Python core (0.5) or the Rust one (0.6)
-    "context-fabric>=0.5.7",
+    # only its public API; 0.6 is the Rust core, which searches several times faster
+    "context-fabric>=0.6.0",
     # the tools a language model gets (searching in plain language) share
     # cfabric-mcp's; needs its `tools.using` (since 0.1.9)
     "cfabric-mcp>=0.1.9",

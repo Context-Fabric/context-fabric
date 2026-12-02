@@ -2,6 +2,12 @@
 
 **How to use it** is in the [guide to CACCHT Explorer](https://caccht.github.io/explorer/), also inside the program: *Guide to …* at the bottom of the menu at the top right. Start with [Getting started](https://caccht.github.io/explorer/getting-started.html).
 
+## New in 0.1.3
+
+- Built on **Context-Fabric 0.6.0**, the first full release of its new core, instead of its test version. Nothing changes in how you use the program.
+- The first time you open each corpus after updating, the program prepares it once more: a minute or two per corpus.
+- Installed with pip: the Explorer now requires this core, so `pip install -U cfabric-browser` also moves you from the older core to the new one, which searches several times faster.
+
 ## New in 0.1.2
 
 - **The Statenvertaling** (1637, in the text of the 1888 edition) can be added as a text next to the Hebrew: *Texts → Add a text…*, under *Translations* (about 30 MB). Its verses are lined up with the Hebrew, with its own number shown where it counts otherwise (Malachi 3:19 is 4:1); the words the translators added are in italics, and their notes, the *kanttekeningen*, are under each verse. See [The Statenvertaling](https://caccht.github.io/explorer/datasets.html#the-statenvertaling).
@@ -18,7 +24,7 @@
 
 ## Updating
 
-Put the new version where the old one was; the corpora, your settings, notes and workspaces stay. Installed with pip: `pip install -U cfabric-browser`. If you come from a test version of 0.1.0, test.12 or earlier: on a Mac you may delete the old `Context-Fabric.app`, and in Claude Desktop install `CACCHT-Explorer.mcpb` in place of the old extension. From test.9 or earlier, the program prepares each corpus once more, and you may delete the `.cfm` folders next to the corpora.
+Put the new version where the old one was; the corpora, your settings, notes and workspaces stay (0.1.3 prepares each corpus once more when first opened). Installed with pip: `pip install -U cfabric-browser`. If you come from a test version of 0.1.0, test.12 or earlier: on a Mac you may delete the old `Context-Fabric.app`, and in Claude Desktop install `CACCHT-Explorer.mcpb` in place of the old extension. From test.9 or earlier, the program prepares each corpus once more, and you may delete the `.cfm` folders next to the corpora.
 
 ## Download
 

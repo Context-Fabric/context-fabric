@@ -4,7 +4,7 @@ CACCHT Explorer is a graphical browser for [Context-Fabric](https://context-fabr
 
 The package, its command and its module keep their technical names: `cfabric-browser` and `cfabric_browser`. The code is in `libs/explorer`.
 
-It works with either Context-Fabric core: the Python one (`context-fabric` 0.5) and the Rust one (0.6), which searches several times faster. It uses only their public API.
+It runs on Context-Fabric 0.6 (`context-fabric`), the Rust core, and uses only its public API.
 
 > **Status: early release (0.1).** Reading, searching, comparing and inspecting work, also with several corpora side by side.
 
@@ -19,7 +19,7 @@ pip install "cfabric-browser[window]"
 cfabric-browser bhsa
 ```
 
-This also installs Context-Fabric (`context-fabric`) and its MCP tools (`cfabric-mcp`). `[window]` adds what `--window` needs (pywebview); without it the Explorer opens in your web browser. For the Rust core, which searches faster, install its release candidate as well: `pip install --pre "context-fabric==0.6.0rc1"`.
+This also installs Context-Fabric (`context-fabric`) and its MCP tools (`cfabric-mcp`). `[window]` adds what `--window` needs (pywebview); without it the Explorer opens in your web browser.
 
 This opens the browser at <http://localhost:8107/>. The command is also installed as `caccht-explorer`, under the app's name; both do the same. Give several corpora to compare them, e.g. `cfabric-browser bhsa CenterBLC/LXX ETCBC/peshitta`; others can be opened from the browser with *Open a corpus*. Without corpora (`cfabric-browser`), the browser starts empty and shows that list straight away. You can give a corpus in several ways:
 
