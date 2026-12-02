@@ -88,14 +88,9 @@ jobs:
         run: pytest tests/ -v
 
   test-browser:
-    # with the Rust core of this repository, and with the Python core (0.5)
-    # from PyPI: the browser uses only the public API of either
-    name: Test cfabric-browser (${{ matrix.core }} core)
+    # on the Rust core of this repository, through its public API only
+    name: Test cfabric-browser
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        core: [rust, python]
     defaults:
       run:
         working-directory: libs/explorer
@@ -117,14 +112,9 @@ jobs:
           npm run build
       - name: Install the core, and the MCP package (the browser shares its tools)
         run: |
-          if [ "${{ matrix.core }}" = rust ]; then
-            pip install maturin
-            PYO3_PYTHON="$(python -c 'import sys; print(sys.executable)')" pip install -e ../core
-            pip install -e ../mcp
-          else
-            # this repository's MCP package requires the Rust core: take 0.1.9
-            pip install "context-fabric<0.6" "cfabric-mcp==0.1.9"
-          fi
+          pip install maturin
+          PYO3_PYTHON="$(python -c 'import sys; print(sys.executable)')" pip install -e ../core
+          pip install -e ../mcp
       - name: Install browser package with dev dependencies
         run: pip install -e ".[dev]"
       - name: Run tests
@@ -135,15 +125,14 @@ jobs:
   install-browser:
     # the package as publish.yml builds it (with the interface), installed in a
     # fresh environment with nothing from this repository: its dependencies come
-    # from PyPI, with the Python core (0.5) or the Rust one (0.6.0rc1); then the
+    # from PyPI (context-fabric 0.6, the Rust core); then the
     # program is started and searched by packaging/smoke-test.sh
-    name: Install cfabric-browser (${{ matrix.os }}, core ${{ matrix.core }})
+    name: Install cfabric-browser (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        core: ['0.5', '0.6.0rc1']
     defaults:
       run:
         shell: bash
@@ -181,8 +170,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           bin="$RUNNER_TEMP/venv/bin"; [ -d "$bin" ] || bin="$RUNNER_TEMP/venv/Scripts"
           echo "BIN=$bin" >> "$GITHUB_ENV"
-          if [ "${{ matrix.core }}" = 0.5 ]; then core="context-fabric<0.6"; else core="context-fabric==${{ matrix.core }}"; fi
-          "$bin/python" -m pip install "$(ls dist/*.whl)[window]" "$core"
+          "$bin/python" -m pip install "$(ls dist/*.whl)[window]"
           cd "$RUNNER_TEMP"
           "$bin/python" -c "import importlib.metadata as m, cfabric_browser; print(*(f'{p} {m.version(p)}' for p in ('cfabric-browser', 'context-fabric', 'cfabric-mcp')), cfabric_browser.__file__, sep='\n')"
       - name: Start it and search

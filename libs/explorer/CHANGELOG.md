@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-02
+
+### Changed
+- Requires `context-fabric` 0.6.0, the Rust core (was `>=0.5.7`, either core); searching is several times faster than on the Python core. The standalone program is built on 0.6.0 instead of the release candidate 0.6.0rc1. The first opening of each corpus after updating prepares it once more: from the Python core because 0.6 has its own cache (`.cfr` instead of `.cfm`), from 0.6.0rc1 because a cache is named after the engine's release (0.6.0 builds a new one and deletes rc1's). A minute or two per corpus.
+- `ci.yml` tests the Explorer on this repository's Rust core, and installs it from PyPI on 0.6 only.
+- The README and the guide no longer mention installing the release candidate; `pip install "context-fabric[explorer,mcp]"` also installs the Explorer.
+
 ## [0.1.2] - 2026-11-14
 
 ### Added

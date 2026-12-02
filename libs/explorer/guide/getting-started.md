@@ -6,7 +6,7 @@ The Explorer is new, and still growing. Please report what goes wrong, and what 
 
 ## Download
 
-The program is on the [releases page](https://github.com/Context-Fabric/context-fabric/releases) of Context-Fabric on GitHub. Take the release marked *Latest* (such as *CACCHT Explorer 0.1.2*), and under *Assets* the file for your computer:
+The program is on the [releases page](https://github.com/Context-Fabric/context-fabric/releases) of Context-Fabric on GitHub. Take the release marked *Latest* (such as *CACCHT Explorer 0.1.3*), and under *Assets* the file for your computer:
 
 | Computer | File |
 |---|---|
@@ -40,7 +40,7 @@ caccht-explorer
 
 This opens the Explorer in your web browser, at `http://localhost:8107/`; `caccht-explorer --window` gives it a window of its own, as the program from GitHub has. It stops when you press *Ctrl+C* in the terminal. Without `[window]` it always uses your web browser. `caccht-explorer --help` lists the options.
 
-The corpora are downloaded from the Explorer's library, under *Can be downloaded*, or beforehand in the terminal with `caccht-explorer download bhsa sp dss`. For faster searching, also install the new Context-Fabric core, still a test version: `pip install --pre "context-fabric==0.6.0rc1"`.
+The corpora are downloaded from the Explorer's library, under *Can be downloaded*, or beforehand in the terminal with `caccht-explorer download bhsa sp dss`.
 
 ## The first start
 
