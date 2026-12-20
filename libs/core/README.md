@@ -171,6 +171,12 @@ version in `Cargo.toml` only.
 See [TESTING.md](https://github.com/Context-Fabric/context-fabric/blob/master/TESTING.md)
 for building and testing, and the [changelog](https://github.com/Context-Fabric/context-fabric/blob/master/libs/core/CHANGELOG.md).
 
+## Citation
+
+If you use Context-Fabric in your research, please cite:
+
+> Kingham, Cody. 2026. ["Introducing Context-Fabric: Scalable Corpus Analysis for the Agentic Era."](https://doi.org/10.7146/hn.171074) *HIPHIL Novum* 11 (3): 26–46. https://doi.org/10.7146/hn.171074
+
 ## Authors
 
 - Cody Kingham
