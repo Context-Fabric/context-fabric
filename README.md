@@ -34,7 +34,7 @@ Context-Fabric brings corpus analysis into the AI era. Built on the proven [Text
 - **Powerful Data Model** — Standoff annotation, graph traversal, pattern search, and arbitrary feature annotations.
 - **Dramatic Efficiency** — on BHSA, ~477x faster loads and ~27x less resident memory than Text-Fabric, with per-call latency that beats it on every probe.
 
-→ [Read the Technical Paper](docs/intro-to-cf/intro-to-cf.pdf)
+→ [Read the article in HIPHIL Novum](https://doi.org/10.7146/hn.171074) · [Technical paper](docs/intro-to-cf/intro-to-cf.pdf)
 
 ---
 
@@ -175,7 +175,9 @@ python -m cfabric_benchmarks.perf_gate --engine cf --assert
 
 If you use Context-Fabric in your research, please cite:
 
-> Kingham, Cody. ["Carrying Text-Fabric Forward: Context-Fabric and the Scalable Corpus Ecosystem."](https://github.com/Context-Fabric/context-fabric/blob/master/docs/intro-to-cf/intro-to-cf.pdf) January 2026.
+> Kingham, Cody. 2026. ["Introducing Context-Fabric: Scalable Corpus Analysis for the Agentic Era."](https://doi.org/10.7146/hn.171074) *HIPHIL Novum* 11 (3): 26–46. https://doi.org/10.7146/hn.171074
+
+An earlier technical paper: Kingham, Cody. ["Carrying Text-Fabric Forward: Context-Fabric and the Scalable Corpus Ecosystem."](https://github.com/Context-Fabric/context-fabric/blob/master/docs/intro-to-cf/intro-to-cf.pdf) January 2026.
 
 ## Authors
 
