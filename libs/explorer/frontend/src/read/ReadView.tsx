@@ -22,7 +22,7 @@ interface Props {
 }
 
 /** Books, then the chapters of the current book. */
-function Navigator({
+export function Navigator({
   corpus,
   path,
   onOpen,
@@ -100,7 +100,7 @@ async function openFirst(corpus: CorpusCard, ref: string, onOpen: (ref: string) 
 }
 
 /** Where to start reading when no passage is chosen: the first chapter of the first book. */
-function useStartRef(corpus: CorpusCard, enabled: boolean): string | null {
+export function useStartRef(corpus: CorpusCard, enabled: boolean): string | null {
   const { data } = useQuery({
     queryKey: ["start", corpus.name],
     enabled,

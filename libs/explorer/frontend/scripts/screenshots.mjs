@@ -32,6 +32,12 @@ export const SHOTS = [
     ready: "text=4Q2",
   },
   {
+    name: "hierarchy",
+    url: "/?c0=bhsa&v0=hierarchy&ref0=Genesis+3",
+    ready: "[data-number='5']",
+    act: (page) => page.locator("[data-number='4'] [title='Text type: narrative › quotation']").hover(),
+  },
+  {
     name: "reader",
     url: "/read/bhsa/Genesis/1?v=3&panel=parallels&texts=sp,jps1917",
     ready: "text=Parallels",

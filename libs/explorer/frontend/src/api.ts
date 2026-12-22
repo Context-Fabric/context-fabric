@@ -4,6 +4,7 @@ import type {
   CorpusCard,
   DiffKind,
   FeatureEntry,
+  HierarchyChapter,
   Lexeme,
   LexiconEntry,
   NodeInfo,
@@ -260,6 +261,13 @@ export const api = {
       /** The translators' notes on each verse (the Statenvertaling's kanttekeningen), " | " between them. */
       margins?: Record<string, string>;
     }>(`${corpusPath(corpus)}/passage${query({ ref, ...params })}`),
+
+  /** A chapter as a tree of clause atoms (the ETCBC's text hierarchy). */
+  hierarchy: (corpus: string, ref: string, fmt: string | null) =>
+    request<HierarchyChapter>(`${corpusPath(corpus)}/hierarchy${query({ ref, fmt })}`),
+
+  /** The same chapter in the fixed-width layout of the CTT files. */
+  hierarchyTextUrl: (corpus: string, ref: string) => `${corpusPath(corpus)}/hierarchy.txt${query({ ref })}`,
 
   nodeSummary: (corpus: string, node: number) => request<NodeSummary>(`${corpusPath(corpus)}/nodes/${node}/summary`),
 

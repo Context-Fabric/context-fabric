@@ -80,3 +80,34 @@ What the signs mean:
 - `◦` is a letter that can't be read;
 - `[…]` is lost text;
 - *also non-biblical* (or `*` in Parallel) marks a text that the edition also lists among the non-biblical material: its identification is disputed, or the scroll is partly non-biblical.
+
+## The text hierarchy
+
+*Hierarchy* in Panes shows how the clauses of a chapter of the BHSA depend on each other. Each line is a clause atom (a clause, or a part of one that is interrupted), indented under the one it depends on, its mother. The ETCBC calls this display CTT, *Coded Text Tabulated*.
+
+![Genesis 3 as a hierarchy: the mother and daughters of the clause pointed at are coloured](images/hierarchy.png)
+
+- *Hebrew* shows the tree growing from the right; *Transliteration* shows the ETCBC's transliteration, with the tree on the left.
+- Point at a line to see its mother (gold) and what depends directly on it (blue). Click the code under *Mother* to go to the mother.
+- `−` before a line folds away what is under it, `+` shows it again; *Fold all* leaves the main lines, *Unfold all* shows everything.
+- A box surrounds text of another type than its surroundings: solid for direct speech, dashed for a story within speech.
+- A line down the side leads to the next clause with the same mother.
+- Hover over a word for its gloss and morphology, or click it for everything about it.
+- *Codes* shows or hides the codes. Beside another pane they are hidden at first, to leave room for the text.
+- *Copy as CTT* and *Download CTT* give the chapter as plain text in the layout of the ETCBC's files.
+
+The codes, which are explained when you hover over them:
+
+| Column | What it says |
+|---|---|
+| *Verb* | person, number and gender of the predicate: `3sgM` |
+| *Type* | the type of clause: `WayX` a wayyiqtol with a subject, `NmCl` a nominal clause |
+| *Mother* | the type of the mother (`<< WayX`), the relation to it (`[attrib.]`), `[Q]` for direct speech, `[R]` for the root |
+| *Text* | the text type: `N` narrative, `D` discursive, `Q` quotation, `?` unknown; `NQ` is a quotation in a narrative |
+| *Par.* | the paragraph |
+| *No.* | the number of the clause atom in the chapter |
+| *Level* | the depth in the tree, with two marks: `#` a new paragraph, `q` direct speech, `d` defective, `l` ellipsis, and others |
+
+After each phrase stands its function, such as `Su` subject, `Pr` predicate and `Ob` object.
+
+The tree is made from the BHSA you have open. The ETCBC's own CTT files may differ from it here and there.

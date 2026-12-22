@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- *Hierarchy*, a view in Panes for the BHSA: a chapter as a tree of clause atoms, as the ETCBC's CTT files (Coded Text Tabulated) show it, made from the open corpus. In Hebrew with the tree growing from the right, or in transliteration from the left; with the codes for verb, clause type, mother, text type, paragraph and level, explained on hover; direct speech in boxes; branches that fold; and *Copy as CTT* and *Download CTT* for the fixed-width layout. It follows *Sync passages*. API: `/api/corpora/{c}/hierarchy` and `/hierarchy.txt`; `hierarchy` on corpus cards.
+
 ## [0.1.3] - 2026-12-02
 
 ### Changed
