@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-22
+
 ### Added
 
 - Colours for the lines of a search template, in Parallel and Panes: a dot before each line that finds something, with a choice of eight colours, *Colour the lines* and *Clear colours*. Words get a coloured background, phrases, clauses and other larger objects a line around them. The colours are in links and workspaces and go along between the interfaces.

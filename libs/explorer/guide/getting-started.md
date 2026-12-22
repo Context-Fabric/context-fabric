@@ -6,7 +6,7 @@ The Explorer is new, and still growing. Please report what goes wrong, and what 
 
 ## Download
 
-The program is on the [releases page](https://github.com/Context-Fabric/context-fabric/releases) of Context-Fabric on GitHub. Take the release marked *Latest* (such as *CACCHT Explorer 0.1.4*), and under *Assets* the file for your computer:
+The program is on the [releases page](https://github.com/Context-Fabric/context-fabric/releases) of Context-Fabric on GitHub. Take the release marked *Latest* (such as *CACCHT Explorer 0.1.5*), and under *Assets* the file for your computer:
 
 | Computer | File |
 |---|---|
