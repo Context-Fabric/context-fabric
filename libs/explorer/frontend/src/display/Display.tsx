@@ -19,6 +19,10 @@ interface DisplayContextValue {
   markTitles?: Map<number, string>;
 }
 
+/** Per node found by a coloured line of the search template, its colour (search/colours.ts). */
+const HitColours = createContext<Map<number, string> | undefined>(undefined);
+export const HitColoursProvider = HitColours.Provider;
+
 const DisplayContext = createContext<DisplayContextValue | null>(null);
 
 export function DisplayProvider({
@@ -93,9 +97,13 @@ function isBaseType(config: DisplayConfig, type: string): boolean {
 // the unit to click: its signs are drawn inside it and are not inspected one by one.
 function PlainFragment({ fragment, inBase = false }: { fragment: Fragment; inBase?: boolean }) {
   const { config, onInspect, onHover, marks, markTitles } = useDisplay();
+  const colour = useContext(HitColours)?.get(fragment.node);
   const isText = fragment.text !== undefined;
   const isBase = !inBase && !isText && isBaseType(config, fragment.type);
-  const cls = `${highlightClass(fragment.highlight)} ${fragment.dim ? "dim" : ""} ${fragment.added ? "added" : ""}`
+  // a coloured word has a background, a phrase or clause a line around it
+  const hit = colour ? (isText || isBase ? "hit-word" : "hit-box") : highlightClass(fragment.highlight);
+  const style = colour ? ({ "--hit": colour } as CSSProperties) : highlightStyle(fragment.highlight);
+  const cls = `${hit} ${fragment.dim ? "dim" : ""} ${fragment.added ? "added" : ""}`
     .replace(/\s+/g, " ")
     .trim();
   const content = isText
@@ -108,7 +116,7 @@ function PlainFragment({ fragment, inBase = false }: { fragment: Fragment; inBas
     return (
       <span
         className={`plain-word ${cls} ${diffClass(marks, fragment.node)}`}
-        style={highlightStyle(fragment.highlight)}
+        style={style}
         // the hover card shows what the word differs from
         title={onHover ? undefined : markTitles?.get(fragment.node)}
         onClick={() => onInspect(fragment.node)}
@@ -120,7 +128,7 @@ function PlainFragment({ fragment, inBase = false }: { fragment: Fragment; inBas
   }
   if (!cls) return <>{content}</>;
   return (
-    <span className={cls} style={highlightStyle(fragment.highlight)}>
+    <span className={cls} style={style}>
       {content}
     </span>
   );
@@ -161,6 +169,7 @@ function Features({ features }: { features: FeatureValue[] }) {
 
 function PrettyFragment({ fragment, direction }: { fragment: Fragment; direction: "rtl" | "ltr" }) {
   const { config, settings, onInspect, onHover, marks, markTitles } = useDisplay();
+  const colour = useContext(HitColours)?.get(fragment.node);
   const typeDisplay = config.types[fragment.type];
   const level = typeDisplay?.level ?? 1;
   const flow = typeDisplay?.flow ?? "hor";
@@ -177,12 +186,14 @@ function PrettyFragment({ fragment, direction }: { fragment: Fragment; direction
     `start-${fragment.start}`,
     `end-${fragment.end}`,
     isText ? "frag-text" : "",
-    highlighted ? "frag-hl" : "",
+    colour ? "frag-hit" : highlighted ? "frag-hl" : "",
   ].join(" ");
 
-  const style: CSSProperties | undefined = fragment.highlight
-    ? ({ "--hl": fragment.highlight } as CSSProperties)
-    : undefined;
+  const style: CSSProperties | undefined = colour
+    ? ({ "--hit": colour } as CSSProperties)
+    : fragment.highlight
+      ? ({ "--hl": fragment.highlight } as CSSProperties)
+      : undefined;
 
   const showLabel = !isText && (settings.showTypes || label || settings.showNodes);
 

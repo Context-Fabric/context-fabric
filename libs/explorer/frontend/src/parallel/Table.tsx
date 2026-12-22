@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DisplayProvider, displayRef, Plain } from "../display/Display";
+import { DisplayProvider, displayRef, HitColoursProvider, Plain } from "../display/Display";
 import type { PaneDiff } from "../differences";
 import { HoverCard, Hovering, useHover } from "../HoverCard";
 import { PlaceSummary } from "../read/BookView";
@@ -117,6 +117,7 @@ export function Table({
   onInspect,
   rowHeader,
   verseNumbers = true,
+  hits,
 }: {
   data: ParallelChapter;
   cards: Record<string, CorpusCard>;
@@ -131,6 +132,8 @@ export function Table({
   rowHeader?: (row: Row) => ReactNode;
   /** Verse numbers at the start of cells (not for search results). */
   verseNumbers?: boolean;
+  /** Search results with coloured lines: the searched corpus, and per row the colours of its nodes. */
+  hits?: { corpus: string; rows: Map<number, Map<number, string> | undefined> };
 }) {
   const columns = data.columns.filter((c) => cards[c.name] !== undefined);
   // one hover card for the whole table; the corpus is the one last hovered over
@@ -257,12 +260,14 @@ export function Table({
                     {narrow && row.cells[column.name] ? (
                       <span className="block text-[11px] text-stone">{card.name}</span>
                     ) : null}
-                    <CellView
-                      cell={row.cells[column.name]}
-                      verse={row.verse}
-                      diff={diffs[column.name] ?? null}
-                      numbers={verseNumbers}
-                    />
+                    <HitColoursProvider value={hits?.corpus === column.name ? hits.rows.get(row.verse) : undefined}>
+                      <CellView
+                        cell={row.cells[column.name]}
+                        verse={row.verse}
+                        diff={diffs[column.name] ?? null}
+                        numbers={verseNumbers}
+                      />
+                    </HitColoursProvider>
                   </DisplayProvider>
                 </div>
               );

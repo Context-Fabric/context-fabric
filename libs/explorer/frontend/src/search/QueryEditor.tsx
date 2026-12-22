@@ -5,9 +5,12 @@ import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { EditorState } from "@codemirror/state";
 import { EditorView, hoverTooltip, keymap, placeholder } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { FeatureEntry } from "../types";
+import { ColourMenu, chosen, menuAt, type MenuAt } from "./ColourMenu";
+import { colourDots, setDotColours } from "./colourDots";
+import { parseColours } from "./colours";
 
 type FeatureInfo = Awaited<ReturnType<typeof api.feature>>;
 
@@ -100,6 +103,9 @@ interface Props {
   features: FeatureEntry[];
   onChange: (value: string) => void;
   onRun: () => void;
+  /** Colours per line (`1:blue,3:red`); with `onColours`, each line has a dot to choose its own. */
+  colours?: string | null;
+  onColours?: (colours: string | null) => void;
 }
 
 /** A small tooltip: a name, a description and some values. Text only, never HTML. */
@@ -120,7 +126,18 @@ function tooltipBox(name: string, description: string, values: string[]): HTMLEl
   return box;
 }
 
-export function QueryEditor({ corpus, value, nodeTypes, typeCounts = {}, features, onChange, onRun }: Props) {
+export function QueryEditor({
+  corpus,
+  value,
+  nodeTypes,
+  typeCounts = {},
+  features,
+  onChange,
+  onRun,
+  colours = null,
+  onColours,
+}: Props) {
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const callbacks = useRef({ onChange, onRun });
@@ -226,6 +243,7 @@ export function QueryEditor({ corpus, value, nodeTypes, typeCounts = {}, feature
           return { pos: line.from + start, end: line.from + end, above: true, create: () => ({ dom: box }) };
         }),
         check,
+        onColours ? colourDots((dot, position, colour) => setMenu(menuAt(dot, position, colour))) : [],
         lintGutter(),
         theme,
         placeholder("clause\n  phrase function=Pred\n    word sp=verb"),
@@ -254,5 +272,24 @@ export function QueryEditor({ corpus, value, nodeTypes, typeCounts = {}, feature
     }
   }, [value]);
 
-  return <div ref={host} />;
+  useEffect(() => {
+    if (onColours) view.current?.dispatch({ effects: setDotColours.of(parseColours(colours)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colours, corpus]);
+
+  return (
+    <>
+      <div ref={host} />
+      {menu && onColours ? (
+        <ColourMenu
+          at={menu}
+          onClose={() => setMenu(null)}
+          onChoose={(colour) => {
+            onColours(chosen(colours, menu, colour));
+            setMenu(null);
+          }}
+        />
+      ) : null}
+    </>
+  );
 }

@@ -291,7 +291,7 @@ export function ParallelApp() {
                     settings={settingsFor(lexiconCard, settings)}
                     onLex={(lex) => actions.setLexicon(lexiconCard.name, lex)}
                     onOpenPassage={(ref) => void openPassage(lexiconCard.name, ref)}
-                    onSearch={(q) => actions.setSearch({ sc: lexiconCard.name, q, s: null })}
+                    onSearch={(q) => actions.setSearch({ sc: lexiconCard.name, q, s: null, colours: null })}
                   />
                   <Hovering hover={lexiconHover}>
                     {(hovered) => <HoverCard corpus={lexiconCard} hovered={hovered} />}

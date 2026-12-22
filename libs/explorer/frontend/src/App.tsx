@@ -224,10 +224,12 @@ function PaneView({
                 searchId={pane.search}
                 expanded={pane.result}
                 settings={paneSettings}
-                onTemplate={(query) => onChange({ query })}
+                colours={pane.colours}
+                onColours={(colours) => onChange({ colours })}
+                onTemplate={(query, colours) => onChange({ query, colours })}
                 onSearch={(search) => onChange({ search, result: null }, true)}
                 ask={pane.ask}
-                onProposal={(query, ask) => onChange({ query, ask })}
+                onProposal={(query, ask) => onChange({ query, ask, colours: null })}
                 onExpand={(result) => onChange({ result })}
                 onOpenPassage={(ref) => onChange({ view: "read", ref }, true)}
                 otherCorpora={corpora.filter((c) => c !== card.name)}

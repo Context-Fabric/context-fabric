@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { decodeAsked, encodeAsked } from "../shared/asked";
 import { AskedLine, ProposalCard } from "../shared/Proposals";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import { Cite, citeSearch } from "../Cite";
 import type { Pane } from "../state";
 import type { CorpusCard, Problem, SearchStatus, ViewSettings } from "../types";
+import { ColourButtons } from "./ColourMenu";
+import { carryColours, parseColours, type Colours } from "./colours";
 import { QueryEditor } from "./Editor";
 import { Download } from "./Download";
 import { ResultList } from "./ResultList";
@@ -75,6 +77,12 @@ export function useSearchStatus(id: string | null): SearchStatus | null {
   }, [id, data?.state === "running" || data?.state === "queued"]);
 
   return data ?? null;
+}
+
+/** The colours for the results of a search, whose template may have been edited since. */
+export function useResultColours(template: string, colours: string | null, status: SearchStatus | null): Colours {
+  const searched = status?.template ?? template;
+  return useMemo(() => parseColours(carryColours(template, colours, searched)), [template, colours, searched]);
 }
 
 export function formatCount(n: number): string {
@@ -194,7 +202,10 @@ interface Props {
   searchId: string | null;
   expanded: number | null;
   settings: ViewSettings;
-  onTemplate: (template: string) => void;
+  /** colours of the template's lines, `1:blue,3:red` */
+  colours: string | null;
+  onColours: (colours: string | null) => void;
+  onTemplate: (template: string, colours: string | null) => void;
   onSearch: (id: string | null) => void;
   /** where the search came from, if a model proposed it (`shared/asked.ts`) */
   ask?: string | null;
@@ -219,10 +230,12 @@ interface OtherSearch {
 function OtherCount({
   other,
   template,
+  colours,
   onOpenPane,
 }: {
   other: OtherSearch;
   template: string;
+  colours: string | null;
   onOpenPane?: (pane: Pane) => void;
 }) {
   const status = useSearchStatus(other.id);
@@ -254,6 +267,7 @@ function OtherCount({
               result: null,
               lex: null,
               ask: null,
+              colours,
             })
           }
           className="shrink-0 text-[13px] text-woad hover:underline"
@@ -271,6 +285,8 @@ export function SearchView({
   searchId,
   expanded,
   settings,
+  colours,
+  onColours,
   onTemplate,
   onSearch,
   onExpand,
@@ -344,6 +360,7 @@ export function SearchView({
 
   const shownProblems = problems.length ? problems : (status?.problems ?? []);
   const running = status?.state === "running" || status?.state === "queued";
+  const resultColours = useResultColours(template, colours, status);
 
   return (
     <div
@@ -374,9 +391,12 @@ export function SearchView({
           nodeTypes={corpus.nodeTypes.map((t) => t.type)}
           typeCounts={Object.fromEntries(corpus.nodeTypes.map((t) => [t.type, t.count]))}
           features={features?.features ?? []}
-          onChange={onTemplate}
+          onChange={(t) => onTemplate(t, carryColours(template, colours, t))}
           onRun={() => void run()}
+          colours={colours}
+          onColours={onColours}
         />
+        <ColourButtons template={template} colours={colours} onColours={onColours} />
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -406,7 +426,7 @@ export function SearchView({
             <h2 className="mb-1 text-[13px] text-stone">In the other corpora</h2>
             <ul className="flex flex-col text-[14px]">
               {others.searches.map((o) => (
-                <OtherCount key={o.corpus} other={o} template={others.template} onOpenPane={onOpenPane} />
+                <OtherCount key={o.corpus} other={o} template={others.template} colours={colours} onOpenPane={onOpenPane} />
               ))}
             </ul>
           </section>
@@ -419,7 +439,7 @@ export function SearchView({
                 <li key={t}>
                   <button
                     type="button"
-                    onClick={() => onTemplate(t)}
+                    onClick={() => onTemplate(t, t === template ? colours : null)}
                     className="w-full truncate rounded px-1.5 py-1 text-left font-mono text-[12px] hover:bg-woad-soft"
                     title={t}
                   >
@@ -452,6 +472,7 @@ export function SearchView({
               ) : status.count > 0 ? (
                 <ResultList
                   search={status}
+                  colours={resultColours}
                   settings={settings}
                   expanded={expanded}
                   onExpand={onExpand}
@@ -465,7 +486,7 @@ export function SearchView({
             </div>
           </>
         ) : (
-          <Intro corpus={corpus} onTry={onTemplate} />
+          <Intro corpus={corpus} onTry={(t) => onTemplate(t, null)} />
         )}
       </section>
     </div>

@@ -179,6 +179,19 @@ While a search runs, the line above the results counts them (*Searching… 812 r
 - **In Parallel**, each result is a verse in all the texts shown, with the hit marked in the searched text, 25 to a page (*Previous*, *Next*). Click the reference to read the passage.
 - **In Panes**, the results are a list; `▸` before a result shows its structure, with the template's features.
 
+### Colours for the lines
+
+To see which line of the template found what, give the lines colours. Click the dot before a line and choose one of eight, or click *Colour the lines* under the template to give every line its own.
+
+![A search for a predicate with a verb and a subject with a noun, each line in its own colour](images/line-colours.png)
+
+- A **word** gets a coloured background; a **phrase, clause** or other larger object a coloured line around it, so that you can see a word inside its phrase inside its clause.
+- Lines inside `/without/`, `/where/` or `/with/` have no dot: they are conditions, not part of the result. Verses, chapters and books are coloured only in the structure (`▸` in Panes).
+- Each result has its own row, so the colours of several results in one verse don't mix. When two lines find the same word, it has the colour of the first.
+- You can change colours without searching again. They stay with their lines when you edit the template, and go along in links and workspaces. *Clear colours* removes them.
+
+This works in Parallel and in Panes. The Concordance doesn't show the colours, but keeps them for when you switch back.
+
 *Recent searches* lists your last templates per corpus (in every interface); click one to use it again.
 
 ### Statistics

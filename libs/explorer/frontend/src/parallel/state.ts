@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { formatColours, parseColours } from "../search/colours";
 import { useUrlState } from "../shared/urlState";
 
 // The parallel interface keeps its state in the URL, like Parabible:
@@ -23,9 +24,11 @@ export interface Parallel {
   s: string | null;
   /** Where the search came from, if a model proposed it (`shared/asked.ts`). */
   ask: string | null;
+  /** Colours of the template's lines, `1:blue,3:red` (`search/colours.ts`). */
+  colours: string | null;
 }
 
-export type SearchState = Pick<Parallel, "searching" | "sc" | "q" | "s" | "ask">;
+export type SearchState = Pick<Parallel, "searching" | "sc" | "q" | "s" | "ask" | "colours">;
 
 export function parseParallel(location: Location = window.location): Parallel {
   const parts = location.pathname
@@ -52,6 +55,7 @@ export function parseParallel(location: Location = window.location): Parallel {
     q: p.get("q") ?? "",
     s: p.get("s"),
     ask: p.get("ask"),
+    colours: formatColours(parseColours(p.get("k"))),
   };
 }
 
@@ -76,6 +80,7 @@ export function serializeParallel(state: Parallel): string {
   if (state.q) p.set("q", state.q);
   if (state.s) p.set("s", state.s);
   if (state.ask) p.set("ask", state.ask);
+  if (state.colours) p.set("k", state.colours);
   // keep the commas readable
   const search = p.toString().replace(/%2C/g, ",");
   // at `/`, the query string tells the parallel interface from the classic one

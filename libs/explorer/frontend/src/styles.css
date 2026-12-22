@@ -46,6 +46,16 @@
   --tone-5: #7a3f96;
   --tone-6: #1f7a8c;
 
+  /* colours for the lines of a search template (search/colours.ts) */
+  --line-blue: #2f6fd0;
+  --line-orange: #e0761a;
+  --line-green: #2f9a54;
+  --line-pink: #d6489a;
+  --line-purple: #7c4dcc;
+  --line-teal: #1498a6;
+  --line-red: #cc3a2e;
+  --line-lime: #8fa81c;
+
   color-scheme: light;
 }
 
@@ -77,6 +87,15 @@
   --tone-4: #e2b46a;
   --tone-5: #c99be0;
   --tone-6: #7fcbd9;
+
+  --line-blue: #6ea2f0;
+  --line-orange: #f0964a;
+  --line-green: #5cc482;
+  --line-pink: #ee82be;
+  --line-purple: #ab86f0;
+  --line-teal: #48c4d2;
+  --line-red: #ee7467;
+  --line-lime: #bcd350;
 
   color-scheme: dark;
 }
@@ -160,6 +179,45 @@ body {
 .hl .hl {
   background: color-mix(in srgb, var(--gold) 45%, var(--gold-leaf));
   box-shadow: inset 0 -2px 0 var(--gold-deep);
+}
+
+/* hits of a coloured line of the template: a word has a background; a phrase or
+   clause a line around it, further out when it holds another one */
+.hit-word {
+  background: color-mix(in srgb, var(--hit) 35%, var(--vellum-raised));
+  box-shadow: inset 0 -2px 0 var(--hit);
+  border-radius: 2px;
+}
+.hit-box {
+  padding: 1px 3px;
+  margin-inline: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--hit);
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hit-box:has(.hit-box) {
+  padding-block: 4px;
+}
+.hit-box:has(.hit-box .hit-box) {
+  padding-block: 7px;
+}
+
+/* the dot beside a line of a template, to choose its colour */
+.line-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.line-dot:hover {
+  border-color: var(--ink);
+}
+.cm-line-dots .cm-gutterElement {
+  padding: 0 3px 0 5px;
 }
 
 @media (prefers-reduced-motion: reduce) {

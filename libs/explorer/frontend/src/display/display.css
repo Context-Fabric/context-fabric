@@ -98,6 +98,20 @@
   box-shadow: inset 0 -2px 0 var(--edge);
 }
 
+/* hits of a coloured line: the frame of a phrase or clause, the background of a word */
+.frag.frag-hit {
+  --edge: var(--hit);
+  border-block-width: 2px;
+  border-inline-width: 3px;
+  background: color-mix(in srgb, var(--hit) 8%, var(--vellum-raised));
+}
+.frag.level-0.frag-hit {
+  border-width: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hit) 35%, var(--vellum-raised));
+  box-shadow: inset 0 -2px 0 var(--hit);
+}
+
 .frag-label {
   display: flex;
   flex-wrap: wrap;

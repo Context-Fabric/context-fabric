@@ -168,6 +168,8 @@ Hovering over a word shows the same card as in *Panes*; clicking it opens the wo
 
 Results are rows: the passage, then the verse the result lies in, in the searched text with the result's innermost nodes highlighted, and the same verse in the other texts (the DSS: per scroll); 25 per page. *Statistics*, *Download…* and *Cite* are as in *Panes*; clicking a passage opens its chapter at that verse. A shared link to a search the server no longer has runs it again.
 
+In *Parallel* and *Panes*, each line of a template that finds something has a dot to give it a colour (`&k=1:blue,3:red`, in Panes `k0=`; the number is the line's position in the result): words get a background, larger objects a line around them. *Colour the lines* colours all of them. Text-Fabric's `colorMap` did the same.
+
 The top bar also has *Display* (for the BHSA *Vocalized* or *Unvocalized* text, and what is shown; shared with *Panes*), *Workspaces* (a saved workspace remembers its interface: loading a parallel one from *Panes* switches over, and the other way round), *Cite* next to the chapter (a citation per shown text), and light or dark colours. On a phone the texts of a verse are shown below each other, each with its name.
 
 
