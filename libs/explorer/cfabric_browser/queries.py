@@ -226,6 +226,8 @@ def capture_engine_messages() -> Iterator[list[str]]:
 QUANTIFIER = re.compile(r"^/(without|where|have|with|or|-)/$")
 OPENING = {"without", "where", "with"}
 ATOM_HEAD = re.compile(r"^(?:[A-Za-z_]\w*:)?[A-Za-z_][\w.]*$")
+OPERATOR = re.compile(r"^[.#&|\[\]<>:=-]")
+RELATION = re.compile(r"^[\w.-]+\s+[.#&|\[\]<>:=-]+\S*\s+[\w.-]+$")
 FEATURE = re.compile(r"^([A-Za-z_][\w@-]*)(\*|[=#~<>].*)?$")
 
 
@@ -245,7 +247,6 @@ def template_atoms(template: str) -> list[list[tuple[str, bool]]]:
     is open, as are `#`, `~`, `<` and `>`; `=` with one value (no `|`) is
     fixed.
     """
-    names: set[str] = set()
     depth = 0
     atoms: list[list[tuple[str, bool]]] = []
     for raw in template.splitlines():
@@ -259,17 +260,13 @@ def template_atoms(template: str) -> list[list[tuple[str, bool]]]:
             elif q.group(1) == "-":
                 depth = max(0, depth - 1)
             continue
+        if depth or RELATION.match(line):
+            continue  # a relation line may come before the atoms it names
         tokens = _tokens(line)
-        if len(tokens) == 3 and tokens[0] in names and tokens[2] in names:
-            continue  # a relation between named atoms
-        if tokens and not ATOM_HEAD.match(tokens[0]):
+        if OPERATOR.match(tokens[0]):
             tokens = tokens[1:]  # a relation before the atom
         if not tokens or not ATOM_HEAD.match(tokens[0]):
-            continue
-        if ":" in tokens[0]:
-            names.add(tokens[0].split(":", 1)[0])
-        if depth:
-            continue
+            continue  # e.g. a line with more features of the atom above it
         features: list[tuple[str, bool]] = []
         seen: set[str] = set()
         for token in tokens[1:]:

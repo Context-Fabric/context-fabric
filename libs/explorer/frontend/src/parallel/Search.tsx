@@ -1,16 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { decodeAsked, encodeAsked } from "../shared/asked";
 import { AskedLine, ProposalCard } from "../shared/Proposals";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import { displayRef } from "../display/Display";
 import { Download } from "../search/Download";
+import { ColourButtons } from "../search/ColourMenu";
+import { ColouredTemplate } from "../search/ColouredTemplate";
+import { carryColours, hitColours, type Colours } from "../search/colours";
 import { QueryEditor } from "../search/Editor";
 import {
   loadHistory,
   Problems,
   remember,
   StatusLine,
+  useResultColours,
   useSearchGone,
   useSearchStatus,
   type Tab,
@@ -83,6 +87,7 @@ export function TermCard({ term, onChange, onRemove }: { term: Term; onChange: (
 /** A page of results as parallel rows. */
 function Results({
   status,
+  colours,
   cards,
   texts,
   settings,
@@ -90,6 +95,7 @@ function Results({
   onInspect,
 }: {
   status: SearchStatus;
+  colours: Colours;
   cards: Record<string, CorpusCard>;
   texts: string[];
   settings: ViewSettings;
@@ -123,6 +129,20 @@ function Results({
     enabled: status.count > page * PAGE,
     placeholderData: (previous) => previous,
   });
+  const hits = useMemo(
+    () => ({
+      corpus: status.corpus,
+      rows: new Map(
+        (data?.rows ?? []).map((r) => {
+          const row = hitColours(r.nodes, colours);
+          // the verse is the row itself: a line around all of it would say nothing
+          for (const tree of r.cells[status.corpus]?.trees ?? []) row?.delete(tree.node);
+          return [r.index, row];
+        }),
+      ),
+    }),
+    [data, colours, status.corpus],
+  );
   if (error) return <p className="p-6 text-madder">{String((error as Error).message)}</p>;
   if (!data) return <p className="p-6 text-stone">Loading…</p>;
 
@@ -148,6 +168,7 @@ function Results({
         verse={null}
         diffs={{}}
         verseNumbers={false}
+        hits={hits}
         onInspect={onInspect}
         rowHeader={(row) => (
           <button
@@ -230,9 +251,14 @@ export function ParallelSearch({
     : null;
   const generated = ownTerms.length ? buildTemplate(ownTerms, currentRange, bookValues) : "";
   const template = byHand ? search.q : generated;
+  // colours belong to `search.q`; the template the terms make takes them over
+  const colours = carryColours(search.q, search.colours, template);
+  // choosing colours for the terms' template makes it the search's
+  const onColours = (c: string | null) => onSearch({ q: template, colours: c }, false);
 
   const status = useSearchStatus(search.s);
   const gone = useSearchGone(search.s);
+  const resultColours = useResultColours(search.q, search.colours, status);
   const [tab, setTab] = useState<Tab>("results");
   const [downloading, setDownloading] = useState(false);
   const [problems, setProblems] = useState<Problem[]>([]);
@@ -264,7 +290,7 @@ export function ParallelSearch({
       setTab("results");
       // a template made from search terms is not the proposal any more
       const ask = given ? given.ask : byHand ? search.ask : null;
-      onSearch({ sc: where, q: query, s: started.id, ask });
+      onSearch({ sc: where, q: query, s: started.id, ask, colours: given ? null : colours });
     } catch (e) {
       if (e instanceof ApiError && e.problems.length) setProblems(e.problems);
       else setProblems([{ kind: "error", line: null, message: String(e instanceof Error ? e.message : e) }]);
@@ -302,7 +328,7 @@ export function ParallelSearch({
           }}
           onEdit={(p, asked) => {
             setByHand(true);
-            onSearch({ sc: p.corpus, q: p.template, s: null, ask: encodeAsked(asked) }, false);
+            onSearch({ sc: p.corpus, q: p.template, s: null, ask: encodeAsked(asked), colours: null }, false);
           }}
         />
         {byHand ? <AskedLine asked={decodeAsked(search.ask)} template={search.q} /> : null}
@@ -334,7 +360,7 @@ export function ParallelSearch({
               aria-pressed={byHand === hand}
               onClick={() => {
                 // editing starts from the template the terms make
-                if (hand && !byHand && generated) onSearch({ q: generated }, false);
+                if (hand && !byHand && generated) onSearch({ q: generated, colours }, false);
                 setByHand(hand);
               }}
               className="flex-1 px-3 py-1 aria-pressed:bg-woad aria-pressed:text-vellum"
@@ -351,8 +377,10 @@ export function ParallelSearch({
             nodeTypes={card.nodeTypes.map((t) => t.type)}
             typeCounts={Object.fromEntries(card.nodeTypes.map((t) => [t.type, t.count]))}
             features={features?.features ?? []}
-            onChange={(q) => onSearch({ q }, false)}
+            onChange={(q) => onSearch({ q, colours: carryColours(search.q, search.colours, q) }, false)}
             onRun={() => void run()}
+            colours={colours}
+            onColours={onColours}
           />
         ) : (
           <>
@@ -425,15 +453,11 @@ export function ParallelSearch({
               </label>
             ) : null}
             {generated ? (
-              <pre
-                className="overflow-x-auto rounded bg-woad-soft px-2.5 py-1.5 font-mono text-[12px]"
-                title="The search template"
-              >
-                {generated}
-              </pre>
+              <ColouredTemplate template={generated} colours={colours} onColours={onColours} />
             ) : null}
           </>
         )}
+        <ColourButtons template={template} colours={colours} onColours={onColours} />
 
         <div className="flex items-center gap-3">
           <button
@@ -455,7 +479,7 @@ export function ParallelSearch({
                 <li key={t}>
                   <button
                     type="button"
-                    onClick={() => onSearch({ q: t }, false)}
+                    onClick={() => onSearch({ q: t, colours: t === search.q ? search.colours : null }, false)}
                     className="w-full truncate rounded px-1.5 py-1 text-left font-mono text-[12px] hover:bg-woad-soft"
                     title={t}
                   >
@@ -489,6 +513,7 @@ export function ParallelSearch({
               ) : status.count > 0 ? (
                 <Results
                   status={status}
+                  colours={resultColours}
                   cards={cards}
                   texts={shown}
                   settings={settings}

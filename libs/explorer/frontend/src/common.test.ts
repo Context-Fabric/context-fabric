@@ -9,6 +9,7 @@ import {
   workspaceToCommon,
   type Common,
 } from "./common";
+import { serializeParallel } from "./parallel/state";
 import { emptyPane, type Workspace } from "./state";
 import { canHide, uiOfUrl } from "./ui";
 
@@ -58,7 +59,7 @@ describe("panes", () => {
       panes: [...ws.panes, { ...emptyPane("bhsa"), view: "search" as const, query: "word", search: "s1" }],
     };
     const common = workspaceToCommon(searching, "Genesis 1:3");
-    expect(common.search).toEqual({ corpus: "bhsa", q: "word", s: "s1" });
+    expect(common.search).toEqual({ corpus: "bhsa", q: "word", s: "s1", colours: null });
     expect(common.searching).toBe(true);
     // a corpus in two panes counts once
     expect(common.corpora).toEqual(["bhsa", "sp", "dss"]);
@@ -122,7 +123,7 @@ describe("parallel", () => {
   it("goes there and back", () => {
     const common: Common = {
       ...reading,
-      search: { corpus: "bhsa", q: "word", s: "s1" },
+      search: { corpus: "bhsa", q: "word", s: "s1", colours: "1:blue" },
       searching: false,
       lexicon: { corpus: "bhsa", lex: 7 },
     };
@@ -171,5 +172,27 @@ describe("interfaces", () => {
     expect(canHide("parallel", [], "parallel")).toBe(false);
     expect(canHide("classic", [], "parallel")).toBe(true);
     expect(canHide("classic", ["parallel"], "reader")).toBe(false);
+  });
+});
+
+describe("colours of the template's lines", () => {
+  const search = { corpus: "bhsa", q: "clause\n  word", s: "s1", colours: "2:red" };
+  const kept = { ...EMPTY, corpora: ["bhsa"], search, searching: true };
+
+  it("go from panes to parallel and back", () => {
+    const parallel = commonToParallel(mergeCommon(null, workspaceToCommon(commonToWorkspace(kept, {}, []), null)));
+    expect(parallel.colours).toBe("2:red");
+    expect(serializeParallel(parallel)).toContain("k=2%3Ared");
+  });
+
+  it("are kept while in the Concordance, with their lines", () => {
+    expect(mergeCommon(kept, { search: { ...search, colours: undefined } }).search!.colours).toBe("2:red");
+    const edited = { corpus: "bhsa", q: "clause\n  phrase\n    word", s: null };
+    expect(mergeCommon(kept, { search: edited }).search!.colours).toBe("3:red");
+    expect(mergeCommon(kept, { search: { ...edited, corpus: "sp" } }).search!.colours).toBeUndefined();
+  });
+
+  it("stay away when they were cleared", () => {
+    expect(mergeCommon(kept, { search: { ...search, colours: null } }).search!.colours).toBeNull();
   });
 });

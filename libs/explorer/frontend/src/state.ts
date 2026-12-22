@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReadBy, ViewSettings } from "./types";
+import { formatColours, parseColours } from "./search/colours";
 import { useUrlState } from "./shared/urlState";
 
 const searchOnly = () => window.location.search;
@@ -23,6 +24,7 @@ export interface Pane {
   result: number | null; // expanded result
   lex: number | null; // lexeme shown in the lexicon
   ask: string | null; // where the search came from, if a model proposed it (shared/asked.ts)
+  colours: string | null; // of the template's lines, `1:blue,3:red` (search/colours.ts)
 }
 
 export interface Workspace {
@@ -34,7 +36,7 @@ export interface Workspace {
 export const MAX_PANES = 4;
 
 export function emptyPane(corpus: string | null = null): Pane {
-  return { corpus, view: "read", ref: null, by: "sections", query: "", search: null, result: null, lex: null, ask: null };
+  return { corpus, view: "read", ref: null, by: "sections", query: "", search: null, result: null, lex: null, ask: null, colours: null };
 }
 
 // URL keys per pane: c0, v0, ref0, ... ; links without an index are pane 0.
@@ -55,6 +57,7 @@ function parsePane(p: URLSearchParams, i: number): Pane | null {
     result: result === null ? null : Number(result),
     lex: lex === null ? null : Number(lex),
     ask: key("a"),
+    colours: formatColours(parseColours(key("k"))),
   };
 }
 
@@ -81,6 +84,7 @@ export function serialize(ws: Workspace): string {
     if (pane.result !== null) p.set(`r${i}`, String(pane.result));
     if (pane.lex !== null) p.set(`lx${i}`, String(pane.lex));
     if (pane.ask) p.set(`a${i}`, pane.ask);
+    if (pane.colours) p.set(`k${i}`, pane.colours);
   });
   if (ws.sync) p.set("sync", "1");
   if (ws.diff) p.set("diff", "1");

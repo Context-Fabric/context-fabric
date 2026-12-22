@@ -126,6 +126,18 @@ export const SHOTS = [
     },
   },
   {
+    name: "line-colours",
+    url: `/?c0=bhsa&v0=search&k0=1:blue,2:orange,3:green,4:pink,5:purple&q0=${encodeURIComponent(
+      "clause\n  phrase function=Pred\n    word sp=verb\n  phrase function=Subj\n    word sp=subs",
+    )}`,
+    ready: "text=Clear colours",
+    act: async (page) => {
+      await page.locator("aside").getByRole("button", { name: "Search", exact: true }).click();
+      await page.getByTitle("Show the structure").first().click();
+      await page.waitForSelector(".frag-hit");
+    },
+  },
+  {
     name: "search-terms",
     url: "/Genesis/12?texts=bhsa,sp",
     ready: ".plain-word",

@@ -2,6 +2,7 @@ import type { Parallel } from "./parallel/state";
 import type { Concordance } from "./concordance/url";
 import { DEFAULT_LINES, type Interlinear } from "./interlinear/url";
 import type { Reader } from "./reader/url";
+import { carryColours } from "./search/colours";
 import { emptyPane, MAX_PANES, type Pane, type Workspace } from "./state";
 
 // What is being looked at, apart from how an interface shows it. Switching goes
@@ -13,6 +14,16 @@ import { emptyPane, MAX_PANES, type Pane, type Workspace } from "./state";
 // Passages are chapters in the numbering of the reference corpus (the BHSA),
 // or of the first corpus when the reference corpus is not open.
 
+/** A search. `colours` are those of the template's lines; without them (undefined), the
+ * interface doesn't show them. */
+export interface Search {
+  corpus: string;
+  q: string;
+  s: string | null;
+  ask?: string | null;
+  colours?: string | null;
+}
+
 export interface Common {
   /** The corpora being read, in order. */
   corpora: string[];
@@ -20,7 +31,7 @@ export interface Common {
   ref: string | null;
   verse: number | null;
   /** The search, and whether it is what is shown. */
-  search: { corpus: string; q: string; s: string | null; ask?: string | null } | null;
+  search: Search | null;
   searching: boolean;
   /** The lexicon shown (corpus, lexeme), if it is. */
   lexicon: { corpus: string; lex: number | null } | null;
@@ -43,6 +54,11 @@ export function mergeCommon(kept: Common | null, current: Partial<Common>): Comm
   const merged = { ...EMPTY, ...kept };
   for (const [key, value] of Object.entries(current)) {
     if (value !== undefined) (merged as Record<string, unknown>)[key] = value;
+  }
+  // the Concordance shows no colours: the search keeps those it had
+  const before = kept?.search;
+  if (current.search && current.search.colours === undefined && before?.colours && before.corpus === current.search.corpus) {
+    merged.search = { ...current.search, colours: carryColours(before.q, before.colours, current.search.q) };
   }
   return merged;
 }
@@ -72,7 +88,13 @@ export function workspaceToCommon(ws: Workspace, aligned: string | null): Partia
     verse: where ? where.verse : undefined,
     // likewise without a search pane: the search kept from before stays, though not shown
     search: search
-      ? { corpus: search.corpus!, q: search.query, s: search.search, ...(search.ask ? { ask: search.ask } : {}) }
+      ? {
+          corpus: search.corpus!,
+          q: search.query,
+          s: search.search,
+          colours: search.colours,
+          ...(search.ask ? { ask: search.ask } : {}),
+        }
       : undefined,
     searching: search !== undefined,
     lexicon: lexicon ? { corpus: lexicon.corpus!, lex: lexicon.lex } : null,
@@ -111,6 +133,7 @@ export function commonToWorkspace(c: Common, refs: Record<string, string | null>
       query: c.search.q,
       search: c.search.s,
       ask: c.search.ask ?? null,
+      colours: c.search.colours ?? null,
     });
   }
   // the passage stays with a reading pane when its pane became a search or the lexicon
@@ -133,7 +156,7 @@ export function parallelToCommon(p: Parallel): Partial<Common> {
     corpora: p.texts ?? undefined,
     ref: p.ref,
     verse: p.verse,
-    search: p.sc ? { corpus: p.sc, q: p.q, s: p.s, ...(p.ask ? { ask: p.ask } : {}) } : undefined,
+    search: p.sc ? { corpus: p.sc, q: p.q, s: p.s, colours: p.colours, ...(p.ask ? { ask: p.ask } : {}) } : undefined,
     searching: p.searching,
     lexicon: p.lexicon ? { corpus: p.lexicon, lex: p.lex } : null,
     diff: p.diff,
@@ -153,6 +176,7 @@ export function commonToParallel(c: Common): Parallel {
     q: c.search?.q ?? "",
     s: c.search?.s ?? null,
     ask: c.search?.ask ?? null,
+    colours: c.search?.colours ?? null,
   };
 }
 

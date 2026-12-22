@@ -1,0 +1,14 @@
+[
+  {"template": "word lex=MLK/", "lines": [0], "types": ["word"]},
+  {"template": "% a comment\n\nclause\n  phrase function=Pred\n    word sp=verb\n", "lines": [2, 3, 4], "types": ["clause", "phrase", "word"]},
+  {"template": "clause\n  p1:phrase function=Subj\n  p2:phrase function=Pred\np1 < p2", "lines": [0, 1, 2], "types": ["clause", "phrase", "phrase"]},
+  {"template": "w1 < w2\nphrase\n  w1:word sp=verb\n  w2:word sp=subs", "lines": [1, 2, 3], "types": ["phrase", "word", "word"]},
+  {"template": "clause\n  =: word sp=conj\n  % word\n  :: word", "lines": [0, 1, 3], "types": ["clause", "word", "word"]},
+  {"template": "phrase\n  word sp=subs\n  <: word sp=adjv", "lines": [0, 1, 2], "types": ["phrase", "word", "word"]},
+  {"template": "phrase\n  word sp=subs\n  >\n  word sp=adjv", "lines": [0, 1, 3], "types": ["phrase", "word", "word"]},
+  {"template": "clause\n  word\n    sp=verb vs*\n    vt=perf\n  phrase", "lines": [0, 1, 4], "types": ["clause", "word", "phrase"]},
+  {"template": "clause\n/with/\n  word sp=verb\n/or/\n  word sp=subs\n/-/\n  phrase", "lines": [0, 6], "types": ["clause", "phrase"]},
+  {"template": "phrase function=Subj\n/where/\n  w:word\n/have/\n  w sp=nmpr\n/-/\n  word", "lines": [0, 6], "types": ["phrase", "word"]},
+  {"template": "verse\n/without/\n  clause\n  /without/\n    word sp=verb\n  /-/\n/-/\n  word", "lines": [0, 7], "types": ["verse", "word"]},
+  {"template": "clause\n  a:word sp=verb\n  b:word\na .lex. b", "lines": [0, 1, 2], "types": ["clause", "word", "word"]}
+]
