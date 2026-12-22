@@ -2,6 +2,11 @@
 
 **How to use it** is in the [guide to CACCHT Explorer](https://caccht.github.io/explorer/), also inside the program: *Guide to …* at the bottom of the menu at the top right. Start with [Getting started](https://caccht.github.io/explorer/getting-started.html).
 
+## New in 0.1.5
+
+- **A colour for each line of a search.** In *Parallel* and *Panes*, click the dot before a line of the template to choose a colour for what it finds, or *Colour the lines* to give every line its own. Words get a coloured background, phrases and clauses a line around them. The colours stay with the search, also in links and workspaces. See [Colours for the lines](https://caccht.github.io/explorer/searching.html#colours-for-the-lines).
+- When a template had a relation (`w1 < w2`) above the lines it names, downloads and statistics could put features with the wrong part of the result; fixed.
+
 ## New in 0.1.4
 
 - **The text hierarchy of the BHSA.** In *Panes*, *Hierarchy* shows a chapter as a tree of clauses, each under the one it depends on, as the CTT files (*Coded Text Tabulated*) of the ETCBC do. In Hebrew, with the tree growing from the right, or in transliteration; with the codes explained when you hover over them, direct speech in boxes, branches that fold, and the chapter to copy or download in the layout of the CTT files. See [The text hierarchy](https://caccht.github.io/explorer/reading.html#the-text-hierarchy).
