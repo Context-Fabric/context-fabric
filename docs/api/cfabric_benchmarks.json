@@ -753,8 +753,8 @@
           },
           "decorators": [
             {
-              "endlineno": 670,
-              "lineno": 670,
+              "endlineno": 672,
+              "lineno": 672,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -4340,8 +4340,8 @@
           },
           "decorators": [
             {
-              "endlineno": 601,
-              "lineno": 601,
+              "endlineno": 603,
+              "lineno": 603,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -4363,8 +4363,8 @@
               }
             },
             {
-              "endlineno": 602,
-              "lineno": 602,
+              "endlineno": 604,
+              "lineno": 604,
               "value": {
                 "arguments": [
                   "'results_dir'",
@@ -4471,8 +4471,8 @@
               }
             },
             {
-              "endlineno": 603,
-              "lineno": 603,
+              "endlineno": 605,
+              "lineno": 605,
               "value": {
                 "arguments": [
                   "'--format'",
@@ -4584,8 +4584,8 @@
               }
             },
             {
-              "endlineno": 609,
-              "lineno": 604,
+              "endlineno": 611,
+              "lineno": 606,
               "value": {
                 "arguments": [
                   "'--charts'",
@@ -10629,6 +10629,244 @@
         "write_queries_csv": {
           "name": "write_queries_csv",
           "target": "cfabric_benchmarks.output.csv_writer.write_queries_csv"
+        }
+      }
+    },
+    "perf_gate": {
+      "name": "perf_gate",
+      "kind": "module",
+      "path": "",
+      "docstring": {
+        "summary": "Repeatable TF-vs-CF performance gate for BHSA.",
+        "description": "Repeatable TF-vs-CF performance gate for BHSA.\n\nMeasures, for one engine per process: corpus load time and memory, first-call\nper-call probes over small node sets (these include one-time index builds),\nsteady-state per-call latency (warm-up, then the best of several passes), a\nfull ``N.walk`` pass, and the gate queries (the eight original benchmark queries\nplus the four that once ran slower than Text-Fabric).\n\nUsage\n-----\nRecord a Context-Fabric (mapped) run::\n\n    python -m cfabric_benchmarks.perf_gate --engine cf --out /tmp/cf.json\n\nRecord a Text-Fabric run (slow; loads the full 6 GB in-memory model), e.g. to\nrefresh ``baselines/bhsa_tf.json`` on the machine that runs the gate::\n\n    python -m cfabric_benchmarks.perf_gate --engine tf --out baselines/bhsa_tf.json\n\nAssert a CF run against ``baselines/targets.json`` and the recorded TF baseline\n(does not reload TF)::\n\n    python -m cfabric_benchmarks.perf_gate --engine cf --assert --strict\n\n``--assert`` reports every violation; only ``--strict`` makes violations exit\nnon-zero. The targets combine absolute ceilings (machine independent, catch\norder-of-magnitude regressions such as a per-call corpus scan) with ratios to\nthe recorded TF steady state and query times (catch \"slower than TF\").\n\nRun Python from outside the repository root; importing ``cfabric`` from the repo\nroot breaks.  The CLI does not chdir, so invoke it from another directory.",
+        "parsed": []
+      },
+      "classes": {},
+      "functions": {
+        "_load_engine": {
+          "name": "_load_engine",
+          "kind": "function",
+          "signature": "(engine: str, bhsa_tf: Path, cache: Path | None)",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "sections": {}
+          },
+          "parameters": [
+            {
+              "name": "engine",
+              "type": "str",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "bhsa_tf",
+              "type": "Path",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "cache",
+              "type": "Path | None",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "Any"
+          },
+          "decorators": []
+        },
+        "_peak_rss_mb": {
+          "name": "_peak_rss_mb",
+          "kind": "function",
+          "signature": "()",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "sections": {}
+          },
+          "parameters": [],
+          "returns": {
+            "type": "float"
+          },
+          "decorators": []
+        },
+        "_query_templates": {
+          "name": "_query_templates",
+          "kind": "function",
+          "signature": "()",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "sections": {}
+          },
+          "parameters": [],
+          "returns": {
+            "type": "dict[(str, str)]"
+          },
+          "decorators": []
+        },
+        "assert_targets": {
+          "name": "assert_targets",
+          "kind": "function",
+          "signature": "(cf: dict[(str, Any)], targets: dict[(str, Any)], baseline: dict[(str, Any)])",
+          "docstring": {
+            "summary": "Return human-readable target violations of a CF run (empty == all pass).",
+            "description": "Return human-readable target violations of a CF run (empty == all pass).\n\n``targets`` keys (all optional):\n\n* ``per_call_us``: first-call probe -> ceiling (\u00b5s/call).\n* ``steady_state_us``: steady-state probe -> absolute ceiling (\u00b5s/call).\n* ``steady_state_vs_tf``: ``{\"max_ratio\": r, \"overrides\": {probe: r}}``;\n  every steady-state probe (and ``N.walk_full_s``) must stay within ``r``\n  times the TF baseline's value. A probe without a TF value fails.\n* ``rss_load_delta_mb`` / ``rss_final_mb``: memory ceilings (MB).\n* ``queries_le_tf`` with ``query_max_ratio_vs_tf`` (default 1.0): every gate\n  query must run within that ratio of the TF baseline's wall time.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "cf",
+              "type": "dict[(str, Any)]",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "targets",
+              "type": "dict[(str, Any)]",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "baseline",
+              "type": "dict[(str, Any)]",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "list[str]"
+          },
+          "decorators": []
+        },
+        "main": {
+          "name": "main",
+          "kind": "function",
+          "signature": "(argv: list[str] | None = None)",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "sections": {}
+          },
+          "parameters": [
+            {
+              "name": "argv",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "int"
+          },
+          "decorators": []
+        },
+        "run_bench": {
+          "name": "run_bench",
+          "kind": "function",
+          "signature": "(engine: str, bhsa_tf: Path, cache: Path | None)",
+          "docstring": {
+            "summary": "Execute the full benchmark for one engine and return a results dict.",
+            "description": "Execute the full benchmark for one engine and return a results dict.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "engine",
+              "type": "str",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "bhsa_tf",
+              "type": "Path",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "cache",
+              "type": "Path | None",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "dict[(str, Any)]"
+          },
+          "decorators": []
+        },
+        "steady_per_call_us": {
+          "name": "steady_per_call_us",
+          "kind": "function",
+          "signature": "(fn: Callable[([Any], Any)], items: list[Any])",
+          "docstring": {
+            "summary": "Best-pass per-call microseconds after a warm-up pass over ``items``.",
+            "description": "Best-pass per-call microseconds after a warm-up pass over ``items``.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "fn",
+              "type": "Callable[([Any], Any)]",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "items",
+              "type": "list[Any]",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "float"
+          },
+          "decorators": []
+        }
+      },
+      "modules": {},
+      "aliases": {
+        "Any": {
+          "name": "Any",
+          "target": "typing.Any"
+        },
+        "Callable": {
+          "name": "Callable",
+          "target": "typing.Callable"
+        },
+        "Path": {
+          "name": "Path",
+          "target": "pathlib.Path"
+        },
+        "annotations": {
+          "name": "annotations",
+          "target": "__future__.annotations"
+        },
+        "argparse": {
+          "name": "argparse",
+          "target": "argparse"
+        },
+        "json": {
+          "name": "json",
+          "target": "json"
+        },
+        "random": {
+          "name": "random",
+          "target": "random"
+        },
+        "resource": {
+          "name": "resource",
+          "target": "resource"
+        },
+        "sys": {
+          "name": "sys",
+          "target": "sys"
+        },
+        "time": {
+          "name": "time",
+          "target": "time"
         }
       }
     },
