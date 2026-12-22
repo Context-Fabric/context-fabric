@@ -89,6 +89,8 @@ export interface CorpusCard {
   bookView: boolean;
   /** Whether the corpus has a lexicon with glosses (BHSA). */
   lexicon: boolean;
+  /** Whether its clause atoms form a text hierarchy (BHSA). */
+  hierarchy: boolean;
   /** For a translation (JPS 1917): its licence, source and how to cite it. */
   translation: TranslationInfo | null;
   display: DisplayConfig;
@@ -100,6 +102,42 @@ export interface TranslationInfo {
   licenceNote: string;
   source: string;
   cite: string;
+}
+
+/** A clause atom in the text hierarchy; see `cfabric_browser/hierarchy.py`. */
+export interface HierarchyRow {
+  node: number;
+  /** Its number in the chapter, from 1. */
+  number: number;
+  verse: number;
+  typ: string;
+  tab: number;
+  code: number;
+  /** The number of its mother; null without one in this chapter. */
+  mother: number | null;
+  motherLabel: string;
+  relation: string | null;
+  kind: "root" | "speech" | "relation" | "clause";
+  textType: string;
+  paragraph: string;
+  instruction: string;
+  verb: string;
+  /** The first and last row beside which a line runs at its level. */
+  bar: [number, number] | null;
+  /** The last row of the box it opens. */
+  box: number | null;
+  speech: boolean;
+  phrases: { atoms: { node: number; text: string; translit: string }[][]; tags: string[] }[];
+}
+
+export interface HierarchyChapter {
+  ref: string;
+  /** The verse asked for, when the reference was one. */
+  verse: number | null;
+  path: SectionItem[];
+  prev: SectionItem | null;
+  next: SectionItem | null;
+  rows: HierarchyRow[];
 }
 
 /** A lexeme in the lexicon; fields the corpus lacks are missing or null. */

@@ -27,9 +27,10 @@ Corpora side by side, each in its own pane, with its own passage and view. Use P
 ![Panes: the BHSA next to the scrolls by Bible book](images/panes.png)
 
 - *Add a pane* adds a pane, up to four; *Close* closes one.
-- At the top of each pane, choose its corpus and its view: *Read*, *Search*, or *Lexicon* (BHSA).
+- At the top of each pane, choose its corpus and its view: *Read*, *Search*, or for the BHSA also *Hierarchy* and *Lexicon*.
 - The list on the left of a pane (*Passages* when the pane is narrow) chooses the passage; *Previous* and *Next* go through them.
 - *Text* shows the text as it runs; *Structure* shows how it is built up of phrases, clauses and sentences, with their features.
+- *Hierarchy* shows a chapter of the BHSA as a tree of clauses; see [The text hierarchy](reading.md#the-text-hierarchy).
 - For the Dead Sea Scrolls, *Scrolls* reads a scroll as it is, and *Bible books* reads them by biblical book; see [The scrolls by biblical book](reading.md#the-scrolls-by-biblical-book).
 - *Sync passages* makes the other panes follow when you open a passage in one; *Show differences* marks the words where the panes differ from the first.
 - *Open a corpus* opens another corpus from your computer.

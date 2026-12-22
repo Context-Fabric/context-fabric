@@ -7,7 +7,10 @@ const searchOnly = () => window.location.search;
 // Everything that identifies what you are looking at lives in the URL, so a view
 // can be bookmarked and shared. Display preferences are kept per browser.
 
-export type View = "read" | "search" | "lexicon";
+export type View = "read" | "search" | "lexicon" | "hierarchy";
+
+/** Whether a view shows a passage, which synchronised reading keeps in step. */
+export const showsPassage = (view: View): boolean => view === "read" || view === "hierarchy";
 
 /** What one pane shows. A workspace has one or more panes side by side. */
 export interface Pane {
@@ -44,7 +47,7 @@ function parsePane(p: URLSearchParams, i: number): Pane | null {
   const lex = key("lx");
   return {
     corpus,
-    view: view === "search" || view === "lexicon" ? view : "read",
+    view: view === "search" || view === "lexicon" || view === "hierarchy" ? view : "read",
     ref: key("ref"),
     by: key("by") === "books" ? "books" : "sections",
     query: key("q") ?? "",

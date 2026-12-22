@@ -236,6 +236,10 @@ How well an app does is measured with the 30 requests of `tests/data/bhsa-questi
 
 Hovering over a word shows a card with its essentials: gloss, lexeme, transliteration, part of speech and morphology (stem, tense, person, gender, number, state, suffix), in words rather than codes, and, with *Show differences*, what it differs from. Each is read from the first feature of its role that has a value; values such as `NA` and `absent` are left out (`cfabric_browser/summary.py`). The DSS has its own analysis and the ETCBC's (features ending in `_etcbc`, as in the BHSA): the ETCBC's comes first (e.g. `sp_etcbc`, which tells prepositions and proper nouns apart), the DSS's own where the ETCBC has nothing. The DSS has no glosses: they come from the lexicon of another open corpus (the BHSA), by the word's ETCBC lexeme and language (`lex_etcbc`, `lang_etcbc`), marked `· bhsa`. Clicking a word opens the inspector with the same essentials, all other features (folded away; without empty values, and without the `g_` features unless asked for), its relations and what it lies in.
 
+## Text hierarchy
+
+*Hierarchy* in Panes (`v0=hierarchy`) shows a chapter as a tree of clause atoms, as the ETCBC's [CTT files](https://github.com/ETCBC/CTT) (Coded Text Tabulated) do, for a corpus with their features (`tab`, `typ`, `mother`, `code`, `instruction`, `pargr`, `txt`, `rela`, `function`): the BHSA. It is made from the open corpus, not from those files (`cfabric_browser/hierarchy.py`). Compared with them on the BHSA 2021, 94% of the lines are identical in the 892 of 929 chapters that have the same number of clause atoms; most other lines differ in the data.
+
 ## Lexicon
 
 A corpus with lexeme nodes (`lex`) that have glosses, such as the BHSA, gets a third view besides *Read* and *Search*: *Lexicon*, after SHEBANQ's *Words* page.
@@ -273,6 +277,7 @@ All functions of the interface are available as a JSON API; interactive document
 | `GET /api/corpora/{c}/features[/{f}]` | Features, with values and counts |
 | `GET /api/corpora/{c}/sections?ref=` | The section tree, one level at a time |
 | `GET /api/corpora/{c}/passage?ref=Genesis 1:1` | Render trees of a passage, with its section path and the previous and next passages |
+| `GET /api/corpora/{c}/hierarchy?ref=`, `…/hierarchy.txt?ref=` | A chapter as a tree of clause atoms (BHSA): per row its codes, phrases, level and mother, and the lines and boxes of the tree; `.txt` in the fixed-width layout of the ETCBC's CTT files |
 | `GET /api/corpora/{c}/align?from=bhsa&ref=Genesis 1:1` | The corresponding passage in this corpus; `exact` is false when only the enclosing chapter exists |
 | `GET /api/corpora/{c}/books` | For a corpus of manuscripts (DSS): the biblical books in it, with chapters, verses and scrolls |
 | `GET /api/corpora/{c}/witnesses?ref=Genesis 1` | A chapter or verse in the book view: per verse, the text of each scroll that contains it |

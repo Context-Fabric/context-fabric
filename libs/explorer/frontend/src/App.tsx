@@ -6,6 +6,7 @@ import { DisplayProvider, displayRef } from "./display/Display";
 import { useDifferences, type PaneDiff } from "./differences";
 import { HoverCard, Hovering, useHover } from "./HoverCard";
 import { Inspector } from "./Inspector";
+import { HierarchyView } from "./hierarchy/HierarchyView";
 import { LexiconView } from "./lexicon/LexiconView";
 import { Library } from "./Library";
 import { Workspaces } from "./Workspaces";
@@ -18,6 +19,7 @@ import { describeWorkspace } from "./switch";
 import {
   emptyPane,
   MAX_PANES,
+  showsPassage,
   useSettings,
   useTheme,
   useWorkspace,
@@ -26,11 +28,21 @@ import {
 } from "./state";
 import type { CorpusCard, ReadBy, ViewSettings } from "./types";
 
-const VIEW_NAMES: Record<View, string> = { read: "Read", search: "Search", lexicon: "Lexicon" };
+const VIEW_NAMES: Record<View, string> = {
+  read: "Read",
+  hierarchy: "Hierarchy",
+  search: "Search",
+  lexicon: "Lexicon",
+};
 
-/** The views a corpus offers: the lexicon only where it has one (BHSA). */
+/** The views a corpus offers: the hierarchy and the lexicon only where it has them (BHSA). */
 function viewsOf(card: CorpusCard | undefined): View[] {
-  return card?.lexicon ? ["read", "search", "lexicon"] : ["read", "search"];
+  return [
+    "read",
+    ...(card?.hierarchy ? (["hierarchy"] as const) : []),
+    "search",
+    ...(card?.lexicon ? (["lexicon"] as const) : []),
+  ];
 }
 
 function Mark() {
@@ -76,8 +88,8 @@ function PaneView({
 }: PaneProps) {
   const compact = paneCount > 1;
   const setView = (view: View) => onChange({ view }, true);
-  // a corpus without a lexicon (after switching corpus) is read instead
-  const view: View = pane.view === "lexicon" && card && !card.lexicon ? "read" : pane.view;
+  // a corpus without the view (after switching corpus) is read instead
+  const view: View = card && !viewsOf(card).includes(pane.view) ? "read" : pane.view;
   const [hover, onHover] = useHover();
   // the word under the card goes when the pane shows something else
   useEffect(() => {
@@ -172,6 +184,17 @@ function PaneView({
                 note={note}
                 diff={diff?.message ?? null}
                 onBy={onBy}
+              />
+            ) : view === "hierarchy" ? (
+              <HierarchyView
+                corpus={card}
+                passageRef={pane.ref}
+                settings={paneSettings}
+                onOpen={onOpenPassage}
+                onInspect={(n) => onInspect(card.name, n)}
+                onHover={onHover}
+                compact={compact}
+                note={note}
               />
             ) : view === "lexicon" ? (
               <LexiconView
@@ -307,9 +330,9 @@ export function App() {
   // a new pane) open the passage of the first pane that has one.
   useEffect(() => {
     if (!ws.sync) return;
-    const source = ws.panes.find((p) => p.view === "read" && p.corpus && p.ref);
+    const source = ws.panes.find((p) => showsPassage(p.view) && p.corpus && p.ref);
     const missing = ws.panes
-      .map((p, i) => (p.view === "read" && p.corpus && !p.ref ? i : -1))
+      .map((p, i) => (showsPassage(p.view) && p.corpus && !p.ref ? i : -1))
       .filter((i) => i >= 0);
     if (!source || !missing.length) return;
     let current = true;
@@ -343,17 +366,19 @@ export function App() {
   const openPassage = useCallback(
     async (index: number, ref: string) => {
       const source = ws.panes[index];
+      // the hierarchy opens it in the hierarchy; a search or the lexicon to read
+      const view: View = showsPassage(source.view) ? source.view : "read";
       if (!ws.sync || !source.corpus) {
         setNotes((n) => ({ ...n, [index]: null }));
-        actions.updatePane(index, { view: "read", ref }, true);
+        actions.updatePane(index, { view, ref }, true);
         return;
       }
       const sourceCorpus = source.corpus;
-      const changes = new Map<number, Partial<Pane>>([[index, { view: "read", ref }]]);
+      const changes = new Map<number, Partial<Pane>>([[index, { view, ref }]]);
       const newNotes: Record<number, string | null> = { [index]: null };
       await Promise.all(
         ws.panes.map(async (p, i) => {
-          if (i === index || p.view !== "read" || !p.corpus) return;
+          if (i === index || !showsPassage(p.view) || !p.corpus) return;
           try {
             const target = await api.align(p.corpus, sourceCorpus, ref, p.by);
             changes.set(i, { ref: target.ref });
@@ -374,7 +399,7 @@ export function App() {
   /** Read a pane by its own sections or by biblical book; with sync, at the passage of the other panes. */
   const setBy = async (index: number, by: ReadBy) => {
     const pane = ws.panes[index];
-    const other = ws.panes.find((p, i) => i !== index && p.view === "read" && p.corpus && p.ref);
+    const other = ws.panes.find((p, i) => i !== index && showsPassage(p.view) && p.corpus && p.ref);
     let ref: string | null = null;
     let note: string | null = null;
     if (ws.sync && other && pane.corpus) {
@@ -472,7 +497,7 @@ export function App() {
             onClick={() => {
               const last = ws.panes[ws.panes.length - 1];
               const other = corpora.find((c) => !ws.panes.some((p) => p.corpus === c)) ?? last.corpus;
-              addPane({ ...emptyPane(other), ref: last.view === "read" && other === last.corpus ? last.ref : null });
+              addPane({ ...emptyPane(other), ref: showsPassage(last.view) && other === last.corpus ? last.ref : null });
             }}
             className="rounded px-2 py-1 text-[14px] hover:bg-woad-soft disabled:opacity-40 sm:px-2.5"
             title="Show another corpus, or another passage, side by side"

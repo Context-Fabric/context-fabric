@@ -17,7 +17,7 @@ import { serializeConcordance, type Concordance } from "./concordance/url";
 import { serializeInterlinear, type Interlinear } from "./interlinear/url";
 import { serializeParallel } from "./parallel/state";
 import { serializeReader, type Reader } from "./reader/url";
-import { serialize, type Workspace } from "./state";
+import { serialize, showsPassage, type Workspace } from "./state";
 import type { CorpusCard } from "./types";
 import { alignRef, navigate, REFERENCE_IDS, rememberUi, type Ui } from "./ui";
 
@@ -55,7 +55,7 @@ async function openCards(): Promise<{ cards: CorpusCard[]; reference: string | n
 
 /** What the panes show, with their passage in the reference corpus' numbering. */
 export async function describeWorkspace(ws: Workspace): Promise<Partial<Common>> {
-  const source = ws.panes.find((p) => p.view === "read" && p.corpus && p.ref);
+  const source = ws.panes.find((p) => showsPassage(p.view) && p.corpus && p.ref);
   let aligned: string | null = null;
   if (source) {
     const { reference } = await openCards();

@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 
 from cfabric_browser import formats
 from cfabric_browser.compare import (
@@ -19,6 +20,13 @@ from cfabric_browser.display import (
     node_from_section_ref,
     render_node,
     section_ref_for,
+)
+from cfabric_browser.hierarchy import (
+    BOOKS,
+    chapter_rows,
+    ctt_lines,
+    has_hierarchy,
+    row_dict,
 )
 from cfabric_browser.interlinear import interlinear_verse
 from cfabric_browser.routes.common import (
@@ -227,6 +235,69 @@ def build(ctx: Context) -> APIRouter:
             "verses": verses,
             **index.neighbours(book, chapter),
         }
+
+    # the text hierarchy: a chapter as a tree of clause atoms (BHSA)
+
+    def hierarchy_chapter(corpus: str, ref: str, lang: str) -> tuple[int, int | None]:
+        """The chapter `ref` is in (the first one of a book), and the verse
+        when `ref` is one."""
+        api = corpus_api(corpus)
+        if not has_hierarchy(api):
+            raise HTTPException(404, f"{corpus} has no text hierarchy")
+        config = service.config(corpus)
+        try:
+            node = node_from_section_ref(
+                api, ref, config.section_sep1, config.section_sep2, lang
+            )
+        except ValueError as e:
+            raise HTTPException(404, str(e)) from None
+        (_, chapterType, verseType) = api.T.sectionTypes
+        nType = api.F.otype.v(node)
+        if nType == chapterType:
+            return (int(node), None)
+        if nType == verseType:
+            return (int(api.L.u(node, otype=chapterType)[0]), int(node))
+        return (int(api.L.d(node, otype=chapterType)[0]), None)
+
+    @router.get("/corpora/{corpus}/hierarchy")
+    def hierarchy(
+        corpus: str, ref: str, fmt: str | None = None, lang: str = "en"
+    ) -> dict[str, Any]:
+        """A chapter as a tree of clause atoms, one row each, as in the ETCBC's
+        CTT files; for a verse its chapter, with the verse in `verse`.
+
+        `bar` is the first and last row beside which a line runs at the row's
+        level (`tab`), `box` the last row of the box it opens. See
+        `cfabric_browser.hierarchy`.
+        """
+        (node, verse) = hierarchy_chapter(corpus, ref, lang)
+        api = corpus_api(corpus)
+        config = service.config(corpus)
+        fmt = formats.chosen(config, fmt)
+        return {
+            "ref": section_ref_for(api, config, node, lang=lang),
+            "verse": int(api.F.verse.v(verse)) if verse else None,
+            "path": section_path(api, config, node, lang),
+            **section_neighbours(api, config, node, lang),
+            "rows": [row_dict(api, r, fmt or None) for r in chapter_rows(api, node)],
+        }
+
+    @router.get("/corpora/{corpus}/hierarchy.txt")
+    def hierarchy_text(corpus: str, ref: str, lang: str = "en") -> Response:
+        """The same chapter in the fixed-width layout of the CTT files."""
+        (node, _) = hierarchy_chapter(corpus, ref, lang)
+        api = corpus_api(corpus)
+        (bookType, *_) = api.T.sectionTypes
+        name = str(api.F.book.v(api.L.u(node, otype=bookType)[0]))
+        book = BOOKS.get(name, name[:5].upper())
+        chapter = int(api.T.sectionFromNode(node, lang=lang)[1])
+        lines = ctt_lines(api, chapter_rows(api, node), book, chapter)
+        filename = "".join(c if c.isalnum() else "_" for c in name) + f"_{chapter}"
+        return Response(
+            "\n".join(lines) + "\n",
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}.ctt"'},
+        )
 
     # the interlinear: a passage word by word
 

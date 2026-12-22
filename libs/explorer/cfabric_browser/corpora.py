@@ -32,6 +32,7 @@ from cfabric_browser.display import (
 )
 from cfabric_browser.display.config import read_app_config
 from cfabric_browser.helpers import versionSort
+from cfabric_browser.hierarchy import has_hierarchy
 from cfabric_browser.lexicon import Lexicon, has_lexicon
 from cfabric_browser.registry import CorpusRegistry
 from cfabric_browser.witnesses import BookIndex, format_ref, parse_ref
@@ -624,6 +625,8 @@ class CorpusService:
             "bookView": self.book_index(name) is not None,
             # whether the corpus has a lexicon with glosses (BHSA)
             "lexicon": has_lexicon(api),
+            # whether its clause atoms form a text hierarchy (BHSA)
+            "hierarchy": has_hierarchy(api),
             # a translation (JPS 1917): licence, source, how to cite it
             "translation": self.translation(name),
             # only the text formats the browser offers (formats.py)
