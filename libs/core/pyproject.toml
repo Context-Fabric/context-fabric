@@ -82,7 +82,7 @@ test-command = "pytest {package}/tests/python -p no:cacheprovider -q"
 
 [tool.cibuildwheel.linux]
 # manylinux containers ship without Rust.
-before-all = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+before-all = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.100.1"
 environment = { PATH = "$HOME/.cargo/bin:$PATH" }
 
 [tool.cibuildwheel.macos]
@@ -90,6 +90,10 @@ environment = { PATH = "$HOME/.cargo/bin:$PATH" }
 archs = ["arm64", "x86_64"]
 before-all = "rustup target add aarch64-apple-darwin x86_64-apple-darwin"
 environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
+
+[tool.cibuildwheel.windows]
+# Wheels for 64-bit and 32-bit Python; a pinned toolchain has only the first.
+before-all = "rustup target add i686-pc-windows-msvc"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
