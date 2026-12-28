@@ -82,7 +82,7 @@ test-command = "pytest {package}/tests/python -p no:cacheprovider -q"
 
 [tool.cibuildwheel.linux]
 # manylinux containers ship without Rust.
-before-all = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+before-all = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.100.1"
 environment = { PATH = "$HOME/.cargo/bin:$PATH" }
 
 [tool.cibuildwheel.macos]

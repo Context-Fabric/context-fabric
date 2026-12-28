@@ -22,8 +22,11 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         if: runner.os != 'Linux' # Linux builds install Rust inside manylinux
+        with:
+          # 1.101.0 crashes compiling numpy on Windows
+          toolchain: 1.100.1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -42,7 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          # 1.101.0 crashes compiling numpy on Windows
+          toolchain: 1.100.1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
