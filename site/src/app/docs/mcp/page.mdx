@@ -35,12 +35,21 @@ The MCP server provides 11 tools organized into three categories:
 ### Search Tools
 - `search` - Pattern-based search with multiple output modes
 - `search_continue` - Paginate through results
-- `search_csv` - Export results to CSV file
+- `search_csv` - Export results to CSV file (stdio transport only)
 - `search_syntax_guide` - Query syntax documentation
 
 ### Data Access Tools
 - `get_passages` - Retrieve text by section reference
 - `get_node_features` - Batch feature lookup
+
+## Available Resources
+
+The MCP server also exposes 4 read-only MCP resources:
+
+- `corpus://{name}` - Detailed corpus information (node types, features, statistics)
+- `corpus://{name}/node/{id}` - Information about a specific node (type, text, section reference, slot positions)
+- `corpus://{name}/features` - Lists of available node and edge features
+- `corpus://{name}/types` - Node type information including counts and node ranges
 
 ## Tutorials
 
@@ -51,5 +60,9 @@ The MCP server provides 11 tools organized into three categories:
 ## Guides
 
 - [Server Setup](/docs/mcp/guides/server-setup) - Installation and configuration
-- [Claude Integration](/docs/mcp/guides/claude-integration) - Usage patterns with Claude
+- [Tools Reference](/docs/mcp/guides/tools) - Complete reference for all 11 MCP tools
+- [Agent Context](/docs/mcp/guides/agent-context) - Protocol instructions injected at connection time
+- [Claude Integration](/docs/mcp/guides/claude-integration) - Usage patterns with Claude Desktop and Claude Code
+- [ChatGPT Integration](/docs/mcp/guides/chatgpt-integration) - Remote HTTP setup for ChatGPT Developer Mode
+- [LangChain Integration](/docs/mcp/guides/langchain-integration) - Connect LangChain and LangGraph agents
 - [AI Workflows](/docs/mcp/guides/ai-workflows) - Best practices for AI-assisted research

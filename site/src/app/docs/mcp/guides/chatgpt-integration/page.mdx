@@ -17,8 +17,8 @@ ChatGPT requires your MCP server to be accessible via HTTPS. Options include:
 ### Basic Server with HTTP Transport
 
 ```bash
-# Start server with HTTP transport (for remote access)
-cfabric-mcp --corpus /path/to/corpus --transport http --port 8080
+# Start server with Streamable HTTP transport (serves /mcp; optionally pass --host 0.0.0.0)
+cfabric-mcp --corpus /path/to/corpus --http 8080
 ```
 
 <Callout type="warning">
@@ -71,6 +71,7 @@ ChatGPT follows similar patterns to Claude when working with Context-Fabric:
 ## Limitations
 
 - **Remote hosting required** — ChatGPT cannot connect to local servers directly
+- **No `search_csv` tool** — `search_csv` writes to the local filesystem and requires stdio transport (disabled on HTTP/SSE); use `search` with pagination instead
 - **Authentication complexity** — OAuth setup required for secure deployments
 - **Rate limits** — ChatGPT may throttle frequent tool calls
 

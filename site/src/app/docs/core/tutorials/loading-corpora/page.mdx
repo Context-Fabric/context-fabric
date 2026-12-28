@@ -18,7 +18,7 @@ import cfabric
 CF = cfabric.Fabric('/path/to/corpus')
 ```
 
-The path should point to a directory containing `.tf` files (Text-Fabric format) or `.cfm` files (Context-Fabric compiled format).
+The path should point to a directory containing `.tf` files (Text-Fabric format). On first load, Context-Fabric automatically compiles a `.cfr` binary cache for it.
 
 ## Loading Features
 
@@ -34,15 +34,23 @@ This returns an API object with access to all node features, edge features, and 
 
 ### Selective Loading
 
-For large corpora or memory-constrained environments, load specific features:
+For large corpora or memory-constrained environments, load specific features by passing a single `features` argument (a whitespace/comma-separated string or an iterable of names):
 
 ```python
-api = CF.load('sp', 'lex', 'gn', 'nu')  # Only these features
+api = CF.load('sp lex gn nu')  # Only these features
+# Equivalently:
+# api = CF.load(['sp', 'lex', 'gn', 'nu'])
+```
+
+To load additional features later into the same session, pass `add=True`. With `add=True`, `load()` returns a `bool` (`False` if an unknown feature is requested):
+
+```python
+ok = CF.load('vt vs', add=True)
 ```
 
 ## The API Object
 
-The API object provides access to six sub-APIs:
+The API object provides access to seven sub-APIs:
 
 ```python
 F = api.F  # Node features
@@ -51,6 +59,7 @@ L = api.L  # Locality (containment)
 T = api.T  # Text access
 S = api.S  # Search
 N = api.N  # Node ordering
+C = api.C  # Computed data
 ```
 
 You can hoist all API members to your namespace in one call:
@@ -58,13 +67,13 @@ You can hoist all API members to your namespace in one call:
 ```python
 api.makeAvailableIn(globals())
 
-# Now F, L, T, S, E, N are available directly
+# Now F, L, T, S, E, N, C are available directly
 print(F.sp.v(1))  # No need for api.F
 ```
 
 ## First Load vs Subsequent Loads
 
-On first load, Context-Fabric compiles the corpus from `.tf` files to memory-mapped `.cfm` files. This takes a few seconds but only happens once:
+On first load, Context-Fabric compiles the `.tf` corpus into a single-file `.cfr` v4 binary cache (`CFRUST04`) at `<corpus>/.cfr/4/corpus.<fingerprint>.cfr`. If the corpus directory is read-only, the cache falls back to `cfabric.get_cache_dir()` (`$CFABRIC_CACHE`, or the platform user cache directory). This takes a few seconds and only happens when the source fingerprint changes:
 
 ```
 Loading corpus...
@@ -72,11 +81,31 @@ Compiling features (first run)...
 Done in 3.2s
 ```
 
-Subsequent loads are near-instant:
+Subsequent loads memory-map the `.cfr` file and are near-instant:
 
 ```
 Loading corpus...
 Done in 0.4s
+```
+
+### Managing Compiled Caches
+
+You can also compile, open, or clear caches explicitly:
+
+```python
+import cfabric
+
+# Inspect the fallback user cache directory ($CFABRIC_CACHE or platform default)
+print(cfabric.get_cache_dir())
+
+# Compile a standalone .cfr cache file
+CF.compile('/path/to/corpus.cfr')
+
+# Open a precompiled .cfr cache directly
+api = CF.openMapped('/path/to/corpus.cfr')
+
+# Remove the cached files for this Fabric instance
+CF.clearCache()
 ```
 
 ## Example Session

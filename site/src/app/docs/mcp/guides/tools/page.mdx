@@ -25,7 +25,7 @@ Lists all loaded corpora and identifies the current default.
 
 ### describe_corpus
 
-Returns the structural overview: node types, counts, and section hierarchy.
+Returns the structural overview: node types, counts, and section hierarchy. Accepts an optional `corpus` parameter (defaults to the current corpus).
 
 ```json
 // Request
@@ -55,27 +55,44 @@ The `is_slot_type: true` indicates the atomic unit (words in this corpus).
 
 ### list_features
 
-Browse available features, optionally filtered by node type.
+Browse available features, optionally filtered by kind or node type.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `kind` | `"all"` | Filter by `"all"`, `"node"`, or `"edge"` |
+| `node_types` | `null` | Filter to features applying to these node types (e.g., `["word"]`) |
+| `corpus` | current | Corpus name |
 
 ```json
 // Request
 { "tool": "list_features", "node_types": ["word"] }
 
 // Response (truncated)
-[
-  { "name": "sp", "kind": "node", "value_type": "str", "description": "part-of-speech" },
-  { "name": "lex", "kind": "node", "value_type": "str", "description": "lexeme" },
-  { "name": "vt", "kind": "node", "value_type": "str", "description": "verbal tense" },
-  { "name": "vs", "kind": "node", "value_type": "str", "description": "verbal stem" },
-  { "name": "ps", "kind": "node", "value_type": "str", "description": "person" },
-  { "name": "nu", "kind": "node", "value_type": "str", "description": "number" },
-  { "name": "gn", "kind": "node", "value_type": "str", "description": "gender" }
-]
+{
+  "features": [
+    { "name": "sp", "kind": "node", "value_type": "str", "description": "part-of-speech" },
+    { "name": "lex", "kind": "node", "value_type": "str", "description": "lexeme" },
+    { "name": "vt", "kind": "node", "value_type": "str", "description": "verbal tense" },
+    { "name": "vs", "kind": "node", "value_type": "str", "description": "verbal stem" },
+    { "name": "ps", "kind": "node", "value_type": "str", "description": "person" },
+    { "name": "nu", "kind": "node", "value_type": "str", "description": "number" },
+    { "name": "gn", "kind": "node", "value_type": "str", "description": "gender" }
+  ],
+  "node_types": ["word"]
+}
 ```
+
+When `node_types` is omitted, the `node_types` key is omitted from the response.
 
 ### describe_feature
 
-Get detailed information about a feature including sample values with frequency counts.
+Get detailed information about one or more features including sample values with frequency counts.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `feature` | required | Feature name (`str`) or list of names (`list[str]`) |
+| `sample_limit` | `20` | Max sample values per feature |
+| `corpus` | current | Corpus name |
 
 ```json
 // Request
@@ -104,26 +121,56 @@ Get detailed information about a feature including sample values with frequency 
 }
 ```
 
+Passing a list of feature names returns them keyed under `"features"`:
+
+```json
+// Request
+{ "tool": "describe_feature", "feature": ["sp", "vt"] }
+
+// Response
+{
+  "features": {
+    "sp": { "name": "sp", "kind": "node", "value_type": "str", "...": "..." },
+    "vt": { "name": "vt", "kind": "node", "value_type": "str", "...": "..." }
+  }
+}
+```
+
 ### get_text_formats
 
-Shows text encoding options with sample pairs. Essential before constructing lexical searches.
+Shows text encoding options with sample pairs. Essential before constructing lexical searches. Accepts an optional `corpus` parameter (defaults to the current corpus).
 
 ```json
 // Request
 { "tool": "get_text_formats" }
 
-// Response
+// Response (truncated)
 {
+  "description": "Shows how text values are encoded in this corpus. Samples provide exhaustive character coverage for understanding the relationship between original script and transliterated forms.",
   "formats": [
     {
-      "name": "text-orig-full",
-      "description": "Hebrew script with full pointing",
-      "samples": ["בְּרֵאשִׁית", "אֱלֹהִים", "הַשָּׁמַיִם"]
+      "name": "text-full",
+      "original_script": "{qere_utf8/g_word_utf8}{qere_trailer_utf8/trailer_utf8}",
+      "transliteration": "{qere/g_word}{qere_trailer/trailer}",
+      "samples": [
+        { "original": "בְּ", "transliterated": "B.:-" },
+        { "original": "רֵאשִׁ֖ית", "transliterated": "R;>CI73JT" },
+        { "original": "בָּרָ֣א", "transliterated": "B.@R@74>" }
+      ],
+      "unique_characters": 84,
+      "total_samples": 59
     },
     {
-      "name": "text-trans-plain",
-      "description": "Transliteration without diacritics",
-      "samples": ["BR>CJT", ">LHJM", "HCMJM"]
+      "name": "text-plain",
+      "original_script": "{g_cons_utf8}{trailer_utf8}",
+      "transliteration": "{g_cons}{trailer}",
+      "samples": [
+        { "original": "ב", "transliterated": "B" },
+        { "original": "ראשׁית", "transliterated": "R>CJT" },
+        { "original": "אלהים", "transliterated": ">LHJM" }
+      ],
+      "unique_characters": 34,
+      "total_samples": 23
     }
   ]
 }
@@ -139,24 +186,37 @@ Always call `get_text_formats` before writing searches that match on lexeme or s
 
 The primary query tool. Supports multiple return types for different use cases.
 
+#### Parameters
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `template` | required | Search template (see `search_syntax_guide`) |
+| `return_type` | `"results"` | One of `"results"`, `"count"`, `"statistics"`, or `"passages"` |
+| `aggregate_features` | `null` | For `statistics`: features to aggregate (default: all node features) |
+| `group_by_section` | `false` | For `statistics`: include `section_distribution` by book |
+| `top_n` | `50` | For `statistics`: max values per feature distribution |
+| `limit` | `100` | For `results`/`passages`: page size (capped at 100 unless `max_override=true`) |
+| `max_override` | `false` | Bypass limit cap (may produce large responses) |
+| `corpus` | current | Corpus name |
+
 #### Count Only
 
 Get the total matches without retrieving data:
 
 ```json
 // Request
-{ "tool": "search", "template": "word sp=verb vt=perf", "return_type": "count" }
+{ "tool": "search", "template": "word lex=BR>[", "return_type": "count" }
 
 // Response
 {
-  "total_count": 10000,
-  "template": "word sp=verb vt=perf"
+  "total_count": 48,
+  "template": "word lex=BR>["
 }
 ```
 
 #### Paginated Results
 
-Get actual matches with section references:
+Get actual matches with section references. The in-memory cache retains up to 10,000 results per query; `cached_count` reports how many are cached and `results_truncated` is `true` when `cached_count < total_count` (`total_count` still reflects the full match count).
 
 ```json
 // Request
@@ -167,7 +227,7 @@ Get actual matches with section references:
   "limit": 5
 }
 
-// Response
+// Response (counts are illustrative for queries exceeding the 10,000 cache cap)
 {
   "results": [
     [{ "node": 3, "otype": "word", "text": "בָּרָא ", "section_ref": "Genesis 1:1" }],
@@ -176,7 +236,10 @@ Get actual matches with section references:
     [{ "node": 69, "otype": "word", "text": "קָרָא ", "section_ref": "Genesis 1:5" }],
     [{ "node": 172, "otype": "word", "text": "קָרָא ", "section_ref": "Genesis 1:10" }]
   ],
-  "total_count": 10000,
+  "total_count": 14986,
+  "cached_count": 10000,
+  "results_truncated": true,
+  "template": "word sp=verb vt=perf",
   "cursor": {
     "id": "b625b08f-a738-4936-9d4b-db523c946656",
     "offset": 0,
@@ -189,7 +252,7 @@ Get actual matches with section references:
 
 #### Statistics
 
-Get feature distributions across matches:
+Get feature distributions across all matches (when a cached result is truncated, `statistics` re-runs the query so distributions are complete). Set `group_by_section: true` to also receive a `section_distribution` object keyed by `"book"`:
 
 ```json
 // Request
@@ -198,16 +261,18 @@ Get feature distributions across matches:
   "template": "word sp=verb vt=perf",
   "return_type": "statistics",
   "aggregate_features": ["lex", "ps", "nu"],
+  "group_by_section": true,
   "top_n": 5
 }
 
-// Response
+// Response (counts are illustrative)
 {
-  "total_count": 10000,
+  "total_count": 14986,
+  "template": "word sp=verb vt=perf",
   "nodes": {
     "0_word": {
       "type": "word",
-      "count": 10000,
+      "count": 14986,
       "distributions": {
         "lex": [
           { "value": "HJH[", "count": 760 },
@@ -227,13 +292,54 @@ Get feature distributions across matches:
         ]
       }
     }
+  },
+  "section_distribution": {
+    "book": [
+      { "value": "Genesis", "count": 1234 },
+      { "value": "Exodus", "count": 987 }
+    ]
   }
+}
+```
+
+#### Passages
+
+Format the first matched node of each result as a readable passage entry (not grouped by section):
+
+```json
+// Request
+{
+  "tool": "search",
+  "template": "word lex=BR>[",
+  "return_type": "passages",
+  "limit": 3
+}
+
+// Response
+{
+  "total_count": 48,
+  "cached_count": 48,
+  "results_truncated": false,
+  "template": "word lex=BR>[",
+  "passages": [
+    { "reference": "Genesis 1:1", "text": "בָּרָ֣א ", "node": 3, "type": "word" },
+    { "reference": "Genesis 1:21", "text": "יִּבְרָ֣א ", "node": 381, "type": "word" },
+    { "reference": "Genesis 1:27", "text": "יִּבְרָ֨א ", "node": 535, "type": "word" }
+  ],
+  "has_more": true
 }
 ```
 
 ### search_continue
 
-Page through results using the cursor from a previous search:
+Page through results using the cursor from a previous search.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `cursor_id` | required | Cursor ID from a previous `search` response |
+| `offset` | `0` | Number of results to skip |
+| `limit` | `100` | Max results to return (capped at 100 unless `max_override=true`) |
+| `max_override` | `false` | Bypass limit cap |
 
 ```json
 // Request
@@ -244,14 +350,19 @@ Page through results using the cursor from a previous search:
   "limit": 5
 }
 
-// Response
+// Response (counts are illustrative)
 {
   "results": [...],
+  "total_count": 14986,
+  "template": "word sp=verb vt=perf",
+  "cached_count": 10000,
+  "results_truncated": true,
   "cursor": {
     "id": "b625b08f-a738-4936-9d4b-db523c946656",
     "offset": 5,
     "limit": 5,
-    "has_more": true
+    "has_more": true,
+    "expires_at": 1768108523
   }
 }
 ```
@@ -313,8 +424,9 @@ Get documentation on search template syntax. Call without arguments for an overv
 
 // Response
 {
-  "summary": "Templates: node_type feature=value. Indentation=containment. Relations: < > <: >: for ordering.",
-  "sections": ["basics", "structure", "relations", "quantifiers", "examples"]
+  "summary": "Templates: node_type feature=value. Indentation=containment. Relations: < > <: :> for ordering.",
+  "sections": ["basics", "structure", "relations", "quantifiers", "examples"],
+  "hint": "Call with section='relations' to get detailed info on a specific section"
 }
 ```
 
@@ -368,24 +480,81 @@ clause                       # Find a clause
 ### Explicit Relations
 clause
   word sp=verb
-  < word sp=noun             # noun comes BEFORE verb
-  > word sp=adj              # adjective comes AFTER verb
-  <: word sp=prep            # preposition immediately before verb
-  >: word sp=adv             # adverb immediately after verb
+  < word sp=noun             # verb comes BEFORE noun
+  > word sp=adj              # verb comes AFTER adjective
+  <: word sp=prep            # verb immediately before preposition
+  :> word sp=adv             # verb immediately after adverb
 
 ### Relation Operators
-- `<` - comes before
-- `>` - comes after
+- `<` - comes before (canonical node ordering)
+- `>` - comes after (canonical node ordering)
 - `<:` - immediately before (adjacent)
-- `>:` - immediately after (adjacent)
-- `<<` - comes before (same level)
-- `>>` - comes after (same level)
-- `:` - is contained in
-- `::` - is directly contained in (parent-child)
-- `[[` - starts at same position
-- `]]` - ends at same position
-- `=:` - same slots (co-extensive)
-- `==` - same node
+- `:>` - immediately after (adjacent)
+- `<<` - completely before (slot ordering)
+- `>>` - completely after (slot ordering)
+- `[[` - left embeds right
+- `]]` - left embedded in right
+- `=:` - start at same slot
+- `:=` - end at same slot
+- `::` - start and end at same slot (co-extensive)
+- `==` - occupy same slots
+```
+
+#### Section: quantifiers
+
+```
+## Quantifiers
+
+Quantifiers filter parent nodes based on what they contain. All blocks end with `/-/`.
+
+### /without/ - Exclusion
+Find nodes that do NOT contain a matching pattern:
+phrase
+/without/
+  word sp=verb
+/-/
+Returns phrases that don't contain any verbs.
+
+### /where/ + /have/ - For All
+Find nodes in which EVERY match of the /where/ part also matches the
+/have/ part. Name the atom in /where/ and refer to it in /have/:
+phrase function=Subj
+/where/
+  w:word
+/have/
+  w sp=nmpr
+/-/
+Returns subject phrases whose words are all proper names. Without the
+name, an atom under /have/ is a new one (`word sp=nmpr`): that only asks
+that some proper name exists, as `/with/` does. Nodes without any match of
+/where/ pass too. The same with /without/: `phrase function=Subj` /
+`/without/` / `  word sp#nmpr` / `/-/`.
+
+### /with/ - Required (AND)
+Find nodes that contain a pattern; several /with/ blocks all apply:
+clause
+/with/
+  word sp=verb
+/-/
+/with/
+  word sp=subs
+/-/
+Returns clauses containing both a verb AND a noun.
+
+### /with/ + /or/ - Alternatives (OR)
+Find nodes matching ANY of the alternative patterns:
+phrase
+/with/
+  word sp=verb
+/or/
+  word sp=nmpr
+/-/
+Returns phrases containing a verb OR a proper name.
+
+### Rules
+- Quantifier keywords (`/where/`, `/have/`, etc.) must be on their own line
+- Templates inside quantifiers follow normal search syntax
+- All quantifier blocks must terminate with `/-/`
 ```
 
 #### Section: examples
@@ -409,13 +578,27 @@ word
 ### Find a word and its containing clause:
 clause
   word lex=king
+
+### Find clauses without verbs:
+clause
+/without/
+  word sp=verb
+/-/
 ```
 
 ## Passage Retrieval
 
 ### get_passages
 
-Retrieve text by section reference:
+Retrieve text by section reference.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `sections` | required | List of section references (e.g., `[["Genesis", 1, 1]]`) |
+| `limit` | `50` | Maximum sections to return (capped at 100 unless `max_override=true`) |
+| `lang` | `"en"` | ISO 639 language code for section names |
+| `max_override` | `false` | Bypass limit cap |
+| `corpus` | current | Corpus name |
 
 ```json
 // Request
@@ -445,6 +628,12 @@ Retrieve text by section reference:
 }
 ```
 
+When a section cannot be found or raises an error, that entry in `passages` contains an error object instead (and is excluded from `found`):
+
+```json
+{ "error": "Section not found: ['Genesis', 99, 1]", "section": ["Genesis", 99, 1] }
+```
+
 Section references support multiple languages:
 
 ```json
@@ -457,7 +646,7 @@ Section references support multiple languages:
 
 ### get_node_features
 
-Get feature values for specific nodes:
+Get feature values for specific nodes. Accepts an optional `corpus` parameter (defaults to the current corpus).
 
 ```json
 // Request
@@ -469,9 +658,13 @@ Get feature values for specific nodes:
 
 // Response
 {
-  "3": { "sp": "verb", "lex": "BR>[", "vt": "perf" },
-  "15": { "sp": "verb", "lex": "HJH[", "vt": "perf" },
-  "47": { "sp": "adjv", "lex": "TWB[", "vt": null }
+  "nodes": [
+    { "node": 3, "type": "word", "sp": "verb", "lex": "BR>[", "vt": "perf" },
+    { "node": 15, "type": "word", "sp": "verb", "lex": "HJH[", "vt": "perf" },
+    { "node": 47, "type": "word", "sp": "adjv", "lex": "TWB[", "vt": null }
+  ],
+  "features_requested": ["sp", "lex", "vt"],
+  "total": 3
 }
 ```
 

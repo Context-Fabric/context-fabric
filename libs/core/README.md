@@ -33,6 +33,7 @@ Optional extras:
 | `context-fabric[numpy]` | NumPy, for `F.<feature>.vs_array` |
 | `context-fabric[download]` | `huggingface_hub`, for `cfabric.download` |
 | `context-fabric[mcp]` | the `cfabric-mcp` server for AI agents |
+| `context-fabric[explorer]` | `cfabric-browser[window]>=0.1.2` (CACCHT Explorer) |
 | `context-fabric[benchmarks]` | the `cfabric-benchmarks` suite |
 
 ## Quick start

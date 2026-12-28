@@ -37,6 +37,24 @@ export default function PaperPage() {
         </a>
       </header>
 
+      <div className="mb-8 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-alt)] p-4 text-sm text-[var(--color-text-secondary)] leading-relaxed">
+        <strong className="text-[var(--color-text)]">Note:</strong> The embedded
+        PDF below (January 2026) describes the earlier v0.5.0 pure-Python /
+        NumPy <code className="text-[var(--color-text)]">.cfm</code>{" "}
+        architecture rather than the v0.6.0 Rust /{" "}
+        <code className="text-[var(--color-text)]">.cfr</code> engine. For the
+        published article, see{" "}
+        <a
+          href="https://doi.org/10.7146/hn.171074"
+          className="text-[var(--color-accent)] hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <em>HIPHIL Novum</em> 11 (3): 26–46
+        </a>
+        .
+      </div>
+
       <div className="bg-[var(--color-bg-alt)] border border-[var(--color-border)] rounded-lg overflow-hidden shadow-sm">
         <iframe
           src="/papers/intro-to-cf.pdf"

@@ -96,8 +96,8 @@ print(f"Description: {sp_info.description}")
 print(f"Unique values: {sp_info.unique_values}")
 
 print("\nTop values by frequency:")
-for value, count in sp_info.sample_values:
-    print(f"  {value}: {count:,}")
+for item in sp_info.sample_values:
+    print(f"  {item['value']}: {item['count']:,}")
 ```
 
 Output:
@@ -129,7 +129,7 @@ for fmt in text_info.formats:
     print(f"\n{fmt.name}:")
     print(f"  Original: {fmt.original_spec}")
     print(f"  Transliteration: {fmt.transliteration_spec}")
-    print(f"  Sample characters: {fmt.unique_characters}")
+    print(f"  Unique characters: {fmt.unique_characters}")
 
     # Show some samples
     for sample in fmt.samples[:3]:

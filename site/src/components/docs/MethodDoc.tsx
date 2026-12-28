@@ -1,4 +1,5 @@
 import type { DocFunction } from "@/types/docs";
+import { DocstringContent } from "./DocstringContent";
 import { isRenderableString, toRenderableString } from "@/lib/render";
 
 interface MethodDocProps {
@@ -10,6 +11,11 @@ export function MethodDoc({ method, className }: MethodDocProps) {
   const params = method.parameters?.filter((p) => p.name !== "self") || [];
   const anchorId = className ? `${className}.${method.name}` : method.name;
   const summary = method.docstring?.summary;
+  const rawDescription = method.docstring?.description;
+  const description =
+    rawDescription && summary && rawDescription.startsWith(summary)
+      ? rawDescription.slice(summary.length).trim()
+      : rawDescription;
   const returnType = toRenderableString(method.returns?.type);
 
   return (
@@ -38,6 +44,10 @@ export function MethodDoc({ method, className }: MethodDocProps) {
         <p className="text-sm text-[var(--color-text-secondary)] mb-3">
           {summary}
         </p>
+      )}
+
+      {isRenderableString(description) && description !== summary && (
+        <DocstringContent content={description} className="mb-3 text-sm" />
       )}
 
       {params.length > 0 && (

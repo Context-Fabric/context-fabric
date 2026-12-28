@@ -4,7 +4,7 @@ The Model Context Protocol (MCP) server exposes your corpora to AI assistants. I
 
 ## Prerequisites
 
-- Python 3.10 or later
+- Python 3.13 or later
 - At least one Text-Fabric corpus
 - An MCP-compatible AI client (Claude Desktop, ChatGPT, or API integration)
 
@@ -34,6 +34,8 @@ cfabric-mcp --corpus /path/to/bhsa
 
 The server starts and waits for MCP connections. You won't see much output—that's normal.
 
+You can also invoke the module directly with `python -m cfabric_mcp.server` (there is no `__main__.py`).
+
 ### Multiple Corpora
 
 Load several corpora at once:
@@ -42,15 +44,36 @@ Load several corpora at once:
 cfabric-mcp --corpus /path/to/bhsa --corpus /path/to/lxx --corpus /path/to/dss
 ```
 
-Each corpus becomes available to the AI agent, which can switch between them or run comparative queries.
+Or assign explicit names with `name=/path`:
+
+```bash
+cfabric-mcp --corpus lxx=/path/to/lxx --corpus dss=/path/to/dss --corpus bhsa=/path/to/bhsa
+```
+
+Each corpus becomes available to the AI agent, which can switch between them or run comparative queries. The last `--corpus` loaded becomes the current default corpus.
+
+### Transports
+
+By default the server uses `stdio` transport (for Claude Desktop and local MCP clients). For remote deployments:
+
+```bash
+# SSE transport — serves at http://0.0.0.0:8000/sse
+cfabric-mcp --corpus /path/to/bhsa --sse 8000
+
+# Streamable HTTP transport — serves at http://0.0.0.0:8000/mcp
+cfabric-mcp --corpus /path/to/bhsa --http 8000
+```
 
 ### CLI Options
 
 | Option | Description |
 |--------|-------------|
-| `--corpus PATH` | Path to a corpus directory (repeatable) |
-| `--default CORPUS` | Set the default corpus for queries |
-| `--log-level LEVEL` | Set logging verbosity (DEBUG, INFO, WARNING, ERROR) |
+| `--corpus`, `-c [NAME=]PATH` | Corpus to load (required, repeatable). Format: `/path` or `name=/path`. The last corpus loaded becomes the default. |
+| `--features`, `-f FEATURES` | Space-separated features to load (default: all) |
+| `--sse PORT` | Run with SSE transport on the specified port (endpoint: `/sse`) |
+| `--http PORT` | Run with Streamable HTTP transport on the specified port (endpoint: `/mcp`) |
+| `--host HOST` | Host to bind to for SSE/HTTP transports (default: `0.0.0.0`) |
+| `--verbose`, `-v` | Enable verbose (debug) logging |
 
 ## Available MCP Tools
 
@@ -65,10 +88,21 @@ Once connected, AI agents have access to these tools:
 | `get_text_formats` | See text encoding options |
 | `search` | Run search queries |
 | `search_continue` | Paginate through results |
-| `search_csv` | Export results to CSV file |
+| `search_csv` | Export results to CSV file (stdio only) |
 | `search_syntax_guide` | Get help on query syntax |
 | `get_passages` | Retrieve text by section reference |
 | `get_node_features` | Get feature values for specific nodes |
+
+## Available MCP Resources
+
+The server also exposes 4 read-only MCP resources:
+
+| Resource URI | Description |
+|--------------|-------------|
+| `corpus://{name}` | Detailed corpus information (node types, features, statistics) |
+| `corpus://{name}/node/{id}` | Node details (type, text, section reference, slot positions) |
+| `corpus://{name}/features` | Lists of available node and edge features |
+| `corpus://{name}/types` | Node type counts and node ID ranges |
 
 ## Client Setup
 
@@ -89,7 +123,7 @@ Configure your AI client to connect to the MCP server:
 ### "Corpus not found" Errors
 
 - Use absolute paths in the configuration
-- Verify the corpus directory exists and contains `.tf` or `.cfm` files
+- Verify the corpus directory exists and contains `.tf` or `.cfr` files
 - Check file permissions
 
 ### Slow Startup

@@ -40,16 +40,15 @@ async with MultiServerMCPClient({
 
 ## Multiple Corpora
 
-Load multiple corpora in a single server:
+Load multiple corpora in a single server (the last `--corpus` loaded becomes the default; you can also use `name=/path` syntax):
 
 ```python
 async with MultiServerMCPClient({
     "context-fabric": {
         "command": "cfabric-mcp",
         "args": [
-            "--corpus", "/path/to/bhsa",
-            "--corpus", "/path/to/lxx",
-            "--default", "bhsa"
+            "--corpus", "lxx=/path/to/lxx",
+            "--corpus", "bhsa=/path/to/bhsa"
         ],
         "transport": "stdio",
     }
@@ -76,7 +75,7 @@ Once connected, LangChain agents have access to all Context-Fabric MCP tools:
 | `get_text_formats` | See text encoding options |
 | `search` | Run queries |
 | `search_continue` | Paginate through results |
-| `search_csv` | Export results to CSV file |
+| `search_csv` | Export results to CSV file (stdio only) |
 | `search_syntax_guide` | Get query syntax help |
 | `get_passages` | Retrieve text |
 | `get_node_features` | Get feature values for nodes |

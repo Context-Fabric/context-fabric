@@ -28,7 +28,7 @@ Understand what's in the corpus before searching:
 3. describe_feature('feature_name') - Get sample values for a feature
 
 ### Understand text encoding
-Learn how text is encoded before lexical searches:
+Learn how text is encoded before lexical searches (critical for lex=... or surface text queries):
 1. get_text_formats() - See original script and transliteration samples
 2. Use samples to construct accurate search patterns
 
@@ -36,7 +36,7 @@ Learn how text is encoded before lexical searches:
 Find patterns matching structural templates:
 1. search_syntax_guide() - Learn search template syntax
 2. search(template, return_type='count') - Check result count
-3. search(template) - Get actual results
+3. search(template) - Get actual results (validation errors returned automatically)
 
 ### Analyze distributions
 Understand feature patterns across results:

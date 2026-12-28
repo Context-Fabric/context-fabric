@@ -12,7 +12,7 @@ The first time a corpus is opened, the program prepares it, which takes from hal
 
 ## Corpora that can be downloaded
 
-*Can be downloaded* lists the corpora the program can get for you: the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls, from their own releases on GitHub. *Download* gets one, unpacks it and prepares it, with its progress shown. *Terms of use* links to the corpus' own page. If a download fails, *Try again* tries again; downloads already made are kept, so nothing is downloaded twice.
+*Can be downloaded* lists the corpora the program can get for you: the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls, from their own releases on GitHub. *Download* gets one, unpacks it and prepares it, with its progress shown. *Terms of use* links to the corpus' own page. Corpus archives in `.cfabric/downloads` are deleted after unpacking; if a download or unpack fails, the file is kept there so *Try again* does not download it twice (unlike `.cfabric/translations`, which keeps downloaded translation source files).
 
 At the [first start](getting-started.md#the-first-start) the program offers all three at once.
 
@@ -24,7 +24,7 @@ At the [first start](getting-started.md#the-first-start) the program offers all 
 
 What a translation does in the interfaces:
 
-- in Parallel and the Reader it is a column like the others, with the print's verse number where the translation numbers otherwise; the Statenvertaling shows its added words in italics and its *Kanttekeningen* under each verse;
+- in Parallel and the Reader it is a column like the others, with the print's verse number where the translation numbers otherwise; the Statenvertaling shows its added words in italics and its *Kanttekeningen* under each verse (in the Reader, in *Verses* mode);
 - in the Interlinear, *Under* offers it as a line per verse;
 - in the Concordance it can be searched in its own language (`word lower=lord`, `word lower=heere`);
 - it has no hover card, and it is left out of *Differences*.

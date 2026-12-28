@@ -64,27 +64,27 @@ Human-readable text files with `.tf` extension. These are the source format:
 
 See [TF Format](/docs/file-formats/tf-format) for syntax details.
 
-### CFM Format (Context-Fabric Memory-mapped)
+### CFR Format (Context-Fabric Rust compiled cache)
 
-Compiled binary format with `.cfm` extension. This is the runtime format:
+Compiled single-file binary format (`.cfr`, format v4 / `CFRUST04`). This is the runtime format used by `context-fabric>=0.6.0`:
 
-- Memory-mapped NumPy arrays for instant loading
-- Automatic compilation from TF on first load
-- Enables multi-process access without duplication
+- Single binary file memory-mapped directly via Rust (`memmap2::Mmap`) — no NumPy required
+- Automatic atomic compilation from TF on first load, keyed by a fingerprint of the sources
+- Enables multi-process sharing of read-only pages with minimal RSS
 
-See [CFM Format](/docs/file-formats/cfm-format) for details.
+See [CFR Format](/docs/file-formats/cfm-format) for details (the route keeps its legacy `/cfm-format` path for link compatibility).
 
 ## Required Features
 
-Every corpus must define three special "WARP" features:
+Every corpus strictly requires two structural "WARP" features, with `otext` optional:
 
-| Feature | Type | Purpose |
-|---------|------|---------|
-| `otype` | Node | Maps each node to its type (word, phrase, sentence, etc.) |
-| `oslots` | Edge | Maps non-slot nodes to the slots they contain |
-| `otext` | Config | Defines text rendering and section structure |
+| Feature | Type | Required | Purpose |
+|---------|------|----------|---------|
+| `otype` | Node | Yes | Maps each node to its type (word, phrase, sentence, etc.) |
+| `oslots` | Edge | Yes | Maps non-slot nodes to the slots they contain |
+| `otext` | Config | No | Defines text rendering, section structure, and document structure |
 
-These establish the fundamental graph structure that all other features build upon.
+`otype` and `oslots` establish the fundamental graph structure that all other features build upon; `otext` is only needed for text formatting, sections, and structure navigation.
 
 ## Benefits for Corpus Linguistics
 

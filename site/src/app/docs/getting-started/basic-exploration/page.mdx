@@ -14,11 +14,11 @@ print(api.F.otype.all)
 For BHSA, this returns something like:
 
 ```text
-('word', 'subphrase', 'phrase_atom', 'phrase', 'clause_atom', 'clause',
- 'sentence', 'half_verse', 'verse', 'chapter', 'book')
+('book', 'chapter', 'verse', 'half_verse', 'sentence', 'clause',
+ 'clause_atom', 'phrase', 'phrase_atom', 'subphrase', 'word')
 ```
 
-These are ordered from smallest to largest. Words are the slot type — the atomic units that everything else contains.
+These are ordered from largest to smallest. Words are the slot type — the atomic units that everything else contains.
 
 ### Node Type Statistics
 
@@ -78,7 +78,7 @@ Each feature has metadata describing its purpose and value type:
 
 ```python
 # Check metadata for a feature
-CF = api.CF
+CF = api.TF
 sp_info = CF.features['sp']
 print(f"Description: {sp_info.metaData.get('description', 'N/A')}")
 print(f"Value type: {sp_info.metaData.get('valueType', 'str')}")
@@ -165,7 +165,7 @@ Most corpora have a section structure — a human-readable way to reference loca
 
 ```python
 # What section levels exist?
-print(api.T.sectionTypes)  # ('book', 'chapter', 'verse')
+print(api.T.sectionTypes)  # ['book', 'chapter', 'verse']
 
 # Get section reference for a word
 word = 1000
@@ -207,7 +207,8 @@ from cfabric import Fabric
 from cfabric.describe import describe_corpus, describe_feature
 
 # Load corpus (clone first with: git clone --depth 1 https://github.com/ETCBC/bhsa.git)
-CF = Fabric('/path/to/bhsa/tf/c')
+# The version subdirectory (e.g., 2021) depends on the BHSA release
+CF = Fabric('/path/to/bhsa/tf/2021')
 api = CF.loadAll()
 
 # Overview
@@ -247,6 +248,6 @@ for i, (book, verse, word) in enumerate(results):
 
 You now know how to explore what's in a corpus. The next step is learning to query it effectively:
 
-- [Corpus Discovery Tutorial](/docs/tutorials/corpus-discovery) — Systematic exploration workflows
-- [Building Queries](/docs/tutorials/building-queries) — Master the search template syntax
+- [Corpus Discovery Tutorial](/docs/core/tutorials/corpus-discovery) — Systematic exploration workflows
+- [Search Patterns Tutorial](/docs/core/tutorials/search-patterns) — Master the search template syntax ([MCP Building Queries](/docs/mcp/tutorials/building-queries) for agent workflows)
 - [API Reference](/docs/api/cfabric) — Complete method documentation

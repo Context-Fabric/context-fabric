@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: "Context-Fabric - Corpus Analysis Infrastructure",
   description: "Production-ready corpus analysis for the age of AI. Memory-efficient storage and querying for annotated text corpora.",
   keywords: ["corpus analysis", "text-fabric", "nlp", "digital humanities", "biblical studies", "mcp"],
-  authors: [{ name: "Cody Kingham" }],
+  authors: [{ name: "Cody Kingham" }, { name: "Dirk Roorda" }],
   openGraph: {
     title: "Context-Fabric",
     description: "Production-ready corpus analysis for the age of AI",

@@ -51,9 +51,31 @@ The result is a tuple of node IDs in canonical order.
 Iterate through all (node, value) pairs:
 
 ```python
-# Print all unique parts of speech
+# Print (node, part of speech) for every word
 for node, pos in F.sp.items():
     print(f"Node {node}: {pos}")
+```
+
+To inspect unique values and their counts, use `.freqList()`:
+
+```python
+for value, count in F.sp.freqList():
+    print(f"{value}: {count:,}")
+```
+
+### Batch Value Lookup: `.vs()` and `.vs_array()`
+
+When fetching values for many nodes at once (added in v0.6.0), batch lookups avoid per-node Python call overhead:
+
+```python
+word_nodes = F.otype.s('word')[:1000]
+
+# Returns a list of values (or None where missing)
+pos_list = F.sp.vs(word_nodes)
+
+# Returns a NumPy int64 array for integer features (requires optional numpy extra)
+# Missing entries are filled with `fill` (default 0)
+freq_arr = F.freq_lex.vs_array(word_nodes, fill=0)
 ```
 
 ### Feature Metadata

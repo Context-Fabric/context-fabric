@@ -70,7 +70,8 @@ Everything the program keeps is in your home folder (on Windows `C:\Users\<you>`
 | `.cfabric/dictionaries` | The dictionaries you add (BDB). |
 | `.cfabric/window` | The program's settings, your notes and your saved workspaces. Installed with pip and used in a web browser, the web browser keeps these. |
 | `.cfabric/logs` | The log, `cfabric-browser.log`, to send along when something goes wrong. Installed with pip, the messages are in the terminal instead. |
-| `.cfabric/downloads`, `.cfabric/translations` | The downloaded files, kept so that a download need not be repeated. They may be deleted. |
+| `.cfabric/translations` | The downloaded translation source files, kept so that a download need not be repeated. They may be deleted. |
+| `.cfabric/downloads` | Temporary folder for corpus archives, deleted after unpacking (kept only if a download or unpack fails, so it need not be repeated). |
 
 Folders whose name begins with a dot are hidden. On a Mac, press *Cmd+Shift+.* in the Finder to see them; in the Windows Explorer, choose *View → Show → Hidden items*.
 

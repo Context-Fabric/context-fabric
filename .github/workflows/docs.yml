@@ -5,6 +5,8 @@ on:
     branches: [master, main]
     paths:
       - 'libs/**/*.py'
+      - 'libs/**/*.pyi'
+      - 'libs/core/src/**/*.rs'
       - 'scripts/docs/**'
       - 'griffe.toml'
   workflow_dispatch:

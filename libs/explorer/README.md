@@ -27,7 +27,7 @@ This opens the browser at <http://localhost:8107/>. The command is also installe
 |---|---|
 | `bhsa`, `ETCBC/dss` | A corpus that Text-Fabric has downloaded or cloned, in `~/text-fabric-data/github` or `~/github` |
 | `~/github/ETCBC/bhsa` | A repository in Text-Fabric layout (`tf/<version>/`); the version in its app config is used, otherwise the newest |
-| `path/to/tf/2021` | A data directory with `.tf` files or a `.cfm` cache |
+| `path/to/tf/2021` | A data directory with `.tf` files or a `.cfr` cache |
 | `DT-UCPH/sp@7.2.4`, `sp@latest` | A specific version, or the newest on this computer (by default the version named in the corpus' app config) |
 | `hebrew=…` | Any of the above, shown under the name `hebrew` |
 
@@ -86,19 +86,19 @@ cfabric-browser remove jps1917
 cfabric-browser add statenvertaling
 ```
 
-The second is the **Statenvertaling** (1637), in the text of the 1888 edition: the OSIS transcription by Isidore-Guild and jajpater (github.com/jajpater/statenvertaling, CC0), one file of 30 MB pinned by commit and checksum (`format="osis"` in `translations/catalog.py`). Its corpus is `Context-Fabric/statenvertaling/tf/1888`.
-
-- Its verses are numbered as the BHSA's by their order in each book: both have 23,213 verses in the 39 books, and in 34 books the counts per book are equal, so only chapter boundaries differ (Malachi 3:19 is 4:1 in the Statenvertaling). Six places are divided or joined by hand (`Split`s and `Join`s: Numbers 26:1, 1 Samuel 20:42, 1 Chronicles 12:4, Nehemiah 7:67–68 and 7:73–8:1, Isaiah 63:19–64:1). `printed` keeps the Statenvertaling's number wherever it differs (971 verses).
-- `tests/test_statenvertaling_alignment.py` (with `CFABRIC_REAL_CORPORA=1`, the source in `~/.cfabric/translations/statenvertaling` and the OSHB from the BDB build) compares each verse's Strong's numbers with the OSHB's lemmas of the verse with the same number: all 23,014 verses that have them match (Hosea has none in the source).
-- Words: `added` (1 on the words in italics, `transChange` in the source), `strong` (Strong's numbers, such as `H7225`; verb-form codes above 8674 left out). Verses: `margin`, the translators' notes (*kanttekeningen*, 44,813 on 18,806 verses), each `catchword — note`, separated by ` | `. Any other markup in a verse stops the build.
-- In the interfaces: added words in italics (`added` on render fragments, `witnesses.mark_added`), and *Kanttekeningen (n)* under a verse in Parallel and the Reader (`shared/Margin.tsx`; `margin` in `/parallel` cells, `margins` in `/passage`).
-
 - It is public domain in the United States, because it was published before 1931. Elsewhere that depends on the translators' dates; check the rules in your country.
 - It becomes an ordinary corpus in `~/text-fabric-data/github/Context-Fabric/jps1917/tf/1917`, which Text-Fabric can also open: words (`text`, `trailer`, and `lower` for searching, as in `word lower=lord`), verses, chapters and books with the BHSA's English book names.
 - Its verses follow the Hebrew numbering, as in the BHSA, so they line up verse by verse. In three places the 1917 print joins verses that the BHSA divides: the Ten Commandments in Exodus 20:13–16 and Deuteronomy 5:17–20, and Numbers 25:19 with 26:1. Those are divided as in the BHSA, and the feature `printed` on a verse keeps the print's number (for instance `20:14` on Exodus 20:17).
 - A verse repeated in small type after the last verse of Malachi, Lamentations and Ecclesiastes, as read in the synagogue, is in the feature `note`.
 - Building it checks the source: its title and licence, the number of chapters and verses per book, and that there is no markup other than those notes. When something differs, it stops and says where.
 - The download is kept in `~/.cfabric/translations`, so adding it again needs no network. A translation that is open is removed when the browser starts again.
+
+The second is the **Statenvertaling** (1637), in the text of the 1888 edition: the OSIS transcription by Isidore-Guild and jajpater (github.com/jajpater/statenvertaling, CC0), one file of 30 MB pinned by commit and checksum (`format="osis"` in `translations/catalog.py`). Its corpus is `Context-Fabric/statenvertaling/tf/1888`.
+
+- Its verses are numbered as the BHSA's by their order in each book: both have 23,213 verses in the 39 books, and in 34 books the counts per book are equal, so only chapter boundaries differ (Malachi 3:19 is 4:1 in the Statenvertaling). Six places are divided or joined by hand (`Split`s and `Join`s: Numbers 26:1, 1 Samuel 20:42, 1 Chronicles 12:4, Nehemiah 7:67–68 and 7:73–8:1, Isaiah 63:19–64:1). `printed` keeps the Statenvertaling's number wherever it differs (971 verses).
+- `tests/test_statenvertaling_alignment.py` (with `CFABRIC_REAL_CORPORA=1`, the source in `~/.cfabric/translations/statenvertaling` and the OSHB from the BDB build) compares each verse's Strong's numbers with the OSHB's lemmas of the verse with the same number: all 23,014 verses that have them match (Hosea has none in the source).
+- Words: `added` (1 on the words in italics, `transChange` in the source), `strong` (Strong's numbers, such as `H7225`; verb-form codes above 8674 left out). Verses: `margin`, the translators' notes (*kanttekeningen*, 44,813 on 18,806 verses), each `catchword — note`, separated by ` | `. Any other markup in a verse stops the build.
+- In the interfaces: added words in italics (`added` on render fragments, `witnesses.mark_added`), and *Kanttekeningen (n)* under a verse in Parallel and the Reader (`shared/Margin.tsx`; `margin` in `/parallel` cells, `margins` in `/passage`).
 
 In the interfaces:
 - *Parallel*, *Panes* and the Reader (also under *Parallels*): a text like the others, read from left to right. A note printed after a verse is shown dimmed after it, and a verse divided differently in the print says so (`(20:13 in the print)`).
@@ -367,7 +367,7 @@ build/env/Scripts/pyinstaller packaging/cfabric-browser.spec --noconfirm
 dist/cfabric-browser/cfabric-browser bhsa
 ```
 
-Its entry point is `packaging/cfabric-browser.py`, which adds `--window` (`--no-window` overrides it), `--ui parallel` (the parallel interface on a first start), `--ask-downloads` and `--only` for the corpora in its `CORPORA` list (BHSA, SP, DSS and the JPS 1917); empty that list to offer all corpora. As it has no console, it writes its output and errors to `~/.cfabric/logs/cfabric-browser.log`, and on Windows shows a message when it cannot start. If no window toolkit is available (on Linux, pywebview needs GTK or Qt), it opens a web browser instead.
+Its entry point is `packaging/cfabric-browser.py`, which adds `--window` (`--no-window` overrides it), `--ui parallel` (the parallel interface on a first start), `--ask-downloads` and `--only` for the corpora in its `CORPORA` list (BHSA, SP, DSS, the JPS 1917 and the Statenvertaling); empty that list to offer all corpora. As it has no console, it writes its output and errors to `~/.cfabric/logs/cfabric-browser.log`, and on Windows shows a message when it cannot start. If no window toolkit is available (on Linux, pywebview needs GTK or Qt), it opens a web browser instead.
 
 The program icons in `packaging/icons/` are drawn from the Context-Fabric mark (`frontend/public/favicon.svg`) by `packaging/make_icons.py` (needs Pillow); run it again when the mark changes.
 

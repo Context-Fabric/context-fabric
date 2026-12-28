@@ -4,6 +4,8 @@ Query Context-Fabric corpora via MCP (Model Context Protocol).
 
 ## Installation
 
+Requires Python 3.13 or later and `context-fabric>=0.6.0rc1`.
+
 ```bash
 pip install cfabric-mcp
 ```
@@ -150,6 +152,10 @@ Configure Cursor to connect to: `http://localhost:8000/sse`
 
 For SSE transport, connect to `http://host:port/sse`
 For Streamable HTTP, connect to `http://host:port/mcp`
+
+## Programmatic Use
+
+`CorpusManager.load()` accepts either a single path or an ordered iterable of Text-Fabric locations (preserving core Context-Fabric's feature-precedence semantics). When embedding the MCP tools inside another host process (such as CACCHT Explorer), use `tools.using(registry)` to bind a custom corpus registry for the duration of a call.
 
 ## License
 

@@ -11,9 +11,21 @@ interface ModuleDocProps {
 }
 
 export function ModuleDoc({ module, basePath }: ModuleDocProps) {
+  const packageName = basePath.split("/")[3] || "";
+  const publicFunctions = Object.values(module.functions || {}).filter(
+    (fn) => !fn.name.startsWith("_")
+  );
+  const exports = Object.entries(module.aliases || {}).filter(
+    ([name, alias]) =>
+      !name.startsWith("_") &&
+      isRenderableString(alias.target) &&
+      packageName.length > 0 &&
+      alias.target.startsWith(`${packageName}.`)
+  );
   const hasClasses = Object.keys(module.classes || {}).length > 0;
-  const hasFunctions = Object.keys(module.functions || {}).length > 0;
+  const hasFunctions = publicFunctions.length > 0;
   const hasSubmodules = Object.keys(module.modules || {}).length > 0;
+  const hasExports = exports.length > 0;
 
   const summary = module.docstring?.summary;
   const rawDescription = module.docstring?.description;
@@ -87,12 +99,42 @@ export function ModuleDoc({ module, basePath }: ModuleDocProps) {
             Functions
           </h2>
           <div className="space-y-6">
-            {Object.values(module.functions)
-              .filter((fn) => !fn.name.startsWith("_"))
-              .map((fn) => (
-                <FunctionDoc key={fn.name} fn={fn} />
-              ))}
+            {publicFunctions.map((fn) => (
+              <FunctionDoc key={fn.name} fn={fn} />
+            ))}
           </div>
+        </section>
+      )}
+
+      {hasExports && (
+        <section className="mb-12">
+          <h2 className="text-xl font-semibold text-[var(--color-text)] mb-4 pb-2 border-b border-[var(--color-border)]">
+            Exports
+          </h2>
+          <ul className="space-y-2">
+            {exports.map(([name, alias]) => {
+              const targetParts = alias.target.slice(packageName.length + 1).split(".");
+              const href =
+                targetParts.length >= 2
+                  ? `/docs/api/${packageName}/${targetParts.slice(0, -1).join("/")}#${targetParts[targetParts.length - 1]}`
+                  : `/docs/api/${packageName}#${targetParts[0]}`;
+              return (
+                <li key={name}>
+                  <Link
+                    href={href}
+                    className="group flex items-baseline gap-3 p-2.5 rounded-lg hover:bg-[var(--color-bg-alt)] transition-colors text-sm"
+                  >
+                    <span className="font-mono text-[var(--color-accent)] font-medium group-hover:underline">
+                      {name}
+                    </span>
+                    <span className="font-mono text-[var(--color-text-secondary)]">
+                      → {alias.target}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
     </article>

@@ -29,16 +29,17 @@ Add Context-Fabric to your `claude_desktop_config.json`:
 
 ### Multiple Corpora
 
+Use `name=/path` to assign explicit corpus names. The last `--corpus` loaded becomes the default corpus:
+
 ```json
 {
   "mcpServers": {
     "context-fabric": {
       "command": "cfabric-mcp",
       "args": [
-        "--corpus", "/path/to/bhsa",
-        "--corpus", "/path/to/lxx",
-        "--corpus", "/path/to/dss",
-        "--default", "bhsa"
+        "--corpus", "lxx=/path/to/lxx",
+        "--corpus", "dss=/path/to/dss",
+        "--corpus", "bhsa=/path/to/bhsa"
       ]
     }
   }

@@ -17,7 +17,7 @@ git clone --depth 1 https://github.com/ETCBC/bhsa.git
 See the [Corpus Index](/docs/corpora) for links to available corpora.
 
 <Callout type="info">
-A built-in downloader with Hugging Face integration is [on the roadmap](/docs/corpora/distribution). For now, download corpora directly from their GitHub repositories.
+A built-in Hugging Face downloader is available via `pip install "context-fabric[download]"`, exposing `cfabric.download(corpus_id, *, revision=None, force=False)` and `cfabric.list_corpora()`. Because `CORPUS_REGISTRY` is currently empty, pass a full Hugging Face repo ID (e.g., `'username/cfabric-corpus'`), or clone corpora directly from their GitHub repositories.
 </Callout>
 
 ## Loading the Corpus
@@ -36,7 +36,7 @@ The `loadAll()` method loads every feature in the corpus. For large corpora, you
 api = CF.load('sp lex gloss')
 ```
 
-On first load, Context-Fabric compiles `.tf` files to a memory-mapped format (`.cfm`). Subsequent loads skip this step entirely — the compiled data maps directly into memory without deserialization.
+On first load, Context-Fabric compiles `.tf` files into a single-file binary cache (`.cfr` format v4) at `<module>/.cfr/4/corpus.<fingerprint>.cfr` (or under `cfabric.get_cache_dir()` / `$CFABRIC_CACHE` when the corpus directory is read-only). Subsequent loads skip compilation entirely — the cache is memory-mapped directly into the process without deserialization.
 
 ## The API Object
 
@@ -62,10 +62,10 @@ Every node in the corpus has a unique integer ID. Slot nodes (the atomic text un
 
 ```python
 # Walk all nodes in canonical text order
-for node in api.N.walk():
+for i, node in enumerate(api.N.walk()):
     node_type = api.F.otype.v(node)
     print(f"Node {node}: {node_type}")
-    if node > 10:  # Just peek at the first few
+    if i >= 10:  # Just peek at the first few
         break
 ```
 

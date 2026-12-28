@@ -1,5 +1,6 @@
 import type { DocClass } from "@/types/docs";
 import { MethodDoc } from "./MethodDoc";
+import { DocstringContent } from "./DocstringContent";
 import { isRenderableString, toRenderableString } from "@/lib/render";
 
 interface ClassDocProps {
@@ -12,8 +13,13 @@ export function ClassDoc({ cls }: ClassDocProps) {
   );
   const hasAttributes = Object.keys(cls.attributes || {}).length > 0;
 
+  const validBases = (cls.bases || []).filter(Boolean);
   const summary = cls.docstring?.summary;
-  const description = cls.docstring?.description;
+  const rawDescription = cls.docstring?.description;
+  const description =
+    rawDescription && summary && rawDescription.startsWith(summary)
+      ? rawDescription.slice(summary.length).trim()
+      : rawDescription;
 
   return (
     <div id={cls.name} className="scroll-mt-20">
@@ -24,9 +30,9 @@ export function ClassDoc({ cls }: ClassDocProps) {
         <h3 className="font-mono text-xl font-semibold text-[var(--color-text)]">
           {cls.name}
         </h3>
-        {cls.bases && cls.bases.length > 0 && (
+        {validBases.length > 0 && (
           <span className="text-sm text-[var(--color-text-secondary)]">
-            ({cls.bases.join(", ")})
+            ({validBases.join(", ")})
           </span>
         )}
       </div>
@@ -38,9 +44,7 @@ export function ClassDoc({ cls }: ClassDocProps) {
       )}
 
       {isRenderableString(description) && description !== summary && (
-        <div className="text-[var(--color-text-secondary)] mb-4 text-sm whitespace-pre-wrap leading-relaxed">
-          {description}
-        </div>
+        <DocstringContent content={description} className="mb-4 text-sm" />
       )}
 
       {hasAttributes && (

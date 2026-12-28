@@ -13,25 +13,25 @@ pip install context-fabric
 For AI agent integration via the Model Context Protocol:
 
 ```bash
-pip install context-fabric[mcp]
+pip install "context-fabric[mcp]"
 ```
 
 <Callout type="info" title="Python Version">
-Context-Fabric requires Python 3.10 or later.
+Context-Fabric requires Python 3.13 or later.
 </Callout>
 
 ## What You Get
 
 The core library provides:
 
-- **Fast Loading** — Memory-mapped arrays mean instant corpus loads after initial compilation. No deserialization overhead.
+- **Fast Loading** — A memory-mapped compiled cache means near-instant corpus loads after initial compilation. No deserialization overhead.
 - **Graph Navigation** — Traverse containment hierarchies, walk nodes in canonical order, locate slots within structures.
 - **Pattern Search** — Query structural patterns across the entire corpus. Find all verses containing a specific verb form, or all clauses with a particular syntactic structure.
 - **Feature Access** — Linguistic annotations (part of speech, morphology, syntactic roles) available as node and edge features.
 
 The MCP server extends this to AI workflows:
 
-- **Agent-Friendly API** — Ten tools designed for iterative, token-efficient exploration.
+- **Agent-Friendly API** — Eleven tools designed for iterative, token-efficient exploration (`search_csv` is stdio-only).
 - **Corpus Discovery** — Let Claude or GPT-4 explore what features and node types exist before querying.
 - **Structured Results** — Search returns references, not raw data dumps.
 
@@ -45,10 +45,11 @@ git clone https://github.com/ETCBC/bhsa ~/text-fabric-data/etcbc/bhsa
 ```
 
 ```python
+import os
 import cfabric
 
-# Load it
-CF = cfabric.Fabric(locations='~/text-fabric-data/etcbc/bhsa')
+# Load it (Fabric does not expand '~' or recurse into 'tf/2021')
+CF = cfabric.Fabric(locations=os.path.expanduser('~/text-fabric-data/etcbc/bhsa/tf/2021'))
 api = CF.loadAll()
 
 # Find all words with lexeme "MLK" (king)

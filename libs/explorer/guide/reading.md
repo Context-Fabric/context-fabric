@@ -18,7 +18,7 @@ A passage has its own address (the program keeps everything in it), so a link co
 
 - tick a text to show it, untick it to hide it;
 - `←` and `→` move it to the left or right;
-- *Add a text…* opens the library, to open another corpus, download one, or add the [JPS 1917](datasets.md#the-jps-1917-translation) or [BDB](datasets.md#the-bdb-dictionary); see [Adding texts](adding-texts.md).
+- *Add a text…* opens the library, to open another corpus, download one, or add the [JPS 1917](datasets.md#the-jps-1917-translation), the [Statenvertaling](datasets.md#the-statenvertaling) or [BDB](datasets.md#the-bdb-dictionary); see [Adding texts](adding-texts.md).
 
 The first column is the one the others are compared with.
 
@@ -71,7 +71,7 @@ In the Interlinear, the text chosen under *Under* is compared with the main text
 
 The Dead Sea Scrolls are manuscripts, not books of the Bible, and most scrolls hold only fragments. The Explorer reads them in two ways:
 
-- **By biblical book** (Parallel, the Reader, and Panes with *Bible books*): per verse, the text of every scroll that has it, one line per scroll. In Panes, the list on the left shows only chapters with text in the scrolls, with how many verses and scrolls each has, and the page begins with how many verses have text in the scrolls. Click a scroll's name to read it at that place.
+- **By biblical book** (Parallel, the Reader, and Panes with *Bible books*): per verse, the text of every scroll that has it, one line per scroll. In Panes, the list on the left shows only chapters with text in the scrolls; hovering over a chapter number shows the verse and witness counts (tooltip labelled `witnesses`), and the page begins with how many verses have text in the scrolls. Click a scroll's name to read it at that place.
 - **By scroll** (Panes, *Scrolls*): a scroll as it is, by its fragments or columns and lines, including the non-biblical scrolls.
 
 What the signs mean:

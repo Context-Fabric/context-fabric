@@ -4,11 +4,13 @@ Benchmark suite for comparing Context-Fabric (CF) vs Text-Fabric (TF) performanc
 
 ## Latest Results
 
-See the full benchmark results in [`benchmark_results/2026-01-09_032952/`](benchmark_results/2026-01-09_032952/):
+For the latest **0.6.0rc1** Rust engine baselines (2026-10-14, Apple M5 Max), see [`baselines/RC1_BASELINES.md`](baselines/RC1_BASELINES.md).
+
+Historical **v0.5.0** pure-Python results are kept in [`benchmark_results/2026-01-09_032952/`](benchmark_results/2026-01-09_032952/):
 
 | Benchmark | Description |
 |-----------|-------------|
-| **Memory** | Single-process, spawn, and fork memory usage across all 10 corpora |
+| **Memory** | Single-process, spawn, and fork memory usage across 10 corpora |
 | **Latency** | Search query execution times using 50 curated BHSA patterns |
 | **Progressive** | Multi-corpus scaling analysis with linear regression |
 
@@ -44,8 +46,9 @@ The benchmarks require Text-Fabric corpora. Download them using the built-in scr
 python -m cfabric_benchmarks.corpora.download
 ```
 
-This downloads 10 biblical studies corpora to `.corpora/` (approximately 3GB total):
-- **cuc** - Copenhagen Ugaritic Corpus (smallest, ~1.6 MB)
+This downloads 11 corpora to `.corpora/` (approximately 3 GB total):
+- **banks** - Banks example corpus with explicit structure hierarchy (~100 nodes)
+- **cuc** - Copenhagen Ugaritic Corpus (smallest biblical corpus, ~1.6 MB)
 - **tischendorf** - Tischendorf 8th Edition Greek NT (~34 MB)
 - **syrnt** - Syriac New Testament (~52 MB)
 - **peshitta** - Syriac Old Testament (~55 MB)
@@ -108,14 +111,14 @@ cfabric-bench memory \
 | `--runs` | 5 | Number of benchmark runs for averaging |
 | `--warmup` | 1 | Warmup runs (excluded from statistics) |
 | `--workers` | 4 | Number of workers for spawn/fork tests |
-| `--corpora-dir` | `./corpora` | Directory containing corpora |
+| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 
 #### Output
 
-- `memory_raw_{corpus}.csv` - Raw measurements per run
-- `memory_summary.csv` - Statistical summary
-- `cross_corpus_summary.csv` - Comparison across corpora
+- `memory/raw_{corpus}.csv` - Raw measurements per run
+- `memory/summary.csv` - Statistical summary
+- `memory/cross_corpus_summary.csv` - Comparison across corpora
 - `fig_memory_{corpus}.pdf/png` - Visualization charts
 
 ---
@@ -150,14 +153,14 @@ cfabric-bench latency \
 | `--iterations` | 10 | Iterations per pattern |
 | `--runs` | 5 | Number of benchmark runs |
 | `--validation-corpus` | smallest | Corpus for pattern validation |
-| `--corpora-dir` | `./corpora` | Directory containing corpora |
+| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 
 #### Output
 
-- `queries.json` - The search patterns used
-- `latency_raw.csv` - Raw timing measurements
-- `latency_statistics.csv` - Statistical summary per query
+- `latency/queries.json` - The search patterns used
+- `latency/raw_measurements.csv` - Raw timing measurements
+- `latency/statistics.csv` - Statistical summary per query
 - `fig_latency_distribution.pdf/png` - Latency distribution chart
 - `fig_latency_percentiles.pdf/png` - Percentile comparison chart
 
@@ -186,15 +189,15 @@ cfabric-bench progressive \
 |--------|---------|-------------|
 | `--max-corpora` | 10 | Maximum corpora to load progressively |
 | `--runs` | 5 | Number of benchmark runs |
-| `--corpora-dir` | `./corpora` | Directory containing corpora |
+| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 
 Corpora are loaded smallest to largest based on a predefined size order.
 
 #### Output
 
-- `progressive_steps.csv` - Memory at each loading step
-- `scaling_analysis.json` - Linear regression analysis of memory scaling
+- `progressive/raw_steps.csv` - Memory at each loading step
+- `progressive/scaling_analysis.json` - Linear regression analysis of memory scaling
 - `fig_scaling_progressive.pdf/png` - Scaling visualization
 
 ---
@@ -232,7 +235,7 @@ cfabric-bench full \
 | `--queries` | 50 | Number of search patterns for latency |
 | `--iterations` | 10 | Iterations per query for latency |
 | `--max-corpora` | 10 | Maximum corpora for progressive loading |
-| `--corpora-dir` | `.corpora` | Directory containing corpora |
+| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 | `--no-pdf` | - | Skip PDF chart generation |
 

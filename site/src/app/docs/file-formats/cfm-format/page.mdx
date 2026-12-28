@@ -1,209 +1,151 @@
-# CFM Format
+# CFR Format (v4)
 
-CFM (Context-Fabric Memory-mapped) is a compiled binary format optimized for fast loading and multi-process access. When you first load a TF corpus, Context-Fabric automatically compiles it to CFM for subsequent use.
+<Callout type="info">
+Starting with `context-fabric` **0.6.0**, the Rust core compiles corpora into a single binary **`.cfr`** file (format version `4`, header magic `CFRUST04`). This replaced the legacy `.cfm` v2 directory of `.npy` NumPy arrays. This page keeps its `/docs/file-formats/cfm-format` URL so existing links continue to work.
+</Callout>
+
+`.cfr` is Context-Fabric's compiled, memory-mapped binary corpus format. When you load a Text-Fabric (`.tf`) corpus, the engine automatically compiles it into a `.cfr` cache file for fast subsequent opens and low-overhead multi-process access.
 
 ## Why Compile?
 
-TF files are human-readable but require parsing on every load. CFM provides:
+TF files are human-readable plain text and must be parsed on every load. The `.cfr` v4 format provides:
 
-- **Instant loading**: Memory-mapped NumPy arrays require no parsing
-- **Multi-process sharing**: Multiple processes access the same memory
-- **Efficient storage**: Sparse formats and integer indexing reduce size
-- **Computed indices**: Pre-built ordering and hierarchy for fast navigation
+- **Zero-copy mapping**: The single file is mapped read-only with Rust `memmap2::Mmap` (NumPy is not required)
+- **String pools in mmap**: Unique strings live inside the mapped file itself rather than separate object arrays
+- **No sentinel collisions**: Mixed node features store typed `i64` integers directly (no `int32` `-2147483648` sentinel)
+- **Precomputed indexes**: Canonical order/rank, hierarchy, boundaries, reverse edges, row offsets, and optional sections/structure are embedded
+- **Safe concurrent caching**: Fingerprinted filenames, atomic `.partial` staging, and read-only corpus fallback
 
-## Directory Structure
+## Cache Location & Naming
 
-The compiled format lives in a `.cfm` subdirectory:
+By default, compiled caches live beside the corpus inside the **last module directory** so they travel with it:
 
 ```
-corpus/
-├── otype.tf
-├── oslots.tf
-├── word.tf
-├── ...
-└── .cfm/
-    └── 2/                        # Format version
-        ├── meta.json             # Corpus metadata
-        ├── warp/                 # Core structural features
-        │   ├── otype.npy
-        │   ├── otype_types.json
-        │   ├── oslots_indptr.npy
-        │   └── oslots_data.npy
-        ├── features/             # Node features
-        │   ├── word_strings.npy
-        │   ├── word_idx.npy
-        │   ├── word_meta.json
-        │   └── ...
-        ├── edges/                # Edge features
-        │   ├── parent_indptr.npy
-        │   ├── parent_data.npy
-        │   ├── parent_meta.json
-        │   └── ...
-        └── computed/             # Pre-computed indices
-            ├── levels.json
-            ├── order.npy
-            ├── rank.npy
-            └── ...
+<last_module>/.cfr/4/corpus.<16-hex-fingerprint>.cfr
 ```
 
-## Corpus Metadata
+For multi-location corpora (more than one module directory), the filename stem includes the location key so compositions never collide with single-location caches:
 
-The `meta.json` file contains corpus-level information:
-
-```json
-{
-  "cfm_version": "2",
-  "source": "bhsa",
-  "max_slot": 426584,
-  "max_node": 1446801,
-  "slot_type": "word",
-  "node_types": ["word", "phrase", "clause", "sentence", ...],
-  "features": {
-    "node": ["word", "pos", "lemma", ...],
-    "edge": ["parent", "mother", ...]
-  },
-  "created": "2026-01-08T14:31:07.736728+00:00"
-}
+```
+<last_module>/.cfr/4/corpus-<location_key>.<16-hex-fingerprint>.cfr
 ```
 
-## Node Feature Storage
+If the corpus directory is read-only or not writable, Context-Fabric falls back to the per-user cache directory:
 
-### Integer Features
-
-Integer node features are stored as dense NumPy arrays:
-
-- **File**: `features/{name}.npy`
-- **Type**: `int32`
-- **Size**: One element per node
-- **Missing values**: Sentinel value `-2147483648` (the smallest `int32`), so that `-1` remains an ordinary value
-
-```python
-# Access pattern
-value = array[node - 1]  # 1-indexed nodes → 0-indexed array
-if value != -2147483648:
-    # Node has a value
+```
+<user_cache_dir>/cfr/<location_key>/4/<stem>.<16-hex-fingerprint>.cfr
 ```
 
-### String Features
+The user cache root is controlled by the `CFABRIC_CACHE` environment variable (exposed in Python as `cfabric.get_cache_dir()`), defaulting to:
+- macOS: `~/Library/Caches/cfabric`
+- Windows: `%LOCALAPPDATA%\cfabric\cfabric\Cache`
+- Linux / other: `$XDG_CACHE_HOME/cfabric` or `~/.cache/cfabric`
 
-String features use a **string pool** pattern—unique values stored once, referenced by index:
+Both `<location_key>` and `<fingerprint>` are 16-digit lowercase hex **64-bit FNV-1a** digests (stable across platforms and Rust versions).
 
-- **`{name}_strings.npy`**: Array of unique string values
-- **`{name}_idx.npy`**: `uint32` indices into the string array
+### Freshness Manifest (`SourceManifest`)
 
-```python
-# Access pattern
-idx = idx_array[node - 1]
-if idx != 0xFFFFFFFF:  # Not missing
-    value = strings_array[idx]
+The cache fingerprint is computed over a JSON-serialized `SourceManifest` containing:
+- `cfr_version` (currently `"4"`)
+- `engine_version` (current Context-Fabric release)
+- Canonicalized `module_paths` in load order
+- Every `.tf` file's module index, filename, byte length, and modification time (`modified_ns`)
+
+Any edit, addition, deletion, or replacement of a `.tf` file—or an engine/format upgrade—produces a new fingerprint and a new cache file name.
+
+### Atomic Writes & Pruning
+
+Caches are never rewritten in place (which would corrupt live memory mappings or trigger `SIGBUS`). Writers stream into a temporary `.partial` file in the same directory and atomically rename it into place with no-clobber semantics: if two processes compile the same sources concurrently, the first winner stays and the other discards its staged copy and maps the winner's file.
+
+After publishing a new cache, older stale caches (and abandoned `.partial` files older than 24 hours) are pruned on a best-effort basis; on Windows, caches still mapped by another process are left for a later prune.
+
+## File Layout (`CFRUST04`)
+
+All multi-byte integers are little-endian. A `.cfr` v4 file consists of:
+
+1. **Header magic**: 8 bytes — `CFRUST04` (`CFRUST` family + two-digit `CFR_VERSION`). Any other version is rejected on open.
+2. **Node feature table**: count (`u32`), followed by each node feature payload.
+3. **Edge feature table**: count (`u32`), followed by each edge feature payload.
+4. **Canonical ordering vectors**: `order` (`u32[]`) and `rank` (`u32[]`).
+5. **Config features**: name and metadata maps (e.g. `otext`).
+6. **Tagged sections** (identified by 8-byte magics):
+
+| Magic | Required | Contents |
+|-------|----------|----------|
+| `CFRMETA1` | Yes | Metadata maps for node and edge features |
+| `CFREDGE1` | Yes | Values for valued edge features (sorted by `(source, target)`) |
+| `CFRSTRC3` | No | Precomputed document structure (`top`, heading/node maps, `up`/`down`) |
+| `CFRLEVU1` | Yes | `levUp` CSR index over `1..=max_node` (embedders, descending canonical rank) |
+| `CFRLEVD1` | Yes | `levDown` CSR index over `1..=max_node` (embeddees, ascending canonical rank; empty rows for slots) |
+| `CFRBND1\0` | Yes | Boundary CSR indexes (`first_slots` and `last_slots`) |
+| `CFRREVE1` | Yes | Reverse edge CSR indexes (target → sources) per edge feature |
+| `CFRROWS1` | Yes | Relative `u32` payload row offsets for `Mixed` node features and all edge features |
+| `CFRSECT1` | No | Section lookup tables (`node_from_seq`, `seq_from_node`, `sec1`, `sec2`). **Always last**, lazily parsed on first section access rather than on open. |
+
+## Feature Encodings
+
+There are no `.npy` files and no dense `int32` arrays with `-2147483648` sentinels. Features are stored sparsely and sorted by node ID.
+
+### Node Features: `StringPool` vs `Mixed`
+
+Each node feature header stores a 1-byte encoding tag:
+
+- **`StringPool` (tag `0`)**: Used when every value is a string. Stores a deduplicated pool of unique UTF-8 strings followed by sorted `(node: u32, pool_id: u32)` rows. Missing nodes are simply omitted.
+- **`Mixed` (tag `1`)**: Used when values include integers or a mix of strings and integers. Stores sorted rows of `(node: u32, value_tag: u8, value)` where strings use tag `0` and integers use tag `1` followed by a signed **`i64`** (full 64-bit integer range, no sentinel value needed). Because row lengths vary, `CFRROWS1` records each row's `u32` offset relative to the payload start for direct random access.
+
+### Edge Features
+
+Each edge feature stores sorted `(source: u32, target_count: u32, targets: u32[])` rows, indexed by `CFRROWS1` for random access. Edge values (when present) live in the `CFREDGE1` section sorted by `(source, target)`. Reverse lookups (target → sources) are served directly from `CFRREVE1`.
+
+## Canonical Order & Precomputed Indexes
+
+### `order` and `rank`
+
+- **`order`**: Nodes in canonical depth-first order (length `max_node`).
+- **`rank`**: 0-based position of each node in canonical order (length `max_node`).
+
+Because node IDs are 1-indexed while slices are 0-indexed, they satisfy:
+
+```text
+order[rank[n - 1]] == n
 ```
 
-This is memory-efficient when many nodes share the same value (common for categorical features like part-of-speech).
+### `levUp` and `levDown`
 
-## Edge Feature Storage
+Plain little-endian `u32` CSR tables (`offsets`, `data`) over `1..=max_node`:
+- **`levUp`**: For each node, its embedder (containing) nodes ordered by descending canonical rank (closest embedder first).
+- **`levDown`**: For each non-slot node, its embedded nodes ordered by ascending canonical rank (slot rows are empty).
 
-Edge features use **CSR (Compressed Sparse Row)** format, efficient for sparse graph data:
+### `boundary` (`CFRBND1\0`)
 
-### Edges Without Values
+Two CSR tables indexed by slot (`1..=max_slot`):
+- **`first_slots`**: For each slot, the non-slot nodes whose **first** slot is that slot (descending canonical rank).
+- **`last_slots`**: For each slot, the non-slot nodes whose **last** slot is that slot (ascending canonical rank).
 
-- **`{name}_indptr.npy`**: Index pointers (`uint32`)
-- **`{name}_data.npy`**: Target node IDs (`uint32`)
+## Memory Mapping & Python String Interning
 
-```python
-# Get all targets from source node n
-start = indptr[n]
-end = indptr[n + 1]
-targets = data[start:end]
-```
+On open, Context-Fabric maps the `.cfr` file read-only via `memmap2::Mmap`—including string pools, metadata, and CSR index tables. Only the table of contents is scanned on open; `CFRSECT1` is always placed last and parsed lazily when section lookups are used.
 
-### Edges With Values
+No NumPy dependency is required. On the Python binding side, `StringPool` node-feature handles lazily intern Python `str` objects in a lock-free `OnceLock` array capped at **`INTERN_CAP = 65_536`** pool IDs per feature handle. Values with pool IDs below the cap are created once and reused via reference-count bumps; rarer high-cardinality values at or above the cap are constructed fresh per call to keep memory bounded.
 
-Additional files for valued edges:
-
-- **`{name}_indices.npy`**: Target node IDs
-- **`{name}_values.npy`**: Values parallel to indices
-- **`{name}_values_lookup.json`**: String value lookup (if string-valued)
-
-Integer edge values use sentinel `-2147483648` for missing values.
-
-### Inverse Edges
-
-Inverse edge mappings (target → sources) are stored with `_inv_` prefix:
-
-- `{name}_inv_indptr.npy`
-- `{name}_inv_data.npy`
-
-## Computed Indices
-
-Pre-computed structural data for fast navigation:
-
-### levels.json
-
-Node type hierarchy with statistics:
-
-```json
-[
-  {"type": "sentence", "avgSlots": 17.2, "minNode": 1200001, "maxNode": 1250000},
-  {"type": "clause", "avgSlots": 8.5, "minNode": 800001, "maxNode": 1200000},
-  {"type": "phrase", "avgSlots": 2.3, "minNode": 500001, "maxNode": 800000}
-]
-```
-
-### order.npy / rank.npy
-
-Canonical node ordering for consistent traversal:
-
-- **order**: Nodes in depth-first order
-- **rank**: Position of each node in the order
-
-These are inverses: `order[rank[n]] == n`
-
-### levUp / levDown
-
-CSR arrays for hierarchy navigation:
-
-- **levUp**: Embedder nodes (containers)
-- **levDown**: Embedded nodes (contents)
-
-### boundary_first / boundary_last
-
-CSR arrays mapping nodes to their slot boundaries for fast text extraction.
-
-## Memory Mapping
-
-All `.npy` files are memory-mapped with read-only access:
-
-```python
-array = np.load(path, mmap_mode='r')
-```
-
-Benefits:
-- **Zero-copy loading**: No data copied until accessed
-- **Shared memory**: Multiple processes share the same physical memory
-- **Lazy loading**: Only accessed pages are read from disk
-
-The one exception: string pool arrays (`_strings.npy`) are loaded directly because Python object arrays cannot be memory-mapped.
-
-## Automatic Compilation
-
-Context-Fabric handles compilation transparently:
+## Python API
 
 ```python
 import cfabric
 
-# First load: compiles TF → CFM (may take a few seconds for large corpora)
+# Automatic compilation & caching on load
 CF = cfabric.Fabric('/path/to/corpus')
 api = CF.loadAll()
 
-# Subsequent loads: instant (uses cached CFM)
-CF = cfabric.Fabric('/path/to/corpus')
-api = CF.loadAll()  # Nearly instantaneous
+# Explicitly compile to a specific .cfr path (optionally filtering features)
+CF.compile('/path/to/corpus.cfr')
+
+# Open a specific compiled .cfr file directly
+api = CF.openMapped('/path/to/corpus.cfr')
+
+# Remove compiled caches for this Fabric's module paths
+CF.clearCache()
+
+# Inspect the per-user fallback cache directory (honors CFABRIC_CACHE)
+cache_dir = cfabric.get_cache_dir()
 ```
-
-The `.cfm` directory can be safely deleted—it will be regenerated on next load.
-
-## Version Compatibility
-
-The format version (`cfm_version` in meta.json) tracks breaking changes. If Context-Fabric updates its format, it will recompile existing corpora automatically.
-
-Current version: `2` (since context-fabric 0.5.9; version `1` used `-1` for missing integer values, which lost real `-1` values)

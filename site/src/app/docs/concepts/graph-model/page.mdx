@@ -34,11 +34,12 @@ Each non-slot node spans a range of slots. A phrase might span slots 1-3, while 
 
 ## Node Types
 
-Every corpus defines its own set of node types based on its annotation scheme. Use `describe_corpus()` to see what's available:
+Every corpus defines its own set of node types based on its annotation scheme. Use the `describe_corpus()` MCP tool to see what's available (or `cfabric.describe.describe_corpus(api)` in Python):
 
 ```python
+# MCP tool
 describe_corpus()
-# Returns node types like: word, phrase, clause, sentence, paragraph, section, etc.
+# Returns name, node_types, and sections (e.g., word, phrase, clause, sentence, ...)
 ```
 
 <Callout type="note">
@@ -160,13 +161,11 @@ The graph model makes linguistic structure first-class. It is not reconstructed 
 
 ## Implementation
 
-Under the hood, Context-Fabric stores the graph as memory-mapped arrays:
+Under the hood, the Rust engine compiles the corpus into a single-file `.cfr` v4 binary cache (`CFRUST04`) memory-mapped read-only via `memmap2::Mmap`:
 
-- **Slot positions**: Two arrays (start/end) per non-slot node type
-- **Features**: One array per feature, indexed by node ID
-- **Edges**: Adjacency arrays with optional edge values
+- **Node features**: Either string-pooled, node-sorted `(node_id, pool_id)` pairs (for all-string features) or `Mixed` `(node_id, tag, value)` rows indexed by `CFRROWS1` row offsets
+- **Edge features**: Node-sorted adjacency rows indexed by `CFRROWS1`, optional edge values in `CFREDGE1`, and a reverse target-to-source CSR index in `CFRREVE1`
+- **Ordering and containment**: Canonical `order` / `rank` vectors plus precomputed CSR/lookup sections: `CFRLEVU1` (`levUp`), `CFRLEVD1` (`levDown`), `CFRBND1\0` (node-type boundaries), `CFRSECT1` (section tables, parsed lazily on first section query), and `CFRSTRC3` (typed structure headings)
+- **Feature metadata**: Stored in `CFRMETA1`
 
-This representation enables:
-- Constant-time feature lookup
-- Efficient range queries for containment
-- Memory-mapped access for corpora larger than RAM
+This layout avoids deserialization and dense array bloat while enabling fast binary/indexed lookups, efficient containment traversal, and zero-copy OS page sharing across worker processes.

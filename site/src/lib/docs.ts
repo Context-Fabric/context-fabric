@@ -78,7 +78,7 @@ export const mdxNavigation: NavSection[] = [
     items: [
       { title: "Overview", path: "/docs/file-formats" },
       { title: "TF Format", path: "/docs/file-formats/tf-format" },
-      { title: "CFM Format", path: "/docs/file-formats/cfm-format" },
+      { title: "CFR Format (v4)", path: "/docs/file-formats/cfm-format" },
     ],
   },
   {
@@ -115,6 +115,19 @@ export const mdxNavigation: NavSection[] = [
       { title: "LangChain Integration", path: "/docs/mcp/guides/langchain-integration" },
       { title: "ChatGPT Integration", path: "/docs/mcp/guides/chatgpt-integration" },
       { title: "AI Workflows", path: "/docs/mcp/guides/ai-workflows" },
+      { title: "Tutorials", path: "/docs/mcp/tutorials" },
+      {
+        title: "Corpus Discovery",
+        path: "/docs/mcp/tutorials/corpus-discovery",
+      },
+      {
+        title: "Building Queries",
+        path: "/docs/mcp/tutorials/building-queries",
+      },
+      {
+        title: "Analyzing Results",
+        path: "/docs/mcp/tutorials/analyzing-results",
+      },
     ],
   },
   {
@@ -130,7 +143,7 @@ export const mdxNavigation: NavSection[] = [
     type: "manual",
     items: [
       { title: "Technical Paper", path: "/docs/paper" },
-      { title: "GitHub Repository", path: "https://github.com/context-fabric/context-fabric" },
+      { title: "GitHub Repository", path: "https://github.com/Context-Fabric/context-fabric" },
     ],
   },
 ];

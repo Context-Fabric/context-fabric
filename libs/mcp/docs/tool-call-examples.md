@@ -4,81 +4,7 @@ Examples from BHSA corpus (`/Users/cody/github/etcbc/bhsa/tf/2021`).
 
 ---
 
-## Entry Point
-
-### context_fabric_usage_guide
-
-Get system overview and workflow patterns. Call this first.
-
-**Request:**
-```json
-{}
-```
-
-**Response:**
-```json
-{
-  "description": "Context Fabric exposes Text-Fabric corpora for structured analysis. Corpora contain hierarchical objects (e.g., words, sentences, documents) with arbitrary annotations. A corpus can be annotated for almost anything: linguistics, music, manuscripts, DNA sequences, legal documents, etc.",
-  "capabilities": [
-    "Search for patterns using structural templates",
-    "Filter by any annotated feature on any object type",
-    "Analyze feature distributions across search results",
-    "Retrieve passages by section reference",
-    "Explore hierarchical relationships between objects"
-  ],
-  "workflows": [
-    {
-      "goal": "Explore corpus structure",
-      "description": "Understand what's in the corpus before searching",
-      "steps": [
-        "describe_corpus() - Get node types and section structure",
-        "list_features(node_types=[...]) - See features for a node type",
-        "describe_feature('feature_name') - Get sample values for a feature"
-      ]
-    },
-    {
-      "goal": "Understand text encoding",
-      "description": "Learn how text is encoded before lexical searches",
-      "steps": [
-        "get_text_formats() - See original script and transliteration samples",
-        "Use samples to construct accurate search patterns"
-      ],
-      "note": "Critical for lexical searches (lex=...) or surface text queries"
-    },
-    {
-      "goal": "Search for patterns",
-      "description": "Find patterns matching structural templates",
-      "steps": [
-        "search_syntax_guide() - Learn search template syntax",
-        "search(template, return_type='count') - Check result count",
-        "search(template) - Get actual results (validation errors returned automatically)"
-      ]
-    },
-    {
-      "goal": "Analyze distributions",
-      "description": "Understand feature patterns across results",
-      "steps": [
-        "search(template, return_type='statistics', aggregate_features=[...])"
-      ]
-    },
-    {
-      "goal": "Read passages",
-      "description": "Retrieve text by section reference",
-      "steps": [
-        "get_passages([[section_ref], ...])"
-      ]
-    }
-  ],
-  "tips": [
-    "Start with describe_corpus() to understand the structure",
-    "Use list_features(node_types=[...]) to find relevant features",
-    "Call get_text_formats() before lexical/surface text searches",
-    "Use search(..., return_type='count') before fetching full results",
-    "Invalid templates return detailed error messages automatically"
-  ],
-  "next_step": "Call describe_corpus() to see node types and section structure"
-}
-```
+> **Note:** Usage guidance is now delivered automatically via the MCP protocol `instructions` field at connection time (replacing the removed `context_fabric_usage_guide` tool). See `libs/mcp/cfabric_mcp/server.py` or the Agent Context documentation for the current instructions text.
 
 ---
 
@@ -505,7 +431,7 @@ Get search syntax documentation (section-based).
 ```json
 {
   "section": "relations",
-  "content": "## Relations\n\n### Default Relations\n- Indented items are contained by their parent (`:` relation)\n- Items at same level follow each other in order\n\n### Explicit Relations\n```\nclause\n  word sp=verb\n  < word sp=noun             # noun comes BEFORE verb\n  > word sp=adj              # adjective comes AFTER verb\n  <: word sp=prep            # preposition immediately before verb\n  :> word sp=adv             # adverb immediately after verb\n```\n\n### Relation Operators\n- `<` - comes before (canonical node ordering)\n- `>` - comes after (canonical node ordering)\n- `<:` - immediately before (adjacent)\n- `:>` - immediately after (adjacent)\n- `<<` - completely before (slot ordering)\n- `>>` - completely after (slot ordering)\n- `[[` - left embeds right\n- `]]` - left embedded in right\n- `=:` - start at same slot\n- `:=` - end at same slot\n- `::` - start and end at same slot (co-extensive)\n- `==` - occupy same slots"
+  "content": "## Relations\n\n### Default Relations\n- Indented items are contained by their parent (`:` relation)\n- Items at same level follow each other in order\n\n### Explicit Relations\n```\nclause\n  word sp=verb\n  < word sp=noun             # verb comes BEFORE noun\n  > word sp=adj              # verb comes AFTER adjective\n  <: word sp=prep            # verb immediately before preposition\n  :> word sp=adv             # verb immediately after adverb\n```\n\n### Relation Operators\n- `<` - comes before (canonical node ordering)\n- `>` - comes after (canonical node ordering)\n- `<:` - immediately before (adjacent)\n- `:>` - immediately after (adjacent)\n- `<<` - completely before (slot ordering)\n- `>>` - completely after (slot ordering)\n- `[[` - left embeds right\n- `]]` - left embedded in right\n- `=:` - start at same slot\n- `:=` - end at same slot\n- `::` - start and end at same slot (co-extensive)\n- `==` - occupy same slots"
 }
 ```
 
@@ -524,6 +450,8 @@ Get total count of matches.
 ```
 
 **Response:**
+> *Note: `10000` below is a stale snapshot recorded before `total_count` reported the full pre-cap match count alongside `cached_count` and `results_truncated`. Re-run against the corpus for exact counts.*
+
 ```json
 {
   "total_count": 10000,
@@ -547,6 +475,8 @@ Get paginated results with cursor.
 ```
 
 **Response:**
+> *Note: `total_count: 10000` below is from an older run before `total_count` reported the full pre-cap match count. Current responses also include `cached_count` and `results_truncated`.*
+
 ```json
 {
   "results": [
@@ -555,6 +485,8 @@ Get paginated results with cursor.
     [{"node": 47, "otype": "word", "text": "טֹ֑וב ", "section_ref": "Genesis 1:4"}]
   ],
   "total_count": 10000,
+  "cached_count": 10000,
+  "results_truncated": true,
   "template": "word sp=verb vt=perf",
   "cursor": {
     "id": "3ab73d31-2b49-48bc-95a6-c953586ce951",
@@ -583,6 +515,8 @@ Get feature distributions across results.
 ```
 
 **Response:**
+> *Note: `total_count: 10000` below is from an older run before statistics re-ran truncated cached queries for complete distributions. Re-run against the corpus for exact counts.*
+
 ```json
 {
   "total_count": 10000,
@@ -631,6 +565,8 @@ Get formatted text passages.
 ```json
 {
   "total_count": 48,
+  "cached_count": 48,
+  "results_truncated": false,
   "template": "word lex=BR>[",
   "passages": [
     {"reference": "Genesis 1:1", "text": "בָּרָ֣א ", "node": 3, "type": "word"},
@@ -657,6 +593,8 @@ Continue paginated search with cursor.
 ```
 
 **Response:**
+> *Note: `total_count: 10000` below is from an older run before `total_count` reported the full pre-cap match count. Current responses also include `cached_count` and `results_truncated`.*
+
 ```json
 {
   "results": [
@@ -665,6 +603,8 @@ Continue paginated search with cursor.
   ],
   "total_count": 10000,
   "template": "word sp=verb vt=perf",
+  "cached_count": 10000,
+  "results_truncated": true,
   "cursor": {
     "id": "3ab73d31-2b49-48bc-95a6-c953586ce951",
     "offset": 3,
@@ -672,6 +612,31 @@ Continue paginated search with cursor.
     "has_more": true,
     "expires_at": 1767730334.3732748
   }
+}
+```
+
+---
+
+### search_csv
+
+Export search results directly to a CSV (or TSV) file on the server's local filesystem. **Requires `stdio` transport** (not available over HTTP/SSE).
+
+**Request:**
+```json
+{
+  "template": "phrase\n  word",
+  "file_path": "/tmp/results.csv",
+  "limit": 1000,
+  "delimiter": ","
+}
+```
+
+**Response:**
+```json
+{
+  "file_path": "/tmp/results.csv",
+  "total_count": 253203,
+  "rows_written": 1000
 }
 ```
 

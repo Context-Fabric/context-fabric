@@ -14,7 +14,7 @@ export function Hero() {
             <span className="rounded-full bg-[var(--color-accent)] text-[#1C1F23] px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider">
               New
             </span>
-            0.6.0rc1: a new Rust engine
+            0.6: a new Rust engine
             <span aria-hidden="true">&darr;</span>
           </Link>
           <h1 className="text-[2.25rem] md:text-[3.25rem] leading-[1.15] mb-6 tracking-tight">
@@ -22,11 +22,11 @@ export function Hero() {
           </h1>
           <p className="text-[1.125rem] text-[var(--color-text-secondary)] mb-8 leading-relaxed">
             Memory-efficient storage and querying for annotated text corpora.
-            Compatible with 35+ Text-Fabric datasets. Scales from laptops to AI-powered pipelines.
+            Compatible with 35 Text-Fabric datasets. Scales from laptops to AI-powered pipelines.
           </p>
           <div className="flex gap-4 justify-center lg:justify-start">
             <Link
-              href="/docs"
+              href="/docs/getting-started"
               className="btn-primary px-7 py-3.5 rounded-md text-[0.9375rem] font-medium transition-opacity"
             >
               Get Started

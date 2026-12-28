@@ -68,7 +68,7 @@ The Dutch translation of 1637, ordered by the States General after the Synod of 
 
 - Its verses are lined up with the BHSA's. Where the Statenvertaling divides the chapters otherwise (Malachi has four chapters, Joel three, and many chapter boundaries lie a few verses apart), the Explorer shows its own number next to the verse, such as `(4:1 in the print)` at Malachi 3:19. In six places a verse is divided or joined to match the Hebrew, for instance Nehemiah 7:68, the horses and mules, which the Hebrew doesn't have.
 - The words the translators added, printed in italics, are in italics here too.
-- The translators' notes, the *kanttekeningen*, are under each verse: click *Kanttekeningen* to read them.
+- The translators' notes, the *kanttekeningen*, are under each verse (in the Reader, in *Verses* mode): click *Kanttekeningen* to read them.
 - Every word that translates a Hebrew word carries its Strong's number (except in Hosea). The Explorer doesn't use them yet; they were used to check that every verse is lined up with the right Hebrew verse.
 - It is left out of *Differences* and of the hover card.
 - The translation is in the public domain, and the transcription of Isidore-Guild and jajpater is dedicated to the public domain (CC0).

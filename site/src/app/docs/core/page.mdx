@@ -51,10 +51,15 @@ Context-Fabric preserves API compatibility with Text-Fabric's core module:
 | `T` | Text | `T.text(node)` |
 | `S` | Search | `S.search(query)` |
 | `N` | Nodes | `N.walk()` |
+| `C` | Computed data | `C.levels.data` |
+
+### Batch & Cache APIs
+
+Since v0.6.0, Context-Fabric also provides batch helpers for low-overhead bulk access—`F.<feat>.vs(nodes)`, `F.<feat>.vs_array(nodes, fill=0)` (with the optional `numpy` extra), `L.u_many(nodes, otype=...)`, `L.d_many(nodes, otype=...)`, and `T.text_many(items)`—as well as compiled cache management via `Fabric.compile(output_path)`, `Fabric.openMapped(cache_path)`, `Fabric.clearCache()`, and `cfabric.get_cache_dir()`.
 
 ## Tutorials
 
-- [Working with BHSA](/docs/tutorials/working-with-bhsa) - Hands-on examples with the Hebrew Bible corpus
+- [Working with BHSA](/docs/core/tutorials/working-with-bhsa) - Hands-on examples with the Hebrew Bible corpus
 
 ## Related
 

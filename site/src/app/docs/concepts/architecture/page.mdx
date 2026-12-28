@@ -1,20 +1,30 @@
 # Architecture
 
-Context-Fabric uses memory-mapped storage for predictable performance and efficient multi-corpus analysis.
+Context-Fabric v0.6.0 runs on a Rust core (`cfabric._core`, built with PyO3) with zero required Python dependencies. It compiles `.tf` sources into a single-file binary cache and memory-maps it via [`memmap2::Mmap`](https://docs.rs/memmap2/) for fast loads, low memory usage, and predictable multi-process sharing.
+
+<Callout type="info">
+Optional extras: `numpy` is only needed if you install `context-fabric[numpy]` for `F.<feature>.vs_array`.
+</Callout>
 
 ## Memory-Mapped Storage
 
-Instead of loading corpus data into Python objects, Context-Fabric maps compiled files directly into the process's address space. The operating system handles paging data in and out as needed.
+Instead of deserializing corpus data into Python objects, the Rust engine maps a single compiled `.cfr` v4 cache (`CFRUST04`) directly into the process's address space. The operating system handles paging data in and out as needed.
 
-| Characteristic | Context-Fabric | Text-Fabric |
-|---------------|----------------|-------------|
-| Initial load time | Near-instant | Proportional to corpus size |
-| Memory per corpus | ~127 MB | ~677 MB |
-| Multiple corpora | Linear scaling | Superlinear scaling |
+The cache is written to `<module>/.cfr/4/corpus.<fingerprint>.cfr`, falling back to `cfabric.get_cache_dir()` (`$CFABRIC_CACHE`, or the platform cache directory) when the corpus directory is read-only.
+
+On BHSA (1.4M nodes, 109 features; v0.6.0rc1 baselines in `libs/benchmarks/baselines/RC1_BASELINES.md`):
+
+| Characteristic | Context-Fabric 0.6.0rc1 | Text-Fabric 13.0.19 |
+|---------------|-------------------------|---------------------|
+| Cold load (cache rebuilt) | 28.7 s | 35.3 s |
+| Warm load (median of 3) | 0.003 s | 4.00 s |
+| RSS after warm load | 33 MB (`loadAll`) / 32 MB (`openMapped`) | 6,170 MB |
+| USS after warm load | 16 MB | 6,173 MB |
+| RSS / peak RSS after workload | 250 / 270 MB | 6,169 / 6,309 MB |
 
 This enables:
 
-- **Multi-corpus analysis**: Load Hebrew Bible, Septuagint, Dead Sea Scrolls, and Greek New Testament simultaneously on a laptop
+- **Multi-corpus analysis**: Load multiple large corpora simultaneously without exhausting laptop RAM
 - **Production deployments**: Predictable resource usage across concurrent requests
 
 ## Multi-Process Sharing
@@ -23,7 +33,7 @@ Multiple processes reading the same corpus share physical memory pages at the OS
 
 ```
 Process 1 ─┐
-Process 2 ──┼── Page cache ── .cfm files
+Process 2 ──┼── Page cache ── corpus.<fingerprint>.cfr
 Process 3 ─┘
 ```
 
@@ -31,18 +41,19 @@ Four workers don't use four times the memory—they share read-only data through
 
 ### How It Works
 
-Context-Fabric loads arrays with `mmap_mode='r'`, which translates to [`MAP_SHARED`](https://man7.org/linux/man-pages/man2/mmap.2.html) at the OS level. Each process gets its own virtual address mapping, but all mappings point to the same physical pages. This is the same mechanism that allows shared libraries to be loaded once and used by hundreds of processes.
+The Rust core opens the `.cfr` v4 file with `memmap2::Mmap`, which maps the file read-only into each process's virtual address space (`MAP_SHARED` on Unix). All processes point to the same physical pages in the OS page cache—the same mechanism that lets shared libraries be loaded once and used by hundreds of processes.
 
-### Measured Overhead
+### Measured Multi-Process Overhead
 
-With 4 forked workers on the BHSA corpus (from [benchmarks](/docs/paper)):
+Measured on BHSA with `cfabric-bench memory` (v0.6.0rc1 baselines, Apple M5 Max):
 
-| Mode | Total RSS | Per-Worker Overhead |
-|------|-----------|---------------------|
-| Single process | 524 MB | — |
-| Fork (4 workers) | 658 MB | ~34 MB |
+| Mode | CF Rust 0.6.0rc1 RSS | CF Python 0.5.8 RSS | Text-Fabric 13.0.19 RSS |
+|------|----------------------|---------------------|-------------------------|
+| Single process | 143 MB | 388 MB | 6,275 MB |
+| Spawn (4 workers) | 642 MB | 1,560 MB | 25,123 MB |
+| Fork (4 workers) | 260 MB | 524 MB | 6,424 MB |
 
-The 134 MB total overhead (34 MB × 4) represents Python interpreter state, not corpus data. Without sharing, we'd expect ~2,096 MB.
+With 4 forked workers, CF Rust uses 260 MB total RSS (versus 143 MB for a single process)—117 MB of extra process/worker state across the 3 additional workers, while sharing the mapped `.cfr` pages.
 
 <details>
 <summary>Note on memory pressure</summary>
@@ -50,13 +61,22 @@ The 134 MB total overhead (34 MB × 4) represents Python interpreter state, not 
 Under memory pressure, the kernel may evict pages from the page cache. Accessing evicted data triggers a page fault and disk read—trading latency for memory. Resident pages are always shared.
 </details>
 
-## Benchmark Summary
+## Benchmark Summary (BHSA)
 
-With 10 corpora loaded simultaneously:
+All figures below are verified v0.6.0rc1 BHSA baselines (`libs/benchmarks/baselines/RC1_BASELINES.md`, `cf_0.6.0_record.json`, and `bhsa_tf.json`; Apple M5 Max, 18 cores, 128 GB RAM, Python 3.13.12, rustc 1.96.0).
 
-| Metric | Context-Fabric | Text-Fabric |
-|--------|----------------|-------------|
-| Total memory | 1,348 MB | 5,529 MB |
-| Memory variance | ±7 MB | ±949 MB |
+| Metric | Context-Fabric 0.6.0rc1 | CF Python 0.5.8 | Text-Fabric 13.0.19 |
+|--------|-------------------------|-----------------|---------------------|
+| Cold load (cache rebuilt) | 28.7 s | 67.1 s | 35.3 s |
+| Warm load | 0.003 s | 0.43 s | 4.00 s |
+| `perf_gate` load delta RSS | 7.9 MB | — | 6,148.6 MB |
+| `perf_gate` peak RSS | 261.9 MB | — | 6,321.7 MB |
+| 12 gate queries total | 0.19 s | — | 2.36 s |
+| 34-query suite (in-process) | 2.2 s (34/34 parity) | 11.5 s fresh / 27.6 s reused | 12.9 s (ref) |
+| `cfabric-bench latency` (100 curated queries) | 1.35 s (15.4× geomean speedup) | 14.8 s (1.15×) | 16.6 s (ref) |
 
-For detailed benchmarks and methodology, see the [technical paper](/docs/paper).
+<Callout type="note">
+Earlier pre-Rust benchmarks also reported 10-corpus simultaneous loading numbers from the pure-Python `.cfm` engine (`cfabric` ≤ 0.5.x). No v0.6.0 Rust 10-corpus baseline has been published yet.
+</Callout>
+
+For methodology and historical context, see the [technical paper](/docs/paper).

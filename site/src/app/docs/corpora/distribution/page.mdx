@@ -1,25 +1,80 @@
 # Getting Corpora
 
-<Callout type="warning" title="Roadmap Feature">
-Hugging Face distribution is planned but not yet implemented. Currently, corpora should be downloaded directly from their GitHub repositories. This page describes the upcoming distribution system.
+Context-Fabric loads any local Text-Fabric corpus directory and includes a built-in Hugging Face Hub downloader via the optional `download` extra.
+
+## Hugging Face Hub Downloader
+
+`cfabric.download()` and `cfabric.list_corpora()` are implemented and available when you install the `download` extra:
+
+```bash
+pip install "context-fabric[download]"
+```
+
+```python
+import cfabric
+
+# Inspect registered short names (currently empty)
+cfabric.list_corpora()
+
+# Download by full Hugging Face dataset repo ID
+path = cfabric.download('username/repo-name')
+
+# Pin to a specific revision (tag, branch, or commit hash) or force re-download
+path = cfabric.download('username/repo-name', revision='v2023.1', force=False)
+
+# Load the downloaded corpus
+CF = cfabric.Fabric(locations=path)
+api = CF.loadAll()
+```
+
+Exact signature:
+
+```python
+cfabric.download(corpus_id, *, revision=None, force=False) -> Path
+```
+
+<Callout type="info">
+`CORPUS_REGISTRY` is currently empty, so `cfabric.list_corpora()` returns `{}`. Pass a full Hugging Face dataset repo ID (`username/repo-name`) to `cfabric.download()`. Passing an unregistered short name like `'bhsa'` raises `ValueError`.
 </Callout>
 
-## Current Approach: GitHub
+### Why Hugging Face
 
-Text-Fabric corpora are currently distributed via GitHub repositories. Text-Fabric includes a built-in downloader that fetches zipped corpus data attached to GitHub releases, but this approach has limitations.
+Hugging Face Hub provides a standardized dataset API without GitHub's strict unauthenticated API rate limits, and lets any corpus maintainer publish independently under their own namespace.
 
-### GitHub Rate Limiting
+| Benefit | Description |
+|---------|-------------|
+| High availability | No GitHub API rate-limiting bottleneck for corpus downloads |
+| Community-driven | Anyone can publish corpora under their namespace |
+| Proven at scale | Hosts large datasets with revision pinning |
+| Standardized API | Consistent download and caching via `huggingface_hub` |
 
-GitHub's API enforces rate limits that affect corpus downloads:
+### Repository Structure
 
-- **Anonymous users**: 60 requests per hour
-- **Authenticated users**: 5,000 requests per hour (requires personal access token)
+A Hugging Face dataset repo works out of the box when it contains `.tf` files:
 
-Users who download multiple corpora or check for updates frequently can exhaust these limits. When rate-limited, users must wait an hour, configure authentication tokens, or fall back to manual cloning.
+```
+cfabric-{corpus-name}/
+├── README.md              # Dataset card with metadata
+└── tf/                    # Text-Fabric source files
+    ├── otype.tf
+    ├── oslots.tf
+    ├── otext.tf           # Optional (needed for text formats/sections/structure)
+    └── {features}.tf
+```
 
-### Manual Download
+### Publishing a Corpus
 
-For now, the most reliable approach is to clone repositories directly:
+Anyone can publish a corpus for use with `cfabric.download()`:
+
+1. Create a Hugging Face account
+2. Create a dataset repo (e.g., `username/cfabric-my-corpus`)
+3. Upload your `.tf` files
+4. Add a README describing the corpus
+5. Share your repo ID — users download with `cfabric.download('username/cfabric-my-corpus')`
+
+## Cloning from GitHub
+
+Most upstream Text-Fabric corpora (listed in the [Corpus Index](/docs/corpora)) are currently distributed on GitHub rather than Hugging Face. The most reliable way to fetch them is to clone their repositories directly:
 
 ```bash
 git clone --depth 1 https://github.com/ETCBC/bhsa.git
@@ -32,80 +87,6 @@ CF = Fabric('/path/to/bhsa/tf/c')
 api = CF.loadAll()
 ```
 
-See the [Corpus Index](/docs/corpora) for links to available repositories.
+Note that GitHub's API enforces rate limits (60 requests/hour unauthenticated, 5,000/hour authenticated), which affects tools that repeatedly query GitHub releases. Manual `git clone` avoids API rate limits.
 
-## Planned: Hugging Face Hub
-
-Future versions of Context-Fabric will include a built-in downloader using Hugging Face Hub, eliminating the rate limiting issues with GitHub.
-
-### Why Hugging Face
-
-Hugging Face Hub is already the standard platform for sharing large assets in the machine learning community. It's community-driven—anyone can create an account and upload datasets—and provides a standardized API for downloading. This is exactly what corpus distribution needs: a reliable, rate-limit-free platform where corpus maintainers can publish independently without centralized gatekeeping.
-
-| Benefit | Description |
-|---------|-------------|
-| No rate limiting | Unlimited downloads without authentication |
-| Community-driven | Anyone can publish corpora under their namespace |
-| Proven at scale | Already hosts thousands of large datasets |
-| Standardized API | Consistent download experience across all corpora |
-
-### Planned API
-
-```python
-import cfabric
-
-# List available corpora
-cfabric.list_corpora()
-
-# Download by short name (from registry)
-path = cfabric.download('bhsa')
-
-# Or by full Hugging Face repo ID
-path = cfabric.download('etcbc/cfabric-bhsa')
-
-# Pin to a specific version
-path = cfabric.download('bhsa', revision='v2023.1')
-
-# Load the downloaded corpus
-CF = cfabric.Fabric(locations=path)
-api = CF.loadAll()
-```
-
-### Namespace Convention
-
-Corpora on Hugging Face will follow this naming pattern:
-
-```
-huggingface.co/datasets/{username}/cfabric-{corpus-name}
-```
-
-Examples:
-- `etcbc/cfabric-bhsa` — Official BHSA Hebrew Bible
-- `context-fabric/cfabric-demo` — Demo corpus
-- `researcher/cfabric-my-corpus` — Community contribution
-
-### For Corpus Contributors
-
-Once implemented, anyone will be able to publish corpora:
-
-1. Create a Hugging Face account
-2. Create a dataset repo named `cfabric-{your-corpus}`
-3. Upload your `.tf` files
-4. Add a README with the `context-fabric` tag
-5. Share your repo ID — users download with `cfabric.download('username/cfabric-corpus')`
-
-### Repository Structure
-
-```
-cfabric-{corpus-name}/
-├── README.md              # Dataset card with metadata
-└── tf/                    # Text-Fabric source files
-    ├── otype.tf
-    ├── oslots.tf
-    ├── otext.tf
-    └── {features}.tf
-```
-
-## Timeline
-
-This distribution system is on the roadmap. Follow the [GitHub repository](https://github.com/context-fabric/context-fabric) for updates.
+See the [Corpus Index](/docs/corpora) for links to available upstream repositories.

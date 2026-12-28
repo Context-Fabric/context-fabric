@@ -13,9 +13,14 @@ Most textual corpora have a natural sectioning structure:
 Context-Fabric encodes this hierarchy in the corpus metadata and provides tools to navigate it fluently.
 
 ```python
-# Get the sectioning levels for this corpus
+# MCP tool: get the corpus overview including sectioning levels
 describe_corpus()
-# Returns: {"sections": {"levels": ["book", "chapter", "verse"]}}
+# Returns:
+# {
+#   "name": "bhsa",
+#   "node_types": [...],
+#   "sections": {"levels": ["book", "chapter", "verse"]}
+# }
 ```
 
 ## Reference Format
@@ -64,12 +69,16 @@ Each passage returns with its text and structural information:
 
 ```json
 {
-  "section": ["Genesis", 1, 1],
-  "text": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
-  "nodes": {
-    "verse": 1414345,
-    "words": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-  }
+  "passages": [
+    {
+      "node": 1414345,
+      "otype": "verse",
+      "text": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+      "section_ref": "Genesis 1:1"
+    }
+  ],
+  "total": 1,
+  "found": 1
 }
 ```
 
@@ -114,10 +123,18 @@ search(
     return_type="passages"
 )
 
-# Results grouped by section:
-# Genesis 1:1 - "בָּרָא" (created)
-# Genesis 1:21 - "וַיִּבְרָא" (and he created)
-# ...
+# Returns a flat list (not grouped by section, no glosses):
+# {
+#   "total_count": ...,
+#   "cached_count": ...,
+#   "results_truncated": false,
+#   "template": "word lex=BR>[",
+#   "passages": [
+#     {"reference": "Genesis 1:1", "text": "בָּרָא", "node": ..., "type": "word"},
+#     ...
+#   ],
+#   "has_more": true
+# }
 ```
 
 ## Working with Section Nodes
@@ -163,25 +180,25 @@ get_passages(sections=[
 ```
 
 <Callout type="warning">
-Chapter-level references can return large amounts of text. Consider using `limit` parameter for very long chapters.
+`limit` caps the number of requested sections (default `50`, max `100` unless `max_override=True`). In addition, any node spanning more than `MAX_TEXT_SLOTS = 100` slots returns `"[N slots - text omitted]"` instead of full text. Request verse-level references to read complete chapters.
 </Callout>
 
 ## Coordinate Validation
 
-Invalid section references return clear errors:
+Invalid section references return an error entry inside the `passages` list:
 
 ```python
 # Non-existent book
 get_passages(sections=[["Hezekiah", 1, 1]])
-# Error: Book "Hezekiah" not found
+# {"error": "Section not found: ['Hezekiah', 1, 1]", "section": ["Hezekiah", 1, 1]}
 
 # Invalid chapter
 get_passages(sections=[["Genesis", 100, 1]])
-# Error: Chapter 100 not found in Genesis (max: 50)
+# {"error": "Section not found: ['Genesis', 100, 1]", "section": ["Genesis", 100, 1]}
 
 # Invalid verse
 get_passages(sections=[["Genesis", 1, 100]])
-# Error: Verse 100 not found in Genesis 1 (max: 31)
+# {"error": "Section not found: ['Genesis', 1, 100]", "section": ["Genesis", 1, 100]}
 ```
 
 ## Integration with MCP

@@ -1,4 +1,5 @@
 import type { DocFunction } from "@/types/docs";
+import { DocstringContent } from "./DocstringContent";
 import { isRenderableString, toRenderableString } from "@/lib/render";
 
 interface FunctionDocProps {
@@ -8,7 +9,11 @@ interface FunctionDocProps {
 export function FunctionDoc({ fn }: FunctionDocProps) {
   const params = fn.parameters?.filter((p) => p.name !== "self") || [];
   const summary = fn.docstring?.summary;
-  const description = fn.docstring?.description;
+  const rawDescription = fn.docstring?.description;
+  const description =
+    rawDescription && summary && rawDescription.startsWith(summary)
+      ? rawDescription.slice(summary.length).trim()
+      : rawDescription;
   const returnType = toRenderableString(fn.returns?.type);
 
   return (
@@ -45,9 +50,7 @@ export function FunctionDoc({ fn }: FunctionDocProps) {
       )}
 
       {isRenderableString(description) && description !== summary && (
-        <div className="text-sm text-[var(--color-text-secondary)] mb-3 whitespace-pre-wrap">
-          {description}
-        </div>
+        <DocstringContent content={description} className="mb-3 text-sm" />
       )}
 
       {params.length > 0 && (

@@ -27,7 +27,7 @@ Corpora side by side, each in its own pane, with its own passage and view. Use P
 ![Panes: the BHSA next to the scrolls by Bible book](images/panes.png)
 
 - *Add a pane* adds a pane, up to four; *Close* closes one.
-- At the top of each pane, choose its corpus and its view: *Read*, *Search*, or for the BHSA also *Hierarchy* and *Lexicon*.
+- When more than one pane or corpus is open, a bar at the top of each pane lets you choose its corpus and its view: *Read*, *Search*, or for the BHSA also *Hierarchy* and *Lexicon*. (With a single pane and corpus, the view buttons live in the main header.)
 - The list on the left of a pane (*Passages* when the pane is narrow) chooses the passage; *Previous* and *Next* go through them.
 - *Text* shows the text as it runs; *Structure* shows how it is built up of phrases, clauses and sentences, with their features.
 - *Hierarchy* shows a chapter of the BHSA as a tree of clauses; see [The text hierarchy](reading.md#the-text-hierarchy).
@@ -61,7 +61,7 @@ Word by word, with lines under each word: by default the transliteration of the 
 
 ![The Interlinear: the BHSA with the SP under it and the structure shown](images/interlinear.png)
 
-- *Lines* chooses the lines and their order: *Word*, *Transliteration*, *Lexeme*, *Gloss*, *BDB*, *Part of speech*, *Morphology*, or any feature of the corpus (*Add a feature*).
+- *Lines* chooses the lines and their order: *Word*, *Transliteration (of the lexeme)*, *Lexeme*, *Gloss*, *BDB (its short definition)*, *Part of speech*, *Morphology*, or any feature of the corpus (*Add a feature*).
 - *Under* puts another text under it, word by word, with its differences marked; a translation gets a line per verse.
 - *Structure* shows the phrases with their function (*Subj*, *Pred*, *Objc*, …) and the clauses with their type.
 - *Colour* colours the words by part of speech, or the verbs by stem.

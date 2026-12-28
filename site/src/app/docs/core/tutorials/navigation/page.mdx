@@ -46,11 +46,28 @@ next_verse = L.n(verse_node, otype='verse')
 prev_word = L.p(word_node, otype='word')
 ```
 
+### Intersecting: `.i()`
+
+Get nodes of a given type that share at least one slot with a node (overlapping nodes):
+
+```python
+overlapping_clauses = L.i(phrase_node, otype='clause')
+```
+
+### Batch Locality: `.u_many()` and `.d_many()`
+
+For bulk lookups across many nodes at once, use the batch variants (added in v0.6.0):
+
+```python
+verses_per_word = L.u_many(word_nodes, otype='verse')
+words_per_clause = L.d_many(clause_nodes, otype='word')
+```
+
 ### Example: Print a Verse
 
 ```python
 # Get all words in Genesis 1:1
-verse = ...  # Node for Genesis 1:1
+verse = T.nodeFromSection(('Genesis', 1, 1))
 words = L.d(verse, otype='word')
 
 for word in words:
@@ -72,6 +89,9 @@ T.text(phrase_node)
 
 # Text of a verse
 T.text(verse_node)
+
+# Batch text retrieval for many nodes (or iterables of nodes)
+texts = T.text_many(clause_nodes)
 ```
 
 ### Section Information
@@ -111,8 +131,18 @@ sorted_nodes = N.sortNodes(node_list)
 
 ### Walking Through Nodes
 
+Use `N.walk(nodes=None, events=False)` to traverse nodes in canonical order (with optional enter/leave events when `events=True`), or `F.otype.s(...)` to iterate all nodes of a single type:
+
 ```python
-# Iterate all nodes of a type
+# Walk all nodes (or pass a specific iterable of nodes)
+for node in N.walk():
+    pass
+
+# Walk with hierarchy events: (node, True) on enter, (node, False) on leave, (node, None) for slots
+for node, event in N.walk(nodes=L.d(verse_node), events=True):
+    pass
+
+# Contrast: iterate all nodes of a single type
 for clause in F.otype.s('clause'):
     # Process each clause
     pass
@@ -136,7 +166,7 @@ for clause in F.otype.s('clause'):
 
 ```python
 # Get all chapters in Genesis
-genesis = ...  # Node for Genesis book
+genesis = T.nodeFromSection(('Genesis',))
 chapters = L.d(genesis, otype='chapter')
 
 for chapter in chapters:

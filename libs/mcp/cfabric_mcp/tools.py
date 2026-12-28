@@ -233,10 +233,10 @@ clause                       # Find a clause
 ```
 clause
   word sp=verb
-  < word sp=noun             # noun comes BEFORE verb
-  > word sp=adj              # adjective comes AFTER verb
-  <: word sp=prep            # preposition immediately before verb
-  :> word sp=adv             # adverb immediately after verb
+  < word sp=noun             # verb comes BEFORE noun
+  > word sp=adj              # verb comes AFTER adjective
+  <: word sp=prep            # verb immediately before preposition
+  :> word sp=adv             # verb immediately after adverb
 ```
 
 ### Relation Operators
@@ -795,7 +795,7 @@ def search_syntax_guide(section: str | None = None) -> dict[str, Any]:
     if section is None:
         # Return summary with section list
         return {
-            "summary": "Templates: node_type feature=value. Indentation=containment. Relations: < > <: >: for ordering.",
+            "summary": "Templates: node_type feature=value. Indentation=containment. Relations: < > <: :> for ordering.",
             "sections": available_sections,
             "hint": "Call with section='relations' to get detailed info on a specific section",
         }

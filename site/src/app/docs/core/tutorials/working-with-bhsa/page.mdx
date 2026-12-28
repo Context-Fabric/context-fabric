@@ -28,16 +28,16 @@ api.makeAvailableIn(globals())
 | Feature | Description | Example Values |
 |---------|-------------|----------------|
 | `sp` | Part of speech | verb, subs, prep, conj, art, nmpr, advb |
-| `lex` | Lexeme (dictionary form) | >MR/, MLK/, HLK/ |
+| `lex` | Lexeme (dictionary form) | >MR[, HLK[, MLK/, BN/ |
 | `gn` | Gender | m (masculine), f (feminine), NA |
 | `nu` | Number | sg (singular), pl (plural), du (dual) |
 | `ps` | Person | p1, p2, p3, NA |
 | `vs` | Verbal stem | qal, piel, hiphil, niphal, etc. |
-| `vt` | Verbal tense | perf, impf, wayq, ptcp, infc, impv |
+| `vt` | Verbal tense | perf, impf, wayq, ptca, ptcp, infc, infa, impv |
 | `st` | State | c (construct), a (absolute) |
 
 <Callout type="note">
-The `lex` feature uses a transliteration scheme. The trailing slash marks proper lexeme entries. Common roots: `>MR/` (say), `HLK/` (walk), `MLK/` (king), `BN/` (son), `>LH/` (god).
+The `lex` feature uses ETCBC transliteration with a trailing suffix distinguishing word classes: **verb roots end in `[`** (e.g., `>MR[` "say", `HLK[` "walk"), while **nominal and adjectival lexemes end in `/`** (e.g., `MLK/` "king", `BN/` "son", `>LH/` "god").
 </Callout>
 
 For complete feature documentation, see the [BHSA Feature Guide](https://etcbc.github.io/bhsa/features/0_home/).
@@ -66,17 +66,17 @@ Clause type codes encode word order. `xQtX` means an element (x) precedes a Qata
 
 ### Finding All Occurrences of a Lexeme
 
-Where does the word for "say" appear?
+Where does the verb "say" appear?
 
 ```python
-results = S.search('word lex=>MR/')
+results = list(S.search('word lex=>MR['))
 print(f"Found {len(results)} occurrences")
 ```
 
-Want only the verb forms (excluding the noun "word/thing")?
+Want to be explicit about filtering to verb forms (as opposed to nominal lexemes ending in `/`)?
 
 ```python
-results = S.search('word lex=>MR/ sp=verb')
+results = S.search('word lex=>MR[ sp=verb')
 ```
 
 ### Subject-Verb Agreement
@@ -88,7 +88,7 @@ results = S.search('''
 clause
   phrase function=Subj
     word sp=subs gn=m nu=pl
-  > phrase function=Pred
+  < phrase function=Pred
     word sp=verb
 ''')
 
@@ -101,7 +101,7 @@ for clause, subj_p, subj_w, pred_p, verb in results:
 The wayyiqtol (consecutive imperfect) is the backbone of Hebrew narrative. Find all instances:
 
 ```python
-wayq_verbs = S.search('word sp=verb vt=wayq')
+wayq_verbs = list(S.search('word sp=verb vt=wayq'))
 print(f"Found {len(wayq_verbs)} wayyiqtol forms")
 ```
 
@@ -125,7 +125,7 @@ Hebrew expresses possession through construct chains. Find noun + noun construct
 results = S.search('''
 phrase typ=NP
   word sp=subs st=c
-  :> word sp=subs st=a
+  <: word sp=subs st=a
 ''')
 
 for phrase, construct, absolute in results:
@@ -139,12 +139,12 @@ The `st=c` marks construct state (the possessed), `st=a` marks absolute state (t
 Where is YHWH the subject of a clause?
 
 ```python
-results = S.search('''
+S.study('''
 clause
   phrase function=Subj
     word lex=JHWH/
 ''')
-print(f"YHWH as subject: {len(results)} times")
+print(f"YHWH as subject: {S.count()} times")
 ```
 
 Where is YHWH in a vocative (direct address)?
@@ -257,7 +257,7 @@ print(section)  # ('Genesis', 1, 1)
 
 ```python
 # Get all words in Genesis 1:1
-genesis_1_1 = ...  # Node for Genesis 1:1
+genesis_1_1 = T.nodeFromSection(('Genesis', 1, 1))
 words = L.d(genesis_1_1, otype='word')
 print(' '.join(T.text(w) for w in words))
 ```
@@ -267,8 +267,8 @@ print(' '.join(T.text(w) for w in words))
 **Start with counts.** Before deep analysis, check your result set size:
 
 ```python
-results = S.search('word sp=verb')
-print(f"Found {len(results)} verbs")
+S.study('word sp=verb')
+print(f"Found {S.count()} verbs")
 ```
 
 A query matching 50,000 clauses needs different treatment than one matching 50.
