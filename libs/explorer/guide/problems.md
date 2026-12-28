@@ -4,6 +4,8 @@
 
 - **Windows says *Windows protected your PC*, or macOS won't open it.** The program isn't signed yet; see [Starting the program](getting-started.md#starting-the-program) for how to open it anyway.
 - **On Windows, nothing happens, or the window stays empty.** Right-click the downloaded zip, choose *Properties*, tick *Unblock*, and unpack it again. Keep the folder `cfabric-browser` together: the program needs its `_internal` folder.
+- **The window says that CACCHT Explorer could not load its interface, or *Something went wrong*.** Click *Reload*. If it comes back, please send the log; see [The log](#the-log).
+- **Notes from before version 0.1.6 are missing.** They belonged to the address the program had then, usually with port 8107 but sometimes 8108. Please [tell us](#reporting-a-problem), and we'll help you get them back.
 - **A message says *CACCHT Explorer could not start*.** The log says why; see [The log](#the-log).
 - **On Linux, a web browser opens instead of a window.** The window needs GTK with WebKit2GTK, or Qt with WebEngine. In the web browser, the program works the same.
 

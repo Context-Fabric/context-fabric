@@ -94,6 +94,24 @@ jobs:
           [ -f "$program.exe" ] && program=$program.exe
           [ -d "dist/CACCHT Explorer.app" ] && program="dist/CACCHT Explorer.app/Contents/MacOS/cfabric-browser"
           bash packaging/mcp-test.sh "$program"
+      # the window itself, not only the server; on a Mac after the release of
+      # before this change, whose pages its web view may have kept. Not on
+      # Linux, where the runner has no desktop.
+      - name: Open the window
+        if: matrix.name != 'linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          program=dist/cfabric-browser/cfabric-browser
+          [ -f "$program.exe" ] && program=$program.exe
+          earlier=
+          if [ -d "dist/CACCHT Explorer.app" ]; then
+            program="dist/CACCHT Explorer.app/Contents/MacOS/cfabric-browser"
+            gh release download desktop-v0.1.5 --pattern "CACCHT-Explorer-${{ matrix.name }}.zip" --dir "$RUNNER_TEMP"
+            ditto -x -k "$RUNNER_TEMP/CACCHT-Explorer-${{ matrix.name }}.zip" "$RUNNER_TEMP/earlier"
+            earlier="$RUNNER_TEMP/earlier/CACCHT Explorer.app/Contents/MacOS/cfabric-browser"
+          fi
+          bash packaging/window-test.sh "$program" "$earlier"
       - name: Size
         run: du -sh dist/*
       - name: Pack (keeps file permissions)

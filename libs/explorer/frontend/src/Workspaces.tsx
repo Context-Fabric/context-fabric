@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
-import { importNotes, loadNotes } from "./shared/notes";
+import { saveFile } from "./shared/files";
+import { allNotes, importNotes, notesFromFile } from "./shared/notes";
 import { navigate, rememberUi, uiOfUrl, type Ui } from "./ui";
 import { useCloseOutside } from "./shared/popover";
 
@@ -38,12 +39,7 @@ function storeSaved(list: Saved[]): boolean {
 }
 
 function download(name: string, content: string) {
-  const blob = new Blob([content], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${name.replace(/[^\w.-]+/g, "_") || "workspace"}.cfabric.json`;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  saveFile(`${name.replace(/[^\w.-]+/g, "_") || "workspace"}.cfabric.json`, content);
 }
 
 /** Turn an imported file into a workspace URL, or explain why it can't be used. */
@@ -92,6 +88,9 @@ export function workspaceFromFile(
       // as in the Text-Fabric browser, opening a job runs its query
       run: query ? { pane: 0, corpus, query } : undefined,
     };
+  }
+  if (obj.format === "cfabric-browser-notes") {
+    return "This file has notes. Import it in the Reader, under Notes.";
   }
   return "This file is neither a saved workspace nor a Text-Fabric job.";
 }
@@ -152,8 +151,15 @@ export function Workspaces({ corpora, onLoad, current = "classic" }: Props) {
     setSaved(list);
   };
 
-  const exportCurrent = () => {
+  const exportCurrent = async () => {
     const title = name.trim() || "workspace";
+    let notes;
+    try {
+      notes = await allNotes();
+    } catch (e) {
+      setMessage(`Not exported: ${(e as Error).message}`);
+      return;
+    }
     download(
       title,
       JSON.stringify(
@@ -164,7 +170,7 @@ export function Workspaces({ corpora, onLoad, current = "classic" }: Props) {
           saved: new Date().toISOString(),
           url: currentUrl(current),
           // the user's notes on verses (the Reader) travel with the workspace
-          notes: loadNotes(),
+          notes,
         },
         null,
         2,
@@ -173,10 +179,17 @@ export function Workspaces({ corpora, onLoad, current = "classic" }: Props) {
   };
 
   const importFile = async (file: File) => {
+    let data;
     try {
-      const data = JSON.parse(await file.text());
+      data = JSON.parse(await file.text());
+    } catch {
+      setMessage("This file is not valid JSON.");
+      return;
+    }
+    try {
       const result = workspaceFromFile(data, corpora);
-      if (typeof result !== "string" && data?.notes && typeof data.notes === "object") importNotes(data.notes);
+      const notes = typeof result === "string" ? null : notesFromFile(data);
+      if (notes) await importNotes(notes);
       if (typeof result === "string") {
         setMessage(result);
         return;
@@ -193,8 +206,8 @@ export function Workspaces({ corpora, onLoad, current = "classic" }: Props) {
       openUrl(url);
       setMessage(null);
       setOpen(false);
-    } catch {
-      setMessage("This file is not valid JSON.");
+    } catch (e) {
+      setMessage(`Could not import this file: ${(e as Error).message}`);
     }
   };
 

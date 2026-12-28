@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- *Export all notes* and *Import notes* in the Reader's *Notes*: the notes on all corpora in one file. On import, the newer note on a verse wins.
+
+### Changed
+- Notes are kept in a file, `~/.cfabric/annotations/notes.json`, instead of the web storage of the browser or window, which belongs to one port. Notes of earlier versions move there the first time the notes are opened. A server that other machines can reach (`--host`) leaves them in each user's web browser. API: `/api/notes`, `/api/notes/import`.
+
+### Fixed
+- The program's window could stay blank, reported on macOS. Pages are now sent with `Cache-Control: no-store` and the window opens an address per version, so that a page kept from an earlier version, whose scripts are gone, is not used; the window loads the interface again when it has not started after 20 seconds; and the page says *Starting…*, or what went wrong with a button *Reload*, instead of nothing. Failures go into the log. `packaging/window-test.sh` opens the window in CI on Windows and macOS.
+- On macOS and Linux, a program started again soon after closing it took another port, where the settings, workspaces and notes seemed to be gone.
+
 ## [0.1.5] - 2026-12-22
 
 ### Added

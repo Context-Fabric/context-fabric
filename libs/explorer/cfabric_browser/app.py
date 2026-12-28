@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import sys
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from importlib import metadata
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.fastmcp.server import StreamableHTTPASGIApp
+from pydantic import BaseModel
 from starlette.routing import Route
 
 from cfabric_browser import __version__
@@ -21,11 +25,17 @@ from cfabric_browser.corpora import CorpusService
 from cfabric_browser.dictionaries.manage import DictionaryJobs
 from cfabric_browser.downloads import DownloadJobs
 from cfabric_browser.guard import Guard
+from cfabric_browser.notes import NoteStore
 from cfabric_browser.routes import build_router
 from cfabric_browser.translations.manage import Jobs
 from cfabric_browser.workers import SearchPool
 
 STATIC = Path(__file__).parent / "static"
+
+# The page names its scripts by their contents, so a page kept from an earlier
+# version asks for scripts that are gone, and stays blank (seen on macOS, whose
+# web view keeps pages that don't say otherwise).
+FRESH = {"Cache-Control": "no-store"}
 
 NOT_BUILT = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>CACCHT Explorer</title></head>
@@ -36,6 +46,13 @@ NOT_BUILT = """<!doctype html>
 <code>libs/explorer/frontend</code>, or use the API at <a href="/docs">/docs</a>.</p>
 </body></html>
 """
+
+
+class PageReport(BaseModel):
+    """What the interface says about itself when it starts, or fails."""
+
+    state: Literal["started", "error"]
+    message: str = ""
 
 
 def create_app(
@@ -52,6 +69,7 @@ def create_app(
     dictionaries: DictionaryJobs | None = None,
     assistant: Tools | None = None,
     hosts: list[str] | None = None,
+    notes: NoteStore | None = None,
 ) -> FastAPI:
     """Build the application.
 
@@ -93,6 +111,12 @@ def create_app(
         The host names the server answers to (`cfabric_browser.guard`), such
         as `guard.LOCAL_HOSTS` when it listens only on this computer; `None`
         for any. Requests from other web sites are refused either way.
+    notes: NoteStore | None
+        Where the user's notes are kept (`cfabric_browser.notes`); `None`
+        leaves them in the web browser, as on a server others can reach.
+
+    The app's `state.page_started` is an event, set once the interface runs in
+    a page: how `cfabric_browser.window` knows that its window isn't blank.
     """
 
     # searching in plain language: the tools, also as an MCP server at /mcp
@@ -126,6 +150,7 @@ def create_app(
             downloads=downloads,
             dictionaries=dictionaries,
             assistant=tools,
+            note_store=notes,
         )
     )
     # before the interface's catch-all route
@@ -151,6 +176,18 @@ def create_app(
             "askDownloads": ask_downloads and library,
         }
 
+    app.state.page_started = threading.Event()
+
+    @app.post("/api/page")
+    def page_report(body: PageReport) -> dict:
+        """The interface started, or failed with an error (for the log)."""
+        if body.state == "started":
+            app.state.page_started.set()
+        else:
+            message = body.message[:4000]
+            print(f"The interface failed: {message}", file=sys.stderr, flush=True)
+        return {"ok": True}
+
     index = static_dir / "index.html"
     assets = static_dir / "assets"
     if assets.is_dir():
@@ -164,15 +201,16 @@ def create_app(
         candidate = (static_dir / path).resolve()
         inside = bool(path) and candidate.is_relative_to(static_dir.resolve())
         if inside and candidate.is_file():
-            return FileResponse(candidate)
+            fresh = FRESH if candidate == index.resolve() else {}
+            return FileResponse(candidate, headers=fresh)
         # a folder of pages (the guide, /guide/): its index.html, at an address
         # ending in / so that the pages' relative links work
         if inside and (candidate / "index.html").is_file():
             if not path.endswith("/"):
                 return RedirectResponse(f"/{path}/")
-            return FileResponse(candidate / "index.html")
+            return FileResponse(candidate / "index.html", headers=FRESH)
         if index.is_file():
-            return FileResponse(index)
+            return FileResponse(index, headers=FRESH)
         return HTMLResponse(NOT_BUILT)
 
     return app
