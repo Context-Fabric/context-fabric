@@ -75,6 +75,19 @@ def watch(window: Any, started: threading.Event, url: str) -> bool:
     return False
 
 
+def _close(window: Any) -> None:
+    """Close the window from another thread, as its close button does."""
+    window.events.loaded.wait(10)
+    if sys.platform == "win32":
+        # pywebview's destroy() waits for an answer of the window's thread, which
+        # may have ended by then; that crashes the program
+        from System import Action
+
+        window.native.BeginInvoke(Action(window.native.Close))
+    else:
+        window.destroy()
+
+
 def run_window(app: Any, host: str, port: int, url: str, check: bool = False) -> int:
     """Serve `app` in a background thread and show it in a window until closed.
 
@@ -97,6 +110,9 @@ def run_window(app: Any, host: str, port: int, url: str, check: bool = False) ->
         host=host,
         port=port,
         log_level="warning",
+        # the page's open connections (events) end with the window: don't keep the
+        # program running unseen for them
+        timeout_graceful_shutdown=1,
         # without a console (the standalone program) there is nowhere to log to
         log_config=None if sys.stdout is None else uvicorn.config.LOGGING_CONFIG,
     )
@@ -120,8 +136,8 @@ def run_window(app: Any, host: str, port: int, url: str, check: bool = False) ->
 
     def on_start() -> None:
         outcome["started"] = watch(window, app.state.page_started, first)
-        if check and window is not None:
-            window.destroy()
+        if check:
+            _close(window)
 
     try:
         webview.start(on_start, private_mode=False, storage_path=str(STORAGE))

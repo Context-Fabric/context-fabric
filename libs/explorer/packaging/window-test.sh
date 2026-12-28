@@ -36,7 +36,7 @@ for time in first second; do
   # a watchdog, should the window hang (macOS has no timeout command)
   (sleep 120 && kill "$pid") > /dev/null 2>&1 &
   watchdog=$!
-  wait "$pid" || fail "the window stayed blank the $time time"
+  wait "$pid" || fail "the window stayed blank, or the program crashed, the $time time"
   kill "$watchdog" 2> /dev/null
   log=$HOME/.cfabric/logs/cfabric-browser.log
   grep -hq "Loading the interface again" "$out" $([ -f "$log" ] && echo "$log") &&
