@@ -39,8 +39,30 @@ jobs:
       - name: Run Python tests
         run: pytest tests/python -v
 
+  core-changes:
+    name: Check for core changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: check
+        run: |
+          if [ "$(git rev-list --parents -n1 HEAD | wc -w)" -lt 3 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(libs/core/|\.github/workflows/core-wheels\.yml$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   distributions:
     name: Build and test context-fabric distributions
+    needs: core-changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.core-changes.outputs.run == 'true') }}
     uses: ./.github/workflows/core-wheels.yml
 
   test-mcp:
@@ -138,7 +160,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Use macos-15-intel to avoid GitHub's macos-latest (arm64) runner queue
+        # cancellations; arm64 macOS is covered by core-wheels.yml and
+        # browser-desktop.yml.
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     defaults:
       run:
         shell: bash
