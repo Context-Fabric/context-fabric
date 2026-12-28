@@ -1,6 +1,7 @@
 """The program's window: its port, a page that doesn't start, pages kept too long."""
 
 import socket
+import sys
 import threading
 
 import pytest
@@ -15,7 +16,10 @@ def listen() -> socket.socket:
     """On a port as the program uses, not one the system hands out: on Windows
     whole ranges around those can be reserved."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(("127.0.0.1", window.free_port("127.0.0.1", 8407)))
+    if sys.platform != "win32":
+        # as asyncio does for the program's server; Linux asks it of both
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("127.0.0.1", window.free_port("127.0.0.1", 8507)))
     s.listen()
     return s
 

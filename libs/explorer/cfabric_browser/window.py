@@ -35,9 +35,10 @@ def _taken(host: str, port: int) -> bool:
             s.bind((host, port))
         except OSError:
             return True
-    if sys.platform == "win32":
+    if sys.platform != "darwin":
         return False
-    # macOS lets us bind 127.0.0.1 beside a program that listens on all addresses
+    # macOS lets us bind 127.0.0.1 beside a program that listens on all addresses.
+    # (Not asked elsewhere: under WSL, connecting succeeds on any port.)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.settimeout(0.5)
         local = "127.0.0.1" if host == "0.0.0.0" else host
