@@ -69,6 +69,7 @@ Everything the program keeps is in your home folder (on Windows `C:\Users\<you>`
 | `text-fabric-data/github` | The corpora, where Text-Fabric keeps them too, and the translations you add. Next to each corpus a folder `.cfr` holds what the program prepared (for the BHSA about 600 MB). |
 | `.cfabric/dictionaries` | The dictionaries you add (BDB). |
 | `.cfabric/annotations` | Your notes. |
+| `.cfabric/corpora.json` | The list of [your own corpora](own-corpora.md); the corpora themselves stay in their folders. |
 | `.cfabric/window` | The program's settings and your saved workspaces. Installed with pip and used in a web browser, the web browser keeps these. |
 | `.cfabric/logs` | The log, `cfabric-browser.log`, to send along when something goes wrong. Installed with pip, the messages are in the terminal instead. |
 | `.cfabric/translations` | The downloaded translation source files, kept so that a download need not be repeated. They may be deleted. |

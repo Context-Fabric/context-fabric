@@ -87,6 +87,10 @@ export interface CorpusCard {
   sectionTypes: string[];
   /** Whether the corpus can also be read by biblical book (DSS). */
   bookView: boolean;
+  /** Why it can't be shown verse by verse next to other texts; null when it can. */
+  notAligned: string | null;
+  /** The script of its text (`Hebrew`, `Greek`, `Latin`); only Hebrew is compared. */
+  script: string | null;
   /** Whether the corpus has a lexicon with glosses (BHSA). */
   lexicon: boolean;
   /** Whether its clause atoms form a text hierarchy (BHSA). */
@@ -94,6 +98,18 @@ export interface CorpusCard {
   /** For a translation (JPS 1917): its licence, source and how to cite it. */
   translation: TranslationInfo | null;
   display: DisplayConfig;
+}
+
+/** A corpus of the user's own, from a folder on this computer. */
+export interface OwnCorpus {
+  name: string;
+  folder: string;
+  /** Whether the corpus is still in its folder. */
+  present: boolean;
+  open: boolean;
+  job: { state: "running" | "done" | "failed" | "cancelled"; error: string | null } | null;
+  /** What works with it, in words, once it has been opened. */
+  check: { what: "read" | "search" | "parallel" | "differences"; ok: boolean; text: string }[] | null;
 }
 
 export interface TranslationInfo {

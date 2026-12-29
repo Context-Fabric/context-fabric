@@ -29,6 +29,7 @@ export const PAGES = [
   "concordance",
   "asking-claude",
   "adding-texts",
+  "own-corpora",
   "notes-and-citing",
   "problems",
 ];

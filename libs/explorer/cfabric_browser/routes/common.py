@@ -21,6 +21,7 @@ from cfabric_browser.display import (
 )
 from cfabric_browser.downloads import DownloadJobs
 from cfabric_browser.notes import NoteStore
+from cfabric_browser.own import OwnCorpora
 from cfabric_browser.queries import LANGUAGES
 from cfabric_browser.translations.manage import Jobs
 from cfabric_browser.witnesses import dress_signs, place
@@ -112,6 +113,8 @@ class Context:
     fetches: DownloadJobs
     # the user's notes; None when others can reach this server
     notes: NoteStore | None = None
+    # the user's own corpora, from any folder; None likewise
+    own: OwnCorpora | None = None
 
     def corpus_api(self, corpus: str):
         if not self.service.has(corpus):

@@ -301,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     from cfabric_browser.guard import LOCAL_HOSTS
     from cfabric_browser.interfaces import read_ui_settings, ui_id
     from cfabric_browser.notes import NoteStore
+    from cfabric_browser.own import OwnCorpora
     from cfabric_browser.workers import SearchPool
 
     try:
@@ -364,6 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         # reachable from other machines: under names we can't know
         hosts=list(LOCAL_HOSTS) if onlyHere else None,
         notes=NoteStore() if onlyHere else None,
+        own=OwnCorpora(service) if onlyHere else None,
     )
 
     port = args.port

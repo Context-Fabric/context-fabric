@@ -31,11 +31,13 @@ export function ReadBySwitch({ by, onBy }: { by: ReadBy; onBy: (by: ReadBy) => v
 export function DiffNote({ message }: { message: string }) {
   return (
     <p className="mb-3 flex flex-wrap items-baseline gap-x-3 text-[13px] text-stone">
-      <span>{message}.</span>
-      <span>
-        <span className="diff diff-variant diff-key text-ink">variant</span>{" "}
-        <span className="diff diff-matres diff-key text-ink">spelling (matres lectionis)</span>
-      </span>
+      <span>{message.replace(/\.$/, "")}.</span>
+      {message.startsWith("Not compared") ? null : (
+        <span>
+          <span className="diff diff-variant diff-key text-ink">variant</span>{" "}
+          <span className="diff diff-matres diff-key text-ink">spelling (matres lectionis)</span>
+        </span>
+      )}
     </p>
   );
 }

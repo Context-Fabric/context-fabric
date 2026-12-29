@@ -26,6 +26,7 @@ from cfabric_browser.dictionaries.manage import DictionaryJobs
 from cfabric_browser.downloads import DownloadJobs
 from cfabric_browser.guard import Guard
 from cfabric_browser.notes import NoteStore
+from cfabric_browser.own import OwnCorpora
 from cfabric_browser.routes import build_router
 from cfabric_browser.translations.manage import Jobs
 from cfabric_browser.workers import SearchPool
@@ -70,6 +71,7 @@ def create_app(
     assistant: Tools | None = None,
     hosts: list[str] | None = None,
     notes: NoteStore | None = None,
+    own: OwnCorpora | None = None,
 ) -> FastAPI:
     """Build the application.
 
@@ -114,6 +116,9 @@ def create_app(
     notes: NoteStore | None
         Where the user's notes are kept (`cfabric_browser.notes`); `None`
         leaves them in the web browser, as on a server others can reach.
+    own: OwnCorpora | None
+        The user's own corpora, opened from any folder (`cfabric_browser.own`);
+        `None` when others can reach the server, as it takes and shows paths.
 
     The app's `state.page_started` is an event, set once the interface runs in
     a page: how `cfabric_browser.window` knows that its window isn't blank.
@@ -151,6 +156,7 @@ def create_app(
             dictionaries=dictionaries,
             assistant=tools,
             note_store=notes,
+            own_corpora=own,
         )
     )
     # before the interface's catch-all route

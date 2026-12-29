@@ -132,6 +132,10 @@ python -m cfabric_browser.dictionaries.build OUT   # build it (walks Sefaria's A
 
 The file is licensed under CC BY-NC 4.0, like the BHSA, the SP and the DSS. The text of BDB (1906) is in the public domain (Sefaria's is from a scan in the National Library of Israel), and Open Scriptures' data in it (ids, short definitions, Strong's and TWOT numbers, from its CC BY 4.0 lexicon) remains available under CC BY 4.0. The links to the BHSA's lexemes derive from the BHSA (CC BY-NC 4.0).
 
+## Corpora from any folder
+
+*Your own corpora* in the library opens a corpus from a folder anywhere on this computer, also in the standalone program, whose library is otherwise limited with `--only`. The list is in `~/.cfabric/corpora.json`; `own.py` finds the data directory in the folder, gives the corpus a name that no corpus of the library has (it stays with the folder, as notes refer to it), and loads and checks it on its own before it joins the others. `check.py` says in words what works: reading needs sections, lining up needs book, chapter and verse with book names of `books.py`, and differences need Hebrew script. `notAligned` and `script` on corpus cards tell the interfaces. A server that other machines can reach (`--host`) doesn't offer it. For users: `guide/own-corpora.md`, whose example is run by `tests/test_own.py`.
+
 ## Interfaces
 
 The browser has several interfaces, chosen in the menu at the right of the top bar (it shows the name of the one in use). Switching keeps the passage, the corpora, the search, the lexicon and the settings; what an interface cannot show is kept for the next one. The interface used last is remembered by the web browser (or the window); `--ui` only sets the one for a first start. *Choose which to offer…* in the menu leaves interfaces out of it, though never the one in use, nor both *Panes* and *Parallel*.
@@ -305,6 +309,7 @@ All functions of the interface are available as a JSON API; interactive document
 | `GET /api/downloads[/{org}/{repo}]`, `POST`/`DELETE /api/downloads/{org}/{repo}` | Corpora that can be downloaded, whether they are here, and the progress of a download (`job`: download, unpack, prepare); start or cancel one |
 | `GET /api/translations[/{t}]` | Translations that can be added, whether they are, and the progress of adding one (`job`) |
 | `POST /api/translations/{t}`, `DELETE /api/translations/{t}` | Add a translation (download and build it, in the background), or remove it |
+| `GET /api/own`, `POST /api/own`, `POST /api/own/{name}`, `DELETE /api/own/{name}` | The user's own corpora: list them, with what works with each (`check`); add a folder and open the corpus in it; open one of the list; take one off it (its files stay). Only on a server for this computer |
 | `GET /api/notes`, `PUT /api/notes`, `POST /api/notes/import` | The user's notes on verses; keep or remove one; add notes from a file (the newer wins) |
 | `GET /api/proposals`, `GET /api/proposals/events` | Searches proposed by a language model, newest first; server-sent events whenever they change |
 | `POST /api/proposals`, `POST /api/proposals/{id}` | Propose a search; mark one `run` or `dismissed` |

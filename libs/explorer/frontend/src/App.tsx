@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { noCounterpart } from "./shared/alignment";
 import { corpusCard } from "./shared/corpora";
 import { DisplayProvider, displayRef } from "./display/Display";
 import { useDifferences, type PaneDiff } from "./differences";
@@ -253,6 +254,14 @@ function PaneView({
   );
 }
 
+/** Why a corpus can't follow the passage of another one, if it can't. */
+async function notAligned(corpus: string): Promise<string | null> {
+  return corpusCard(corpus).then(
+    (card) => card.notAligned,
+    () => null,
+  );
+}
+
 export function App() {
   const [ws, actions] = useWorkspace();
   const [settings, setSettings] = useSettings();
@@ -351,7 +360,7 @@ export function App() {
               ? null
               : `${displayRef(source.ref!)} is not in ${p.corpus}; showing ${displayRef(target.ref)}.`;
           } catch {
-            newNotes[i] = `${p.corpus} has no counterpart of ${displayRef(source.ref!)}.`;
+            newNotes[i] = noCounterpart(p.corpus!, displayRef(source.ref!), await notAligned(p.corpus!));
           }
         }),
       );
@@ -388,7 +397,10 @@ export function App() {
               ? null
               : `${displayRef(ref)} is not in ${p.corpus}; showing ${displayRef(target.ref)}.`;
           } catch {
-            newNotes[i] = `${p.corpus} has no counterpart of ${displayRef(ref)}.`;
+            // a corpus with other sections leaves the others where they are
+            const why = await notAligned(p.corpus);
+            newNotes[i] =
+              !why && (await notAligned(sourceCorpus)) ? null : noCounterpart(p.corpus, displayRef(ref), why);
           }
         }),
       );
@@ -590,6 +602,7 @@ export function App() {
       </div>
       {library ? (
         <Library
+          inPanes
           onClose={() => setLibrary(false)}
           onOpen={(corpus) => {
             setLibrary(false);

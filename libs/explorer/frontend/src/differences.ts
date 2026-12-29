@@ -1,5 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { api } from "./api";
+import { otherScript } from "./shared/alignment";
 import type { Pane } from "./state";
 import type { Agreement, DiffKind, Place } from "./types";
 
@@ -86,7 +87,18 @@ export function useDifferences(allPanes: Pane[], on: boolean): (PaneDiff | null)
   // translations are left out quietly: their words cannot be compared with the Hebrew
   const corpora = useQuery({ queryKey: ["corpora"], queryFn: api.corpora });
   const translations = new Set(corpora.data?.corpora.filter((c) => c.translation).map((c) => c.name));
-  const panes = allPanes.map((p) => (p.corpus && translations.has(p.corpus) ? { ...p, corpus: null } : p));
+  // texts in another script neither, but that is said
+  const names = on ? [...new Set(allPanes.flatMap((p) => (p.view === "read" && p.corpus ? [p.corpus] : [])))] : [];
+  const cards = useQueries({
+    queries: names.map((name) => ({ queryKey: ["corpus", name], queryFn: () => api.corpus(name) })),
+  });
+  const scripts = new Map(names.map((name, k) => [name, otherScript(cards[k].data)]));
+  // and one that doesn't line up has nothing to compare; its pane says so already
+  const apart = new Set(names.filter((_, k) => cards[k].data?.notAligned));
+  const scriptOf = (p: Pane) => (p.corpus ? (scripts.get(p.corpus) ?? null) : null);
+  const panes = allPanes.map((p) =>
+    p.corpus && (translations.has(p.corpus) || scriptOf(p) || apart.has(p.corpus)) ? { ...p, corpus: null } : p,
+  );
   const agreement = useAgreement(panes, on);
   const reading = panes.map((p, i) => (p.view === "read" && p.corpus ? i : -1)).filter((i) => i >= 0);
   const base = reading.find((i) => panes[i].by !== "books") ?? -1;
@@ -101,7 +113,10 @@ export function useDifferences(allPanes: Pane[], on: boolean): (PaneDiff | null)
     })),
   });
 
-  const diffs: (PaneDiff | null)[] = panes.map(() => null);
+  const diffs: (PaneDiff | null)[] = allPanes.map((p) => {
+    const script = on && !translations.has(p.corpus ?? "") && !apart.has(p.corpus ?? "") ? scriptOf(p) : null;
+    return script ? { message: `Not compared: it is in ${script} script` } : null;
+  });
   if (!others.length) return diffs;
   const baseMarks = new Map<number, DiffKind>();
   const differsIn = new Map<number, string[]>();

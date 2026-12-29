@@ -14,5 +14,6 @@ The chapters:
 8. [The Concordance](concordance.md)
 9. [Asking Claude or ChatGPT](asking-claude.md)
 10. [Adding texts](adding-texts.md)
-11. [Notes, workspaces and citing](notes-and-citing.md)
-12. [Questions and problems](problems.md)
+11. [Your own corpora](own-corpora.md)
+12. [Notes, workspaces and citing](notes-and-citing.md)
+13. [Questions and problems](problems.md)

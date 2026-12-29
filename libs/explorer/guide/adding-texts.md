@@ -8,13 +8,17 @@ The library holds everything the Explorer can show: the corpora on your computer
 
 At the top, *Open a corpus* lists the corpora that are on your computer, in the folder where Text-Fabric keeps them (`text-fabric-data` in your home folder). *Open* opens one; *Show* shows one that is open already. *Find a corpus* narrows the list.
 
-The first time a corpus is opened, the program prepares it, which takes from half a minute to a few minutes; after that it opens in a few seconds. In this version, only the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls are offered.
+The first time a corpus is opened, the program prepares it, which takes from half a minute to a few minutes; after that it opens in a few seconds. The program lists only the BHSA, the Samaritan Pentateuch, the Dead Sea Scrolls and the translations here; any other corpus can be opened from its folder, below.
 
 ## Corpora that can be downloaded
 
 *Can be downloaded* lists the corpora the program can get for you: the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls, from their own releases on GitHub. *Download* gets one, unpacks it and prepares it, with its progress shown. *Terms of use* links to the corpus' own page. Corpus archives in `.cfabric/downloads` are deleted after unpacking. A failed, cancelled, or corrupt download is deleted immediately; an archive stays in `.cfabric/downloads` only if it finished downloading and passed checksum verification and a later step (such as downloading an extra file or unpacking) failed, so *Try again* does not download it twice. (`.cfabric/translations` retains downloaded translation source files.)
 
 At the [first start](getting-started.md#the-first-start) the program offers all three at once.
+
+## Your own corpora
+
+*Your own corpora* opens a corpus in Text-Fabric format from any folder on your computer, and says what works with it. See [Your own corpora](own-corpora.md).
 
 ## Translations
 

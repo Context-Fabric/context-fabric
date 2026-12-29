@@ -14,6 +14,7 @@ import { firstChapter, useCards, useReference } from "../shared/corpora";
 import { Margin } from "../shared/Margin";
 import { Mark } from "../shared/Mark";
 import { Navigate } from "../shared/Navigate";
+import { NoSections } from "../shared/NoSections";
 import { emptyPane, useSettings, useTheme } from "../state";
 import { describeReader, switchInterface } from "../switch";
 import type { CorpusCard, DiffKind, RenderTree, ViewSettings } from "../types";
@@ -456,6 +457,8 @@ export function ReaderApp() {
                 Open a corpus
               </button>
             </div>
+          ) : card && !card.sectionTypes.length ? (
+            <NoSections card={card} />
           ) : !card || !state.ref ? (
             <p className="p-10 text-stone">Opening…</p>
           ) : (

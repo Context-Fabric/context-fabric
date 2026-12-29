@@ -196,7 +196,11 @@ export function ReadView({ corpus, passageRef, settings, onOpen, compact = false
           {passage.error ? (
             <p className="text-madder">{String((passage.error as Error).message)}</p>
           ) : !ref ? (
-            <p className="text-stone">Choose a passage on the left.</p>
+            <p className="text-stone">
+              {corpus.sectionTypes.length
+                ? "Choose a passage on the left."
+                : "This corpus has no sections, such as book, chapter and verse, so it can't be read by passage. Searching works."}
+            </p>
           ) : data ? (
             <div className="flex max-w-[60rem] flex-col">
               {data.trees.map((tree) =>

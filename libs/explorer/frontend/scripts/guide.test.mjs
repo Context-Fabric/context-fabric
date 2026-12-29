@@ -60,6 +60,7 @@ const NOT_LABELS = new Set([
   "Windows protected your PC", "More info", "Run anyway", "Properties", "Unblock", "About This Mac",
   "Chip Apple M…", "Applications", "System Settings → Privacy & Security", "Open Anyway", "Cmd+Shift+.",
   "View → Show → Hidden items", "Assets", "Settings → Extensions", "Install Extension…", "Advanced settings",
+  "Copy as path", "Copy … as Pathname", // Windows and macOS
   "Extensions", "Settings → Developer → Edit Config", "Install", "Open",
   // the ChatGPT desktop app
   "Settings → MCP servers", "Add server", "Streamable HTTP", "Restart", "Go → Go to Folder…",
