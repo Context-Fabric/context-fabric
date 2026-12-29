@@ -60,6 +60,13 @@ class CorpusRegistry:
 
     # registration and loading
 
+    def adopt(self, other: CorpusRegistry, name: str) -> None:
+        """Take over a corpus that another registry has loaded."""
+        entry = other._ensure_loaded(name)
+        self.register(entry.path, name)
+        with self._lock:
+            self._entries[name] = entry
+
     def register(
         self,
         path: str | Path,

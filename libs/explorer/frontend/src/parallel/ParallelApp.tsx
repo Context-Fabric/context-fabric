@@ -19,8 +19,10 @@ import { InterfaceMenu } from "../InterfaceMenu";
 import { ParallelSearch } from "./Search";
 import { useParallel } from "./state";
 import { firstChapter, useCards, useReference } from "../shared/corpora";
+import { leadOf } from "../shared/alignment";
 import { Mark } from "../shared/Mark";
 import { Navigate } from "../shared/Navigate";
+import { NoSections } from "../shared/NoSections";
 import { Texts } from "../shared/Texts";
 import { termFrom, type Term } from "../shared/terms";
 import { settingsFor, Table } from "./Table";
@@ -45,7 +47,7 @@ export function ParallelApp() {
 
   const texts = (state.texts ?? []).filter((t) => names.includes(t));
   // the numbering the rows follow: the BHSA, or else the first column's
-  const lead = reference.name ?? texts[0] ?? names[0] ?? null;
+  const lead = leadOf(reference.name, [...texts, ...names], cards);
 
   // a first visit shows every open corpus, the reference (BHSA) first, as the
   // one the others are compared with
@@ -311,6 +313,8 @@ export function ParallelApp() {
                 Add a text
               </button>
             </div>
+          ) : ready && leadCard && leadCard.sectionTypes.length < 3 ? (
+            <NoSections card={leadCard} />
           ) : !ready || !state.ref || !lead ? (
             <p className="p-10 text-stone">Opening…</p>
           ) : !shown.length ? (

@@ -1,15 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { OwnCorpora } from "./OwnCorpora";
 import type { CorpusDownload, DictionaryInfo, Translation } from "./types";
 
 interface Props {
   onOpen: (corpus: string) => void;
   onClose: () => void;
+  /** Opened from Panes, which can show any corpus. */
+  inPanes?: boolean;
 }
 
 /** Corpora found on this computer; opening one shows it in a new pane. */
-export function Library({ onOpen, onClose }: Props) {
+export function Library({ onOpen, onClose, inPanes = false }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const client = useQueryClient();
   const [filter, setFilter] = useState("");
@@ -104,10 +107,11 @@ export function Library({ onOpen, onClose }: Props) {
               {data.corpora.length === 0 ? (
                 <p className="text-stone">
                   No corpora found in ~/text-fabric-data/github or ~/github. Download one below, or with Text-Fabric, or
-                  start the browser with the path of a corpus.
+                  open the folder of your own.
                 </p>
               ) : null}
               <Downloads onDone={(corpus) => open.mutate(corpus)} />
+              <OwnCorpora onOpen={onOpen} onClose={onClose} inPanes={inPanes} />
               <Translations onAdded={(corpus) => open.mutate(corpus)} />
               <Dictionaries />
             </>

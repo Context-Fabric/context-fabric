@@ -16,6 +16,7 @@ from collections.abc import Callable
 from typing import Any
 
 from cfabric_browser import formats
+from cfabric_browser.check import HEBREW
 from cfabric_browser.compare import align_words, diff_words, verse_words
 from cfabric_browser.display import RenderOptions, section_ref_for
 from cfabric_browser.summary import summary
@@ -147,14 +148,16 @@ def under_verse(
     """The verse in `other`, word by word under the words of `corpus`, with the
     words that differ (`matres` or `variant`, as in the comparison).
 
-    A translation is not paired word by word: it comes as the verse's text
+    A translation is not paired word by word, and neither is a text that isn't
+    in Hebrew script like the other: it comes as the verse's text
     (`translation`, `text`, and a `note` printed after it, if any)."""
     aligned = service.align(corpus, ref, other, opts.lang)
     if aligned is None or not aligned["exact"]:
         return None
     oApi = service.api(other)
     oConfig = service.config(other)
-    if service.translation(other) is not None:
+    scripts = {service.script(corpus), service.script(other)}
+    if service.translation(other) is not None or scripts != {HEBREW}:
         node = aligned["node"]
         noteFeature = getattr(oApi.F, "note", None)
         return {

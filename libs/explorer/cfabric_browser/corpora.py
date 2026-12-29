@@ -24,6 +24,7 @@ from typing import Any
 
 from cfabric_browser import formats
 from cfabric_browser.books import book_index, canonical_book
+from cfabric_browser.check import corpus_script, why_not_aligned
 from cfabric_browser.display import (
     DisplayConfig,
     find_app_config,
@@ -362,6 +363,7 @@ class CorpusService:
         self._books: dict[str, dict[str, str]] = {}
         self._bookIndexes: dict[str, BookIndex | None] = {}
         self._lexicons: dict[str, Lexicon | None] = {}
+        self._scripts: dict[str, str | None] = {}
         self._translations: dict[str, dict[str, Any] | None] = {}
         self._lock = threading.Lock()
         # one build at a time per (cache, corpus): requests that come in together
@@ -373,6 +375,14 @@ class CorpusService:
     def add(self, spec: CorpusSpec) -> None:
         self.registry.register(spec.path, spec.name)
         self._specs[spec.name] = spec
+
+    def adopt(self, other: CorpusService, name: str) -> None:
+        """Take over a corpus that another service has opened and loaded."""
+        self.registry.adopt(other.registry, name)
+        config = other.config(name)
+        with self._lock:
+            self._configs[name] = config
+        self._specs[name] = other.spec(name)
 
     def spec(self, name: str) -> CorpusSpec:
         return self._specs[name]
@@ -474,6 +484,14 @@ class CorpusService:
     def lexicon(self, name: str) -> Lexicon | None:
         """The lexicon of a corpus with lexeme nodes (BHSA), if it has one."""
         return self._cached(self._lexicons, name, lambda: Lexicon.build(self.api(name)))
+
+    def script(self, name: str) -> str | None:
+        """The script of a corpus' text: `Hebrew`, `Greek`, `Latin`, ..."""
+        return self._cached(
+            self._scripts,
+            name,
+            lambda: corpus_script(self.api(name), self.config(name)),
+        )
 
     def glosses(self, name: str) -> tuple[Any, str] | None:
         """For a corpus without glosses (the DSS): a lookup of glosses by ETCBC
@@ -623,6 +641,10 @@ class CorpusService:
             "sectionTypes": list(T.sectionTypes or ()),
             # whether the corpus can also be read by biblical book (DSS)
             "bookView": self.book_index(name) is not None,
+            # why it can't be shown verse by verse next to other texts, or None
+            "notAligned": why_not_aligned(self, name),
+            # only texts in Hebrew script are compared
+            "script": self.script(name),
             # whether the corpus has a lexicon with glosses (BHSA)
             "lexicon": has_lexicon(api),
             # whether its clause atoms form a text hierarchy (BHSA)

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- *Your own corpora* in the library: opens a corpus in Text-Fabric format from any folder on this computer, also in the standalone program, and says in words what works with it: reading, searching, lining up with other texts, differences. The list is kept in `~/.cfabric/corpora.json`. API: `/api/own`; `notAligned` and `script` on corpus cards. Not on a server that other machines can reach (`--host`).
+- A chapter in the guide, *Your own corpora*, with a script that makes a corpus from verses.
+- The books of the New Testament in the concordance of book names, so that corpora that name them differently line up.
+
+### Changed
+- A corpus that can't be lined up verse by verse (other sections, unknown book names) says why: in its column in Parallel, with a link to Panes; in Panes with *Sync passages*, where it stays where it is; and in the Reader and Interlinear when it has no sections.
+- *Differences* leaves out texts that aren't in Hebrew script, and says so. Before, nothing was compared when such a text was the first column.
+- In the Interlinear, a text in another script goes under the verse as a line, as translations do, instead of all its words under the first word.
+
 ## [0.1.6] - 2026-12-29
 
 ### Added

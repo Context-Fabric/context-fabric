@@ -10,6 +10,7 @@ import type {
   NodeInfo,
   NodeSummary,
   Occurrence,
+  OwnCorpus,
   Problem,
   ReadBy,
   RenderTree,
@@ -150,6 +151,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ id }),
     }),
+
+  /** The user's own corpora, from folders on this computer. */
+  own: () => request<{ enabled: boolean; corpora: OwnCorpus[] }>("/api/own"),
+  /** Add a folder to them and open it; `job` shows when it is ready. */
+  addOwn: (folder: string) => request<OwnCorpus>("/api/own", { method: "POST", body: JSON.stringify({ folder }) }),
+  openOwn: (name: string) => request<OwnCorpus>(`/api/own/${encodeURIComponent(name)}`, { method: "POST" }),
+  removeOwn: (name: string) =>
+    request<{ name: string; removed: boolean }>(`/api/own/${encodeURIComponent(name)}`, { method: "DELETE" }),
 
   align: (corpus: string, from: string, ref: string, view: ReadBy = "sections") =>
     request<{ node: number | null; ref: string; exact: boolean }>(

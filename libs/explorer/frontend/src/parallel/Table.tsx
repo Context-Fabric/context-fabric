@@ -4,6 +4,7 @@ import type { PaneDiff } from "../differences";
 import { HoverCard, Hovering, useHover } from "../HoverCard";
 import { PlaceSummary } from "../read/BookView";
 import { Margin } from "../shared/Margin";
+import { PanesLink } from "../shared/NoSections";
 import type { CorpusCard, ParallelChapter, ViewSettings } from "../types";
 
 // The chapter as a table, as in Parabible: a column per corpus and a row per
@@ -197,7 +198,16 @@ export function Table({
                 <span className="min-w-0 flex-1 text-center" title={card.title}>
                   <span className="font-semibold">{card.name}</span>
                   {column.ref === null ? (
-                    <span className="block text-[12px] text-stone">not in this corpus</span>
+                    <span className="block text-[12px] text-stone">
+                      {card.notAligned ? (
+                        <>
+                          can't be lined up: {card.notAligned}.{" "}
+                          <PanesLink corpus={card.name}>Open it in Panes</PanesLink>
+                        </>
+                      ) : (
+                        "not in this corpus"
+                      )}
+                    </span>
                   ) : column.kind === "witnesses" ? (
                     <span
                       className="text-stone"

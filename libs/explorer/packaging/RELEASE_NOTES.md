@@ -68,6 +68,6 @@ If the program doesn't start, see [Questions and problems](https://caccht.github
 
 ## Known limitations
 
-- Only the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls are offered; other corpora on your computer are not.
+- Your own corpora are lined up with other texts by the numbers of their verses, also where traditions number them differently.
 - On macOS and Linux, the window has been tried by fewer people than on Windows.
 - Asking ChatGPT has been tried by few people with ChatGPT itself.

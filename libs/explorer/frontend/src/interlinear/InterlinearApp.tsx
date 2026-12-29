@@ -8,9 +8,11 @@ import { DisplayOptions } from "../DisplayOptions";
 import { HoverCard, Hovering, useHover } from "../HoverCard";
 import { Inspector } from "../Inspector";
 import { InterfaceMenu } from "../InterfaceMenu";
+import { otherScript } from "../shared/alignment";
 import { firstChapter, useCards, useReference } from "../shared/corpora";
 import { Mark } from "../shared/Mark";
 import { Navigate } from "../shared/Navigate";
+import { NoSections } from "../shared/NoSections";
 import { useSettings, useTheme } from "../state";
 import { describeInterlinear, switchInterface } from "../switch";
 import type { CorpusCard, DiffKind, InterlinearVerse } from "../types";
@@ -480,7 +482,9 @@ export function InterlinearApp() {
 
   const arrow = "rounded px-2 py-1 text-[16px] leading-none hover:bg-woad-soft disabled:opacity-30";
   const select = "rounded border border-rule-strong bg-raised px-1.5 py-0.5 text-[13px]";
-  const comparable = names.filter((n) => n !== corpus && cards[n] && !cards[n].bookView);
+  const comparable = names.filter((n) => n !== corpus && cards[n] && !cards[n].bookView && !cards[n].notAligned);
+  // a line per verse: translations, and texts that aren't both in Hebrew script
+  const perVerse = (n: string) => Boolean(cards[n].translation || otherScript(cards[n]) || otherScript(card));
   const inspectedCard = inspected ? cards[inspected.corpus] : undefined;
 
   return (
@@ -558,16 +562,16 @@ export function InterlinearApp() {
           >
             <option value="">nothing</option>
             {comparable
-              .filter((n) => !cards[n].translation)
+              .filter((n) => !perVerse(n))
               .map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
-            {comparable.some((n) => cards[n].translation) ? (
-              <optgroup label="Translations, a line per verse">
+            {comparable.some(perVerse) ? (
+              <optgroup label="A line per verse">
                 {comparable
-                  .filter((n) => cards[n].translation)
+                  .filter(perVerse)
                   .map((n) => (
                     <option key={n} value={n}>
                       {cards[n].title.split(" = ")[0]}
@@ -671,6 +675,8 @@ export function InterlinearApp() {
         <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {corpora.data !== undefined && names.length === 0 ? (
             <p className="p-10 text-stone">No corpus is open.</p>
+          ) : card && !card.sectionTypes.length ? (
+            <NoSections card={card} />
           ) : !card || !state.ref ? (
             <p className="p-10 text-stone">Opening…</p>
           ) : passage.error ? (
