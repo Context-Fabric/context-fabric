@@ -13,9 +13,9 @@ const releaseStats = [
 const installGroups: InstallGroup[] = [
   { comment: "Python library", commands: ["pip install context-fabric"] },
   {
-    comment: "MCP server for AI agents (context-fabric[mcp] installs stable >=0.1.9)",
+    comment: "MCP server for AI agents",
     commands: [
-      "pip install --pre cfabric-mcp  # 0.2.0rc1",
+      "pip install cfabric-mcp",
       "cfabric-mcp --corpus path/to/corpus",
     ],
   },

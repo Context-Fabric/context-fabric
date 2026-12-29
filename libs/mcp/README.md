@@ -4,13 +4,12 @@ Query Context-Fabric corpora via MCP (Model Context Protocol).
 
 ## Installation
 
-Requires Python 3.13 or later and `context-fabric>=0.6.0rc1` (`0.6.0` is released).
+Requires Python 3.13 or later and `context-fabric>=0.6.0`.
 
 ```bash
-# Install the 0.2.0rc1 prerelease
-pip install --pre cfabric-mcp
+pip install cfabric-mcp
 
-# Or install the latest stable cfabric-mcp>=0.1.9 via context-fabric
+# Or install alongside context-fabric
 pip install "context-fabric[mcp]"
 ```
 

@@ -5,15 +5,20 @@ All notable changes to cfabric-mcp will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - Unreleased (release candidate 0.2.0rc1)
+## [0.2.0] - 2026-12-28
 
 ### Changed
-- Requires context-fabric 0.6.0rc1 or later, the Rust core
+- Requires `context-fabric>=0.6.0`, the Rust core
 - A bad search template returns Text-Fabric's messages from context-fabric's template check, including templates whose atoms are not connected by relations or that have no atoms, which Text-Fabric reports outside `S.exe.badSyntax` / `badSemantics`
 - Searches without a positive limit stop at Text-Fabric's fail limit of `4 * maxNode` results, so a runaway template no longer exhausts memory
 
 ### Added
 - The fix and `tools.using(registry)` of 0.1.9
+- `python -m cfabric_mcp` entrypoint (`cfabric_mcp/__main__.py`)
+
+### Fixed
+- `search_syntax_guide`: corrected `feature#value` (inequality/missing) vs `feature~(?i)regex` (case-insensitive regex), integer bounds note, default sibling ordering rule and sibling-chaining comments, `` `]]` `` containment and `` `::` `` slot-boundary descriptions, and `>:` → `:>` summary typo
+- Aligned `server.py` and `tools.py` docstrings for `return_type="passages"`, `aggregate_features`, `group_by_section`, and `max_override`
 
 ## [0.1.9] - 2026-11-04
 
