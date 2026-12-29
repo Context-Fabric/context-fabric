@@ -41,14 +41,20 @@ print(f"Sections: {overview.sections['levels']}")
 
 Output for BHSA:
 ```
-word: 426,584 nodes
-  (slot type)
-phrase: 253,203 nodes
-clause: 88,131 nodes
-sentence: 63,717 nodes
-verse: 23,213 nodes
-chapter: 929 nodes
 book: 39 nodes
+chapter: 929 nodes
+lex: 9,230 nodes
+verse: 23,213 nodes
+half_verse: 45,179 nodes
+sentence: 63,717 nodes
+sentence_atom: 64,514 nodes
+clause: 88,131 nodes
+clause_atom: 90,704 nodes
+phrase: 253,203 nodes
+phrase_atom: 267,532 nodes
+subphrase: 113,850 nodes
+word: 426,590 nodes
+  (slot type)
 Sections: ['book', 'chapter', 'verse']
 ```
 
@@ -100,21 +106,24 @@ for item in sp_info.sample_values:
     print(f"  {item['value']}: {item['count']:,}")
 ```
 
-Output:
+Output (BHSA 2021):
 ```
 Feature: sp
 Kind: node
-Description: part of speech
-Unique values: 15
+Description: ✅ part-of-speech (art; verb; subs; nmpr, ...)
+Unique values: 14
 
 Top values by frequency:
-  subs: 125,558
-  prep: 56,601
-  verb: 50,942
-  conj: 45,161
-  art: 30,386
+  subs: 125,583
+  verb: 75,451
+  prep: 73,298
+  conj: 62,737
+  nmpr: 35,607
+  art: 30,387
   ...
 ```
+
+Note: In BHSA 2021, `sp` is annotated on both `word` and `lex` nodes, so `sp.freqList()` (and `describe_feature`) counts both node types together.
 
 This tells you exactly what values to use in your queries.
 
@@ -152,6 +161,11 @@ print(f"Sections: {full.sections}")
 # Plus text representations
 print(f"Text formats: {len(full.text_representations.formats)}")
 ```
+
+<Callout type="note" title="Gotchas">
+- `describe_corpus(api)` always populates `"value_type": ""` in its `features` and `edge_features` dicts. Use `list_features(api)` (or `describe_feature(api, name)`) for actual `value_type` and `description` values.
+- `list_features(api, node_types=[...])` only samples the first 10 nodes of each type range, so it can miss sparse features that are absent from the beginning of a type's ID block.
+</Callout>
 
 ## Why This Matters
 

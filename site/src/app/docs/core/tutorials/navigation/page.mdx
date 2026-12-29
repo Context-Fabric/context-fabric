@@ -48,7 +48,7 @@ prev_word = L.p(word_node, otype='word')
 
 ### Intersecting: `.i()`
 
-Get nodes of a given type that share at least one slot with a node (overlapping nodes):
+Get nodes of a given type that share at least one slot with a node (overlapping nodes). Returns a `list[int]` for non-slot nodes, or an empty `tuple` `()` for slot or out-of-range nodes:
 
 ```python
 overlapping_clauses = L.i(phrase_node, otype='clause')
@@ -96,9 +96,12 @@ texts = T.text_many(clause_nodes)
 
 ### Section Information
 
-For corpora with book/chapter/verse structure:
+For corpora with book/chapter/verse structure, convert between section tuples and nodes:
 
 ```python
+# Look up a node from a section tuple (book, chapter, verse)
+verse_node = T.nodeFromSection(('Genesis', 1, 1))
+
 # Get section reference for a node
 section = T.sectionFromNode(word_node)
 # Returns ('Genesis', 1, 1) for Genesis 1:1
@@ -116,6 +119,26 @@ T.text(node, fmt='text-orig-full')
 T.text(node, fmt='text-orig-plain')
 ```
 
+### Additional Text Helpers
+
+Beyond `.text()`, `.nodeFromSection()`, and `.sectionFromNode()`, the `T` API provides:
+
+- `T.formats` and `T.languages` — dictionaries of available text formats and section-name languages
+- `T.sectionTuple(node)` — section tuple corresponding to a node
+- `T.headingFromNode(node)` / `T.nodeFromHeading(heading)` — convert between nodes and typed structure headings (unlike `T.nodeFromSection`, `nodeFromHeading` is type-exact)
+- `T.structure` / `T.structureInfo()` — inspect the corpus's configured structure hierarchy
+- `T.<sec0>Name(node, lang='en')` / `T.<sec0>Node(name, lang='en')` — dynamically named helpers for the first section type (e.g., `T.bookName` and `T.bookNode`)
+
+### Computed Containment Data (`C.levUp` / `C.levDown`)
+
+Under the hood, precomputed containment tables `C.levUp.data` and `C.levDown.data` are lazy `LevView` objects backed by the memory-mapped cache rather than materialized Python tuples. They support Text-Fabric-style indexing as well as direct lookup via `.row(node)`:
+
+```python
+# Direct row lookup by node ID
+embedders = C.levUp.data.row(word_node)
+embeddees = C.levDown.data.row(clause_node)
+```
+
 ## Nodes (N API)
 
 The `N` API handles node ordering and enumeration.
@@ -127,6 +150,9 @@ All nodes have a canonical order based on their textual position:
 ```python
 # Sort a list of nodes
 sorted_nodes = N.sortNodes(node_list)
+
+# Or pass N.sortKey as the key function to Python's sorted()
+sorted_nodes = sorted(node_list, key=N.sortKey)
 ```
 
 ### Walking Through Nodes
@@ -138,7 +164,7 @@ Use `N.walk(nodes=None, events=False)` to traverse nodes in canonical order (wit
 for node in N.walk():
     pass
 
-# Walk with hierarchy events: (node, True) on enter, (node, False) on leave, (node, None) for slots
+# Walk with hierarchy events: (node, False) on enter, (node, True) on leave, (node, None) for slots
 for node, event in N.walk(nodes=L.d(verse_node), events=True):
     pass
 
@@ -159,7 +185,7 @@ for clause in F.otype.s('clause'):
         first_word = words[0]
         last_word = words[-1]
         section = T.sectionFromNode(first_word)
-        print(f"Clause at {section}: {len(words)} words")
+        print(f"Clause at {section}: {len(words)} words (slots {first_word}-{last_word})")
 ```
 
 ## Example: Navigate Book Structure
@@ -170,8 +196,9 @@ genesis = T.nodeFromSection(('Genesis',))
 chapters = L.d(genesis, otype='chapter')
 
 for chapter in chapters:
+    chapter_num = T.sectionFromNode(chapter)[1]
     verses = L.d(chapter, otype='verse')
-    print(f"Chapter has {len(verses)} verses")
+    print(f"Chapter {chapter_num} has {len(verses)} verses")
 ```
 
 ## Example: Context Around a Match

@@ -32,9 +32,9 @@ Context-Fabric brings corpus analysis into the AI era. Built on the proven [Text
 - **Built for Production** — A memory-mapped Rust binary cache (`.cfr`) enables true parallelization. Multiple workers share data instead of duplicating it.
 - **AI-Native** — MCP server exposes corpus operations to Claude, GPT, and other LLM-powered tools.
 - **Powerful Data Model** — Standoff annotation, graph traversal, pattern search, and arbitrary feature annotations.
-- **Dramatic Efficiency** — on BHSA, warm loads take ~0.003 s vs 4.3 s (~1,400x faster) with ~24x less peak resident memory (262 MB vs 6.3 GB, ~96% less) than Text-Fabric, and 12× faster curated gate queries.
+- **Dramatic Efficiency** — on BHSA, warm loads take ~0.003 s vs 4.3 s (~1,400x faster) with ~24x less peak resident memory (262 MB vs 6.3 GB, ~96% less) than Text-Fabric, and 12× faster on the 12 perf_gate queries.
 
-→ [Read the article in HIPHIL Novum](https://doi.org/10.7146/hn.171074) · [Technical paper](docs/intro-to-cf/intro-to-cf.pdf)
+→ [Read the article in HIPHIL Novum](https://doi.org/10.7146/hn.171074) · [Technical paper (v0.5.0 / .cfm, Jan 2026)](docs/intro-to-cf/intro-to-cf.pdf)
 
 ---
 
@@ -91,8 +91,11 @@ Requires Python **3.13 or later** (no required runtime dependencies).
 # Core library
 pip install context-fabric
 
-# With MCP server
-pip install context-fabric[mcp]
+# With MCP server (installs stable cfabric-mcp>=0.1.9)
+pip install "context-fabric[mcp]"
+
+# Or install the 0.2.0rc1 prerelease directly
+pip install --pre cfabric-mcp
 ```
 
 Optional extras:
@@ -100,7 +103,7 @@ Optional extras:
 | Extra | Adds |
 |---|---|
 | `context-fabric[explorer]` | `cfabric-browser[window]` (CACCHT Explorer) |
-| `context-fabric[mcp]` | `cfabric-mcp` server for AI agents |
+| `context-fabric[mcp]` | `cfabric-mcp>=0.1.9` server for AI agents (or `pip install --pre cfabric-mcp` for `0.2.0rc1`) |
 | `context-fabric[numpy]` | NumPy, for `F.<feature>.vs_array` |
 | `context-fabric[download]` | `huggingface_hub`, for `cfabric.download` |
 | `context-fabric[benchmarks]` | `cfabric-benchmarks` suite |
@@ -114,13 +117,12 @@ from cfabric import Fabric
 CF = Fabric(locations='path/to/corpus')
 api = CF.load('feature1 feature2')
 
-# Navigate nodes
+# Navigate nodes and traverse structure
 for node in api.N.walk():
     print(api.F.feature1.v(node))
-
-# Traverse structure
-embedders = api.L.u(node)  # nodes containing this node
-embedded = api.L.d(node)   # nodes within this node
+    embedders = api.L.u(node)  # nodes containing this node
+    embedded = api.L.d(node)   # nodes within this node
+    break
 
 # Search patterns
 results = api.S.search('''
@@ -140,6 +142,7 @@ clause
 | **L** | Navigate locality (up/down the hierarchy) |
 | **T** | Retrieve text representations |
 | **S** | Search with structural templates |
+| **C** | Access precomputed data (levels, order, rank, levUp, levDown, ...) |
 
 ---
 
@@ -158,13 +161,15 @@ Measured on BHSA (Hebrew Bible, 1.4M nodes, 109 features) against Text-Fabric 13
 | First load (compiles the cache) | ~38 s | ~30 s |
 | Cache on disk | 138 MB | 614 MB |
 
+The `First load` and `Cache on disk` figures above come from the `perf_gate` session; the separate [`RC1_BASELINES.md`](libs/benchmarks/baselines/RC1_BASELINES.md) cold-load measurement (cache deleted, OS file cache warm) is 35.3 s for Text-Fabric and 28.7 s for Context-Fabric.
+
 Steady-state per-call latency is faster than Text-Fabric on most probes (e.g. `L.d` 0.153 µs vs 0.608 µs, `T.sectionFromNode` 0.51 µs vs 5.68 µs, `T.text` (verse) 1.64 µs vs 9.35 µs). `L.u` (0.144 µs vs 0.115 µs) and a full `N.walk()` (17 ms vs 11 ms) build fresh Python ints where Text-Fabric returns pre-built tuples. Full numbers and the per-call table are in the [core README](libs/core/README.md#performance), `libs/benchmarks/baselines/cf_0.6.0_record.json`, and `libs/benchmarks/baselines/bhsa_tf.json`.
 
 Run benchmarks yourself:
 
 ```bash
 pip install context-fabric[benchmarks]
-python -m cfabric_benchmarks.perf_gate --engine cf --assert
+python -m cfabric_benchmarks.perf_gate --engine cf --assert --strict
 ```
 
 ---

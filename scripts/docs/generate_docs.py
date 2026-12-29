@@ -87,7 +87,7 @@ def process_docstring(docstring: dict[str, Any] | None) -> dict[str, Any]:
         Structured docstring with summary, description, and sections.
     """
     if not docstring:
-        return {"summary": "", "description": "", "sections": {}}
+        return {"summary": "", "description": "", "parsed": []}
 
     value = docstring.get("value", "")
     parts = value.split("\n\n", 1)
@@ -159,10 +159,39 @@ def annotation_to_string(annotation: Any) -> str:
         slice_obj = annotation.get("slice")
         if isinstance(slice_obj, dict) and slice_obj.get("cls") == "ExprTuple":
             elements = slice_obj.get("elements", [])
-            slice_val = ", ".join(annotation_to_string(e) for e in elements)
+            slice_val = (
+                ", ".join(annotation_to_string(e) for e in elements)
+                if elements
+                else "()"
+            )
         else:
             slice_val = annotation_to_string(slice_obj)
         return f"{left}[{slice_val}]"
+
+    if cls == "ExprLambda":
+        raw_params = annotation.get("parameters", [])
+        param_parts = []
+        for p in raw_params:
+            if isinstance(p, dict) and "name" in p:
+                p_str = p["name"]
+                p_default = p.get("default")
+                if p_default is not None:
+                    default_str = annotation_to_string(p_default)
+                    if default_str:
+                        p_str += f"={default_str}"
+                param_parts.append(p_str)
+            else:
+                p_str = annotation_to_string(p)
+                if p_str:
+                    param_parts.append(p_str)
+        body = annotation_to_string(annotation.get("body"))
+        if param_parts:
+            return (
+                f"lambda {', '.join(param_parts)}: {body}"
+                if body
+                else f"lambda {', '.join(param_parts)}"
+            )
+        return f"lambda: {body}" if body else "lambda"
 
     if cls == "ExprTuple":
         elements = annotation.get("elements", [])
@@ -233,6 +262,11 @@ def process_function(func_data: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(p, dict):
             continue
         pstr = p.get("name", "")
+        kind = p.get("kind", "")
+        if kind in ("variadic positional", "var-positional") and not pstr.startswith("*"):
+            pstr = f"*{pstr}"
+        elif kind in ("variadic keyword", "var-keyword") and not pstr.startswith("**"):
+            pstr = f"**{pstr}"
         type_str = annotation_to_string(p.get("annotation"))
         if type_str:
             pstr += f": {type_str}"

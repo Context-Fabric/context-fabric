@@ -12,7 +12,7 @@ export function FunctionDoc({ fn }: FunctionDocProps) {
   const rawDescription = fn.docstring?.description;
   const description =
     rawDescription && summary && rawDescription.startsWith(summary)
-      ? rawDescription.slice(summary.length).trim()
+      ? rawDescription.slice(summary.length).replace(/^(?:[ \t]*\n)+/, "").trimEnd()
       : rawDescription;
   const returnType = toRenderableString(fn.returns?.type);
 

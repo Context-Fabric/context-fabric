@@ -27,9 +27,8 @@ You: Tell me about the clause type feature. What values does it have?
 ```
 
 The agent calls `describe_feature` and returns:
-- All possible values with frequencies
+- Top values by frequency (up to `sample_limit`, default 20)
 - Which node types carry this feature
-- Sample contexts for ambiguous values
 
 This is where you discover that what you call "discourse markers" might be encoded as clause types, particle features, or phrase functions—or some combination.
 
@@ -193,11 +192,11 @@ Query development is a dialogue. The agent can suggest modifications; you provid
 
 ### Export for External Analysis
 
-For serious statistical work, export your data:
+For serious statistical work, export your data using `search_csv` (available on stdio transport only):
 
 ```
-You: Give me these results in a format I can paste
-     into a spreadsheet.
+You: Export these results to a CSV file so I can open them
+     in a spreadsheet.
 ```
 
 AI agents with Context-Fabric are good for exploration and pattern identification. Complex statistical modeling deserves specialized tools.

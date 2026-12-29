@@ -14,7 +14,7 @@ export function MethodDoc({ method, className }: MethodDocProps) {
   const rawDescription = method.docstring?.description;
   const description =
     rawDescription && summary && rawDescription.startsWith(summary)
-      ? rawDescription.slice(summary.length).trim()
+      ? rawDescription.slice(summary.length).replace(/^(?:[ \t]*\n)+/, "").trimEnd()
       : rawDescription;
   const returnType = toRenderableString(method.returns?.type);
 

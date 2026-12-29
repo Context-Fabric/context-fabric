@@ -16,6 +16,8 @@ For AI agent integration via the Model Context Protocol:
 pip install "context-fabric[mcp]"
 ```
 
+The `context-fabric[mcp]` extra installs stable `cfabric-mcp>=0.1.9`. To try the `0.2.0rc1` prerelease instead, run `pip install --pre cfabric-mcp`.
+
 <Callout type="info" title="Python Version">
 Context-Fabric requires Python 3.13 or later.
 </Callout>
@@ -41,7 +43,7 @@ Here's what working with Context-Fabric looks like:
 
 ```bash
 # Clone the BHSA corpus (the Hebrew Bible)
-git clone https://github.com/ETCBC/bhsa ~/text-fabric-data/etcbc/bhsa
+git clone https://github.com/ETCBC/bhsa ~/text-fabric-data/github/ETCBC/bhsa
 ```
 
 ```python
@@ -49,19 +51,19 @@ import os
 import cfabric
 
 # Load it (Fabric does not expand '~' or recurse into 'tf/2021')
-CF = cfabric.Fabric(locations=os.path.expanduser('~/text-fabric-data/etcbc/bhsa/tf/2021'))
+CF = cfabric.Fabric(locations=os.path.expanduser('~/text-fabric-data/github/ETCBC/bhsa/tf/2021'))
 api = CF.loadAll()
 
-# Find all words with lexeme "MLK" (king)
+# Find all words with lexeme "MLK/" (king; BHSA appends "/" to nouns)
 results = api.S.search('''
-  word lex=MLK
+  word lex=MLK/
 ''')
 
 # How many?
 print(f"Found {len(list(results))} occurrences")
 ```
 
-That's the entire Hebrew Bible—426,555 words, each one tagged with morphology, syntax, and discourse features by scholars who probably needed a vacation afterward. Context-Fabric queries all of it in milliseconds.
+That's the entire Hebrew Bible—426,590 words, each one tagged with morphology, syntax, and discourse features by scholars who probably needed a vacation afterward. Context-Fabric queries all of it in milliseconds.
 
 ## Next Steps
 

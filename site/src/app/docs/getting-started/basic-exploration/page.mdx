@@ -14,8 +14,8 @@ print(api.F.otype.all)
 For BHSA, this returns something like:
 
 ```text
-('book', 'chapter', 'verse', 'half_verse', 'sentence', 'clause',
- 'clause_atom', 'phrase', 'phrase_atom', 'subphrase', 'word')
+('book', 'chapter', 'lex', 'verse', 'half_verse', 'sentence', 'sentence_atom',
+ 'clause', 'clause_atom', 'phrase', 'phrase_atom', 'subphrase', 'word')
 ```
 
 These are ordered from largest to smallest. Words are the slot type — the atomic units that everything else contains.
@@ -33,20 +33,22 @@ for ntype, avg_slots, min_node, max_node in api.C.levels.data:
 Output:
 
 ```text
-word             426,555 nodes  (avg 1.0 slots)
-subphrase         71,487 nodes  (avg 2.4 slots)
-phrase_atom      267,669 nodes  (avg 1.6 slots)
-phrase           253,206 nodes  (avg 1.7 slots)
-clause_atom      115,815 nodes  (avg 3.7 slots)
-clause            88,131 nodes  (avg 4.8 slots)
-sentence          63,720 nodes  (avg 6.7 slots)
-half_verse        45,179 nodes  (avg 9.4 slots)
-verse             23,213 nodes  (avg 18.4 slots)
+book                  39 nodes  (avg 10938.2 slots)
 chapter              929 nodes  (avg 459.2 slots)
-book                  39 nodes  (avg 10,937.1 slots)
+lex                9,230 nodes  (avg 46.2 slots)
+verse             23,213 nodes  (avg 18.4 slots)
+half_verse        45,179 nodes  (avg 9.4 slots)
+sentence          63,717 nodes  (avg 6.7 slots)
+sentence_atom     64,514 nodes  (avg 6.6 slots)
+clause            88,131 nodes  (avg 4.8 slots)
+clause_atom       90,704 nodes  (avg 4.7 slots)
+phrase           253,203 nodes  (avg 1.7 slots)
+phrase_atom      267,532 nodes  (avg 1.6 slots)
+subphrase        113,850 nodes  (avg 1.4 slots)
+word             426,590 nodes  (avg 1.0 slots)
 ```
 
-BHSA's 426,555 words are organized into 39 books through a hierarchy of linguistic structures. A typical verse contains about 18 words across multiple clauses.
+BHSA's 426,590 words are organized into 39 books through a hierarchy of linguistic structures. A typical verse contains about 18 words across multiple clauses.
 
 ## Discovering Features
 
@@ -81,7 +83,7 @@ Each feature has metadata describing its purpose and value type:
 CF = api.TF
 sp_info = CF.features['sp']
 print(f"Description: {sp_info.metaData.get('description', 'N/A')}")
-print(f"Value type: {sp_info.metaData.get('valueType', 'str')}")
+print(f"Value type: {sp_info.dataType}")  # shortcut for metaData.get('valueType', 'str')
 ```
 
 ### Feature Value Distribution
@@ -94,26 +96,23 @@ for value, count in api.F.sp.freqList()[:10]:
     print(f"{value:10} {count:>7,}")
 ```
 
-Output:
+Output (BHSA 2021):
 
 ```text
-subs       125,282
-prep        70,513
-verb        50,672
-conj        49,970
-art         30,386
-nmpr        23,077
-prps        18,036
-advb        14,698
-adjv         9,902
-prde         5,073
+subs       125,583
+verb        75,451
+prep        73,298
+conj        62,737
+nmpr        35,607
+art         30,387
+...
 ```
 
-Nouns (subs) dominate, followed by prepositions and verbs. This is ancient Hebrew prose — preposition-heavy and noun-centric.
+Nouns (subs) dominate, followed by verbs and prepositions. Because `sp` is annotated on both `word` and `lex` nodes in BHSA 2021, `freqList()` counts both node types together.
 
 ## Which Features Apply Where
 
-Features don't apply uniformly. The `sp` feature exists only on words; the `function` feature exists only on phrases. You can discover this programmatically:
+Features don't apply uniformly. For example, in BHSA 2021 the `sp` feature is annotated on both `word` and `lex` nodes, whereas the `function` feature exists only on phrases. You can discover this programmatically:
 
 ```python
 from cfabric.describe import get_feature_otypes

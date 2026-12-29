@@ -4,11 +4,13 @@ on:
   push:
     branches: [master, main]
     paths:
-      - 'libs/**/*.py'
-      - 'libs/**/*.pyi'
+      - 'libs/core/**/*.py'
+      - 'libs/core/**/*.pyi'
+      - 'libs/mcp/**/*.py'
+      - 'libs/benchmarks/**/*.py'
       - 'libs/core/src/**/*.rs'
       - 'scripts/docs/**'
-      - 'griffe.toml'
+      # griffe CLI flags are passed directly in scripts/docs/generate_docs.py
   workflow_dispatch:
 
 jobs:

@@ -22,10 +22,12 @@ path = cfabric.download('username/repo-name')
 # Pin to a specific revision (tag, branch, or commit hash) or force re-download
 path = cfabric.download('username/repo-name', revision='v2023.1', force=False)
 
-# Load the downloaded corpus
-CF = cfabric.Fabric(locations=path)
+# Load the downloaded corpus (point at the directory containing .tf files)
+CF = cfabric.Fabric(locations=path / 'tf')  # or Fabric(locations=path, modules='tf')
 api = CF.loadAll()
 ```
+
+Note that `locations=path` only works when `.tf` files sit at the repository root — Context-Fabric does not recurse into `tf/`.
 
 Exact signature:
 
@@ -83,7 +85,8 @@ git clone --depth 1 https://github.com/ETCBC/bhsa.git
 ```python
 from cfabric import Fabric
 
-CF = Fabric('/path/to/bhsa/tf/c')
+# The version subdirectory (e.g., 2021) depends on the BHSA release
+CF = Fabric('/path/to/bhsa/tf/2021')
 api = CF.loadAll()
 ```
 

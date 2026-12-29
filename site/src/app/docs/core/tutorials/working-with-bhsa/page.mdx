@@ -4,7 +4,7 @@ The Biblia Hebraica Stuttgartensia Amstelodamensis (BHSA) is a richly annotated 
 
 ## What BHSA Contains
 
-BHSA covers the complete Hebrew Bible (39 books, 23,213 verses, 426,584 words) with multiple annotation layers:
+BHSA covers the complete Hebrew Bible (39 books, 23,213 verses, 426,590 words) with multiple annotation layers:
 
 - **Morphological**: Part of speech, gender, number, person, verbal stem, verbal tense
 - **Lexical**: Lexemes (dictionary forms), glosses
@@ -29,15 +29,15 @@ api.makeAvailableIn(globals())
 |---------|-------------|----------------|
 | `sp` | Part of speech | verb, subs, prep, conj, art, nmpr, advb |
 | `lex` | Lexeme (dictionary form) | >MR[, HLK[, MLK/, BN/ |
-| `gn` | Gender | m (masculine), f (feminine), NA |
-| `nu` | Number | sg (singular), pl (plural), du (dual) |
-| `ps` | Person | p1, p2, p3, NA |
-| `vs` | Verbal stem | qal, piel, hiphil, niphal, etc. |
+| `gn` | Gender | m (masculine), f (feminine), NA, unknown |
+| `nu` | Number | sg (singular), pl (plural), du (dual), NA, unknown |
+| `ps` | Person | p1, p2, p3, NA, unknown |
+| `vs` | Verbal stem | qal, piel, hif, nif, etc. |
 | `vt` | Verbal tense | perf, impf, wayq, ptca, ptcp, infc, infa, impv |
-| `st` | State | c (construct), a (absolute) |
+| `st` | State | c (construct), a (absolute), e (emphatic) |
 
 <Callout type="note">
-The `lex` feature uses ETCBC transliteration with a trailing suffix distinguishing word classes: **verb roots end in `[`** (e.g., `>MR[` "say", `HLK[` "walk"), while **nominal and adjectival lexemes end in `/`** (e.g., `MLK/` "king", `BN/` "son", `>LH/` "god").
+The `lex` feature uses ETCBC transliteration with a trailing suffix distinguishing word classes: **verb roots end in `[`** (e.g., `>MR[` "say", `HLK[` "walk"), **nominal and adjectival lexemes end in `/`** (e.g., `MLK/` "king", `BN/` "son", `>LHJM/` "god(s)"), and **particles have no trailing suffix** (e.g., `B`, `L`, `>T`, `H`, or `H=` for homographs).
 </Callout>
 
 For complete feature documentation, see the [BHSA Feature Guide](https://etcbc.github.io/bhsa/features/0_home/).
@@ -48,7 +48,7 @@ For complete feature documentation, see the [BHSA Feature Guide](https://etcbc.g
 |---------|-------------|----------------|
 | `function` | Syntactic function | Subj, Pred, Objc, Cmpl, Adju, Time, Loca |
 | `typ` | Phrase type | NP (noun phrase), VP (verb phrase), PP (prep phrase) |
-| `rela` | Relation to parent | NA, Appo, Para, Attr |
+| `rela` | Relation to parent | NA, Resu, PrAd (`Appo`/`Para` are on `phrase_atom`; `Attr` is on `clause`) |
 
 ## Key Clause Features
 
@@ -56,10 +56,10 @@ For complete feature documentation, see the [BHSA Feature Guide](https://etcbc.g
 |---------|-------------|----------------|
 | `typ` | Clause type | xQtX, WayX, NmCl, AjCl, etc. |
 | `rela` | Relation to parent | NA, Attr, Objc, Adju, etc. |
-| `kind` | Clause kind | NC (nominal), VC (verbal) |
+| `kind` | Clause kind | NC (nominal), VC (verbal), WP (without predication) |
 
 <Callout type="info">
-Clause type codes encode word order. `xQtX` means an element (x) precedes a Qatal verb (Qt) precedes another element (X). `WayX` means a Wayyiqtol verb precedes other elements. These patterns are fundamental to Hebrew clause structure.
+Clause type codes encode word order and subject realization. In `xQtX`, a non-conjunction element (`x`) precedes a Qatal verb (`Qt`) and an explicit subject (`X`). In `WayX`, a Wayyiqtol verb precedes an explicit subject (`X`). These patterns are fundamental to Hebrew clause structure.
 </Callout>
 
 ## Common Query Patterns
@@ -73,7 +73,7 @@ results = list(S.search('word lex=>MR['))
 print(f"Found {len(results)} occurrences")
 ```
 
-Want to be explicit about filtering to verb forms (as opposed to nominal lexemes ending in `/`)?
+You can also combine multiple feature constraints on the same word atom (though the trailing `[` in `>MR[` already ensures it is a verb):
 
 ```python
 results = S.search('word lex=>MR[ sp=verb')
@@ -164,8 +164,8 @@ Hebrew uses infinitive constructs with prepositions for temporal and purpose cla
 ```python
 results = S.search('''
 phrase
-  word sp=prep
-  word sp=verb vt=infc lex=>MR[
+  word sp=prep lex=L
+  <: word sp=verb vt=infc lex=>MR[
 ''')
 ```
 
@@ -218,6 +218,8 @@ Count verbs by stem:
 ```python
 stem_counts = {}
 for word in F.sp.s('verb'):
+    if F.otype.v(word) != 'word':
+        continue
     stem = F.vs.v(word)
     stem_counts[stem] = stem_counts.get(stem, 0) + 1
 

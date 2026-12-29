@@ -27,7 +27,7 @@ This opens the browser at <http://localhost:8107/>. The command is also installe
 |---|---|
 | `bhsa`, `ETCBC/dss` | A corpus that Text-Fabric has downloaded or cloned, in `~/text-fabric-data/github` or `~/github` |
 | `~/github/ETCBC/bhsa` | A repository in Text-Fabric layout (`tf/<version>/`); the version in its app config is used, otherwise the newest |
-| `path/to/tf/2021` | A data directory with `.tf` files or a `.cfr` cache |
+| `path/to/tf/2021` | A data directory with `.tf` files (`otype.tf` required; `.cfr` cache is built automatically) |
 | `DT-UCPH/sp@7.2.4`, `sp@latest` | A specific version, or the newest on this computer (by default the version named in the corpus' app config) |
 | `hebrew=…` | Any of the above, shown under the name `hebrew` |
 
@@ -100,13 +100,13 @@ The second is the **Statenvertaling** (1637), in the text of the 1888 edition: t
 - Words: `added` (1 on the words in italics, `transChange` in the source), `strong` (Strong's numbers, such as `H7225`; verb-form codes above 8674 left out). Verses: `margin`, the translators' notes (*kanttekeningen*, 44,813 on 18,806 verses), each `catchword — note`, separated by ` | `. Any other markup in a verse stops the build.
 - In the interfaces: added words in italics (`added` on render fragments, `witnesses.mark_added`), and *Kanttekeningen (n)* under a verse in Parallel and the Reader (`shared/Margin.tsx`; `margin` in `/parallel` cells, `margins` in `/passage`).
 
-In the interfaces:
-- *Parallel*, *Panes* and the Reader (also under *Parallels*): a text like the others, read from left to right. A note printed after a verse is shown dimmed after it, and a verse divided differently in the print says so (`(20:13 in the print)`).
+In the interfaces (JPS 1917 and Statenvertaling):
+- *Parallel*, *Panes* and the Reader (also under *Parallels*): a text like the others, read from left to right. A note printed after a verse (JPS 1917) is shown dimmed after it, added words (Statenvertaling) appear in italics, *Kanttekeningen (n)* appear under a verse in Parallel and the Reader, and a verse divided differently in the print says so (`(20:13 in the print)`).
 - *Interlinear*: a translation can't be paired word by word with the Hebrew, so under *Under* (heading *Translations*) it comes as a line under each verse. It is not offered as the text shown word by word.
-- *Concordance*: search in English, e.g. `word lower=lord`; sorting and collocations go by the word in lower case.
+- *Concordance*: search in English or Dutch, e.g. `word lower=lord`; sorting and collocations go by the word in lower case.
 - *Differences*: translations are left out of the comparison.
-- The card shown when hovering over a word stays away for English words, which have no gloss or morphology; a search term made from one uses `lower`.
-- *Cite* names the 1917 edition and Sefaria's export.
+- The card shown when hovering over a word stays away for translation words, which have no gloss or morphology; a search term made from one uses `lower`.
+- *Cite* names the JPS 1917 edition and Sefaria's export, or the Statenvertaling (1637 / 1888 edition) and its OSIS transcription.
 
 ## Dictionaries
 
@@ -154,8 +154,13 @@ All five are built: *Panes*, *Parallel*, *Reader*, *Interlinear* and *Concordanc
   - *Notes*: your own note and bookmark (★) on the verse, and a list of all your notes. They are kept in this browser (or the program's window), never sent anywhere, and are included in exported workspaces.
 - *Cite*, next to the chapter, cites the chapter, or the verse chosen.
 
-- *Panes* (`/?c0=bhsa&ref0=Genesis+1&...`): up to four panes side by side, each with its own corpus, passage and view.
-- *Parallel* (`/Genesis/1?texts=bhsa,sp,dss`): a slim top bar with the chapter (`‹ ›` and ←/→ for the neighbours, the chapter name for a drawer with the books and their chapters), and a column per corpus. *Texts* turns open corpora on and off, orders the columns, and adds more from the corpora on this computer; `–` on a column removes it. The chapters follow the BHSA's numbering, also when the BHSA is not shown (it is opened in the background when it is on this computer); without it, the first column's. Each row is a verse: verses are matched by book (through the book concordance), chapter and verse number, there is a row for every verse number in any of the texts, and a text that lacks a verse has an empty cell. A corpus read by biblical book (DSS) shows in each cell the text of every scroll that has the verse, labelled with the scroll. A corpus without the chapter keeps a narrow column marked *not in this corpus*.
+### Panes
+
+*Panes* (`/?c0=bhsa&ref0=Genesis+1&...`): up to four panes side by side, each with its own corpus, passage and view.
+
+### Parallel
+
+*Parallel* (`/Genesis/1?texts=bhsa,sp,dss`): a slim top bar with the chapter (`‹ ›` and ←/→ for the neighbours, the chapter name for a drawer with the books and their chapters), and a column per corpus. *Texts* turns open corpora on and off, orders the columns, and adds more from the corpora on this computer; `–` on a column removes it. The chapters follow the BHSA's numbering, also when the BHSA is not shown (it is opened in the background when it is on this computer); without it, the first column's. Each row is a verse: verses are matched by book (through the book concordance), chapter and verse number, there is a row for every verse number in any of the texts, and a text that lacks a verse has an empty cell. A corpus read by biblical book (DSS) shows in each cell the text of every scroll that has the verse, labelled with the scroll. A corpus without the chapter keeps a narrow column marked *not in this corpus*.
 
 Hovering over a word shows the same card as in *Panes*; clicking it opens the word panel on the left, with the same contents as the inspector and, for a BHSA word, *Lexicon entry*. *Lexicon* in the top bar (when a corpus with a lexicon is open) shows the lexicon instead of the chapter; a verse in it opens its chapter with that verse marked (`&v=26`; the lexicon is `&lexicon=bhsa&lx=…`). Its *Search* goes to the search in *Panes* for now.
 
@@ -275,6 +280,7 @@ All functions of the interface are available as a JSON API; interactive document
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /api/health` | Health and startup state: `ok`, `searchReady`, `version`, `coreVersion`, `ui`, `hiddenUis`, `askDownloads` |
 | `GET /api/corpora`, `GET /api/corpora/{c}` | Corpora and everything needed to work with one (types, sections, display settings) |
 | `GET /api/corpora/{c}/features[/{f}]` | Features, with values and counts |
 | `GET /api/corpora/{c}/sections?ref=` | The section tree, one level at a time |

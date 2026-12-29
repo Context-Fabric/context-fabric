@@ -22,6 +22,8 @@ On BHSA (1.4M nodes, 109 features; v0.6.0rc1 baselines in `libs/benchmarks/basel
 | USS after warm load | 16 MB | 6,173 MB |
 | RSS / peak RSS after workload | 250 / 270 MB | 6,169 / 6,309 MB |
 
+*"Cold" deletes the engine cache while leaving the OS file cache warm; on macOS, `psutil` USS counts compressed private memory, which can exceed RSS.*
+
 This enables:
 
 - **Multi-corpus analysis**: Load multiple large corpora simultaneously without exhausting laptop RAM
@@ -72,7 +74,7 @@ All figures below are verified v0.6.0rc1 BHSA baselines (`libs/benchmarks/baseli
 | `perf_gate` load delta RSS | 7.9 MB | — | 6,148.6 MB |
 | `perf_gate` peak RSS | 261.9 MB | — | 6,321.7 MB |
 | 12 gate queries total | 0.19 s | — | 2.36 s |
-| 34-query suite (in-process) | 2.2 s (34/34 parity) | 11.5 s fresh / 27.6 s reused | 12.9 s (ref) |
+| 34-query suite (in-process) | 2.2 s (34/34 parity) | 11.5 s fresh (34/34) / 27.6 s reused (33/34, `q_knear_after` mismatch) | 12.9 s (ref) |
 | `cfabric-bench latency` (100 curated queries) | 1.35 s (15.4× geomean speedup) | 14.8 s (1.15×) | 16.6 s (ref) |
 
 <Callout type="note">

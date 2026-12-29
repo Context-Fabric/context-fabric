@@ -30,7 +30,7 @@ From the top:
 - the word, and *Read …*, to read its passage;
 - the same summary as on the card;
 - *Add as search term*: a search for words like this one, where you choose which of its features count; see [Searching](searching.md) (in Parallel, the Reader and the Concordance);
-- *Lexicon entry*, and *BDB entry* once BDB has been added: the lexeme's page in the lexicon (BHSA; in the Reader and the Interlinear this switches to Parallel);
+- *Lexicon entry*, and *BDB entry* once BDB has been added: the lexeme's page in the lexicon (BHSA; in the Reader and the Interlinear this switches to Parallel; absent in Panes and Concordance);
 - *All features*, folded: every feature of the word with its value. *Also the … g_ features* adds the text in other spellings;
 - *Relations*, *Lies in* and *Contains*: how the word fits in the corpus' structure (its phrase, clause, verse …). Click one to inspect it.
 
@@ -76,4 +76,4 @@ A lexeme's page then has a tab *BDB* with its entry:
 
 Some lexemes are linked to more than one entry: *Linked to* lists them. Where Sefaria's text of an entry is incomplete, the page says so and gives the short definition.
 
-BDB also appears on the hover card, in the word panel, and as the line *BDB* in the Interlinear.
+BDB also appears on the hover card, in the word panel, and as the line *BDB (its short definition)* in the Interlinear.

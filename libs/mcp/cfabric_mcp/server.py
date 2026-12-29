@@ -220,12 +220,12 @@ def search(
             - "results": Paginated node info with cursor (default)
             - "count": Just total count
             - "statistics": Feature distributions per matched node position
-            - "passages": Formatted text grouped by section
+            - "passages": Formatted passages (one per match tuple's first node, not grouped by section)
         aggregate_features: For statistics: which features to aggregate
         group_by_section: For statistics: include distribution by book
         top_n: For statistics: max values per feature (default 50)
         limit: For results/passages: page size (default 100)
-        max_override: Bypass limit cap. May produce large responses - use judiciously.
+        max_override: Bypass the 100-row per-call limit (cache retention still caps results at 10,000; use search_csv on stdio for more). May produce large responses - use judiciously.
         corpus: Corpus name (defaults to current corpus)
 
     Returns:
@@ -260,7 +260,7 @@ def search_continue(
         cursor_id: The cursor ID from a previous search
         offset: Number of results to skip
         limit: Maximum number of results to return (default 100)
-        max_override: Bypass limit cap. May produce large responses - use judiciously.
+        max_override: Bypass the 100-row per-call limit (cache retention still caps results at 10,000; use search_csv on stdio for more). May produce large responses - use judiciously.
 
     Returns:
         Next page of search results with updated cursor.

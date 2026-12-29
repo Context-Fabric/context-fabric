@@ -29,10 +29,12 @@ Example response for BHSA:
     {"type": "verse", "count": 23213, "is_slot_type": false},
     {"type": "half_verse", "count": 45179, "is_slot_type": false},
     {"type": "sentence", "count": 63717, "is_slot_type": false},
+    {"type": "sentence_atom", "count": 64514, "is_slot_type": false},
     {"type": "clause", "count": 88131, "is_slot_type": false},
     {"type": "clause_atom", "count": 90704, "is_slot_type": false},
     {"type": "phrase", "count": 253203, "is_slot_type": false},
     {"type": "phrase_atom", "count": 267532, "is_slot_type": false},
+    {"type": "subphrase", "count": 113850, "is_slot_type": false},
     {"type": "word", "count": 426590, "is_slot_type": true}
   ],
   "sections": {
@@ -111,24 +113,24 @@ Example response:
   "kind": "node",
   "value_type": "str",
   "description": "Part of speech",
-  "node_types": ["word"],
+  "node_types": ["lex", "word"],
   "unique_values": 14,
   "sample_values": [
-    {"value": "subs", "count": 98977},
-    {"value": "prep", "count": 72590},
-    {"value": "conj", "count": 61648},
-    {"value": "verb", "count": 50264},
+    {"value": "subs", "count": 125583},
+    {"value": "verb", "count": 75451},
+    {"value": "prep", "count": 73298},
+    {"value": "conj", "count": 62737},
+    {"value": "nmpr", "count": 35607},
     {"value": "art", "count": 30387},
-    {"value": "nmpr", "count": 34303},
-    {"value": "prps", "count": 4558},
-    {"value": "prde", "count": 3034},
-    {"value": "advb", "count": 6151},
-    {"value": "nega", "count": 6295}
+    {"value": "adjv", "count": 10141},
+    {"value": "nega", "count": 6059},
+    {"value": "prps", "count": 5035},
+    {"value": "advb", "count": 4603}
   ]
 }
 ```
 
-Now you know that `sp=verb` will match 50,264 words, and that "subs" (substantive/noun) is the most common part of speech.
+Now you know that `sp=verb` matches 75,451 nodes across `lex` and `word` (73,710 `word` nodes), and that "subs" (substantive/noun) is the most common part of speech.
 
 <Callout type="tip">
 The sample_values are sorted by frequency. This helps you understand the distribution—rare values might indicate specialized constructions worth investigating.
@@ -205,7 +207,7 @@ Here's what a typical discovery session looks like:
    → "Words have sp, lex, gn, nu, ps features..."
 
 3. describe_feature("sp")
-   → "Parts of speech: verb (50K), subs (99K), prep (73K)..."
+   → "Parts of speech: subs (126K), verb (75K), prep (73K)..."
 
 4. get_text_formats()
    → "Text is in Hebrew script, lexemes use specific encoding"

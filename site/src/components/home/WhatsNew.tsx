@@ -6,15 +6,18 @@ const RELEASE_NOTES_URL =
 
 const releaseStats = [
   { value: "9×", label: "Less warm-load memory" },
-  { value: "11×", label: "Faster curated queries" },
+  { value: "11×", label: "Faster (100 queries)" },
   { value: "0.003s", label: "Warm corpus load" },
 ];
 
 const installGroups: InstallGroup[] = [
   { comment: "Python library", commands: ["pip install context-fabric"] },
   {
-    comment: "MCP server for AI agents",
-    commands: ["pip install --pre cfabric-mcp", "cfabric-mcp --corpus path/to/corpus"],
+    comment: "MCP server for AI agents (context-fabric[mcp] installs stable >=0.1.9)",
+    commands: [
+      "pip install --pre cfabric-mcp  # 0.2.0rc1",
+      "cfabric-mcp --corpus path/to/corpus",
+    ],
   },
 ];
 
@@ -53,7 +56,8 @@ export function WhatsNew() {
           ))}
         </div>
         <p className="text-center text-[0.8125rem] text-[var(--color-text-secondary)] mt-6">
-          Compared to Context-Fabric 0.5.8 on the BHSA Hebrew Bible.
+          Compared to Context-Fabric 0.5.8 on BHSA (warm-load RSS and 100 curated queries).
+          See the README for comparisons against Text-Fabric 13.0.19.
         </p>
 
         <div className="max-w-[560px] mx-auto mt-12">

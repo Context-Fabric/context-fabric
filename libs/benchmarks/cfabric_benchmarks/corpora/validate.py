@@ -4,17 +4,17 @@ Validate Text-Fabric corpora loading in both Text-Fabric and Context-Fabric.
 
 Tests each corpus with:
 1. Text-Fabric loading from .tf files
-2. Context-Fabric loading from .tf files (which auto-compiles to .cfm)
-3. Context-Fabric loading from .cfm cache
+2. Context-Fabric loading from .tf files (which auto-compiles to .cfr)
+3. Context-Fabric loading from .cfr cache
 
-Also samples feature values from both .tf and .cfm loading paths to verify
+Also samples feature values from both .tf and .cfr loading paths to verify
 data integrity through the compile/load cycle.
 
 Tests each corpus one at a time to ensure clean memory state and accurate error attribution.
 
 Usage:
-    python benchmarks/validate_corpora.py
-    python benchmarks/validate_corpora.py --corpus bhsa  # Test single corpus
+    python -m cfabric_benchmarks.corpora.validate
+    python -m cfabric_benchmarks.corpora.validate --corpus bhsa  # Test single corpus
 """
 
 import argparse
@@ -26,13 +26,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-# Add packages to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "packages"))
-
-
 def clear_caches(tf_path: Path) -> None:
     """Clear Text-Fabric and Context-Fabric cache directories."""
-    for cache_name in [".tf", ".cfm"]:
+    for cache_name in [".tf", ".cfm", ".cfr"]:
         cache_path = tf_path / cache_name
         if cache_path.exists():
             shutil.rmtree(cache_path)
@@ -69,7 +65,7 @@ class ValidationResult:
     corpus: str
     tf_stats: CorpusStats
     cf_stats: CorpusStats
-    cf_mmap_stats: CorpusStats  # CF loading from .cfm cache
+    cf_mmap_stats: CorpusStats  # CF loading from .cfr cache
 
     @property
     def tf_ok(self) -> bool:
@@ -94,7 +90,7 @@ class ValidationResult:
 
     @property
     def mmap_stats_match(self) -> bool:
-        """Check that .cfm loading produces same stats as .tf loading."""
+        """Check that .cfr loading produces same stats as .tf loading."""
         if not self.cf_ok or not self.cf_mmap_ok:
             return False
         return (
@@ -106,7 +102,7 @@ class ValidationResult:
 
     @property
     def samples_match(self) -> bool:
-        """Check that feature value samples match between .tf and .cfm loading."""
+        """Check that feature value samples match between .tf and .cfr loading."""
         if not self.cf_ok or not self.cf_mmap_ok:
             return False
         tf_samples = self.cf_stats.samples
@@ -160,7 +156,7 @@ class ValidationResult:
                 if tf_node != cfm_node or tf_text != cfm_text:
                     tf_preview = repr(tf_text[:50]) if tf_text else repr(tf_text)
                     cfm_preview = repr(cfm_text[:50]) if cfm_text else repr(cfm_text)
-                    mismatches.append(f"  node {tf_node}: .tf={tf_preview} vs .cfm={cfm_preview}")
+                    mismatches.append(f"  node {tf_node}: .tf={tf_preview} vs .cfr={cfm_preview}")
                     mismatch_count += 1
                     if mismatch_count >= 5:
                         mismatches.append("  ... (more mismatches)")
@@ -337,7 +333,7 @@ def validate_corpus(corpus_name: str, corpus_dir: Path) -> ValidationResult:
         print(f"  node_types: {tf_stats.node_types}")
         print(f"  features: {tf_stats.node_features} node, {tf_stats.edge_features} edge")
 
-    # Test Context-Fabric (from .tf, which auto-compiles to .cfm)
+    # Test Context-Fabric (from .tf, which auto-compiles to .cfr)
     print("\n[Context-Fabric] Loading from .tf...")
     cf_stats = load_with_context_fabric(tf_path, collect_samples=True)
     if cf_stats.error:
@@ -350,8 +346,8 @@ def validate_corpus(corpus_name: str, corpus_dir: Path) -> ValidationResult:
         if cf_stats.samples:
             print(f"  sampled: {len(cf_stats.samples.node_samples)} node features, {len(cf_stats.samples.edge_samples)} edge features, {len(cf_stats.samples.text_samples)} T.text() calls")
 
-    # Test Context-Fabric loading from .cfm cache
-    print("\n[Context-Fabric] Loading from .cfm cache...")
+    # Test Context-Fabric loading from .cfr cache
+    print("\n[Context-Fabric] Loading from .cfr cache...")
     cf_mmap_stats = load_with_context_fabric(tf_path, collect_samples=True)
     if cf_mmap_stats.error:
         print(f"  ERROR: {cf_mmap_stats.error}")
@@ -379,15 +375,15 @@ def validate_corpus(corpus_name: str, corpus_dir: Path) -> ValidationResult:
             print(f"  TF max_slot={tf_stats.max_slot}, CF max_slot={cf_stats.max_slot}")
             print(f"  TF max_node={tf_stats.max_node}, CF max_node={cf_stats.max_node}")
         elif not result.mmap_stats_match:
-            print("\n[WARN] CF .tf vs .cfm stats differ!")
+            print("\n[WARN] CF .tf vs .cfr stats differ!")
             print(f"  .tf: {cf_stats.node_features} node, {cf_stats.edge_features} edge")
-            print(f"  .cfm: {cf_mmap_stats.node_features} node, {cf_mmap_stats.edge_features} edge")
+            print(f"  .cfr: {cf_mmap_stats.node_features} node, {cf_mmap_stats.edge_features} edge")
         elif not result.samples_match:
-            print("\n[FAIL] CF .tf vs .cfm feature values differ!")
+            print("\n[FAIL] CF .tf vs .cfr feature values differ!")
             mismatches = result.get_sample_mismatches()
             print(f"  Mismatched features: {', '.join(mismatches)}")
     elif not result.cf_mmap_ok:
-        print("\n[FAIL] Context-Fabric .cfm loading FAILED")
+        print("\n[FAIL] Context-Fabric .cfr loading FAILED")
     elif result.tf_ok and not result.cf_ok:
         print("\n[FAIL] Text-Fabric OK, Context-Fabric FAILED")
     elif not result.tf_ok and result.cf_ok:
@@ -404,7 +400,7 @@ def print_summary(results: list[ValidationResult]) -> None:
     print("VALIDATION SUMMARY")
     print("=" * 90)
 
-    print(f"\n{'Corpus':<15} {'TF':<6} {'CF':<6} {'CFM':<6} {'Match':<6} {'Slots':>12} {'Nodes':>12}")
+    print(f"\n{'Corpus':<15} {'TF':<6} {'CF':<6} {'CFR':<6} {'Match':<6} {'Slots':>12} {'Nodes':>12}")
     print("-" * 90)
 
     passed = 0

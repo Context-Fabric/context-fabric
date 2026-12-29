@@ -15,10 +15,10 @@
 ## Something doesn't work
 
 - **A corpus doesn't open** (*Could not open it: …*). Close the program and start it again. If it still fails, delete the corpus' `.cfr` folder (in `text-fabric-data/github/<organisation>/<corpus>/tf/<version>` in your home folder): the program then prepares it again. If that doesn't help, download it again from the library.
-- **A download fails** (*Could not download it: …*). Check the internet connection and click *Try again*; corpus archives in `.cfabric/downloads` are kept if a download or unpack fails (they are deleted once unpacked), and `.cfabric/translations` keeps downloaded translation source files.
+- **A download fails** (*Could not download it: …*). Check the internet connection and click *Try again*. A failed, cancelled, or corrupt download is deleted immediately; a corpus archive stays in `.cfabric/downloads` only if it finished downloading and passed checksum verification and a later step (such as downloading an extra file or unpacking) failed (archives are deleted once unpacked). `.cfabric/translations` retains downloaded translation source files.
 - **The page says *The browser server cannot be reached*.** The program has stopped, or was closed while the page was still open in a web browser. Start the program again and reload the page.
 - **Hovering over a word shows a single letter**, or the text looks otherwise wrong. If you have your own display settings in `.cfabric/display` in your home folder, move them away and start the program again: they take precedence over the program's.
-- **Claude or ChatGPT can't reach the program.** The program must be running first. See [Asking Claude or ChatGPT](asking-claude.md#setting-it-up).
+- **Claude or ChatGPT can't reach the program.** HTTP setups and the `.mcpb` extension require the Explorer to be running first, while `cfabric-browser mcp` can start it automatically. See [Asking Claude or ChatGPT](asking-claude.md#setting-it-up).
 
 ## The log
 

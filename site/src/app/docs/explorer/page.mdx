@@ -47,6 +47,12 @@ Some options:
 | `--ask-downloads` | offer missing default corpora on startup (as the standalone program does) |
 | `--version` | print the version and exit |
 
+<Callout type="warning" title="Host binding and configuration files">
+By default the server binds to `127.0.0.1` and enforces a `LOCAL_HOSTS` check (`127.0.0.1`, `localhost`, `[::1]`). Passing a non-loopback `--host` disables that check, so only expose it beyond loopback when you understand the security implications.
+
+Explorer settings (default UI, hidden/allowed library entries) can be configured permanently in `~/.cfabric/browser.yaml`. Per-corpus display overrides layered on top of a corpus's `app/config.yaml` live in `~/.cfabric/display/<org>/<repo>.yaml` (or `<repo>@<version>.yaml`).
+</Callout>
+
 Managing translations and dictionaries:
 
 - `cfabric-browser add jps1917` — add the JPS 1917 English translation

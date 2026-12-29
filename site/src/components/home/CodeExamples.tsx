@@ -68,9 +68,9 @@ export function CodeExamples() {
                 {"    "}lex = api.F.lex.<span className="text-[#7AA2F7]">v</span>(word){"\n"}
                 {"\n"}
                 {"    "}
-                <span className="text-white/35"># Move up the hierarchy</span>
+                <span className="text-white/35"># Move up the hierarchy (returns a tuple)</span>
                 {"\n"}
-                {"    "}clause = api.L.<span className="text-[#7AA2F7]">u</span>(word,{" "}
+                {"    "}clauses = api.L.<span className="text-[#7AA2F7]">u</span>(word,{" "}
                 <span className="text-[#9ECE6A]">&apos;clause&apos;</span>){"\n"}
                 {"\n"}
                 {"    "}

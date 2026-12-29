@@ -2,7 +2,7 @@
 
 A corpus can be given as:
 
-*   a data directory with `.tf` files and/or a `.cfm` cache;
+*   a data directory with `.tf` files (`otype.tf`);
 *   a repository directory in Text-Fabric layout (`<repo>/tf/<version>/`),
     in which case the version named in the app config, or else the newest,
     is used;
@@ -67,7 +67,7 @@ def corpus_id(path: Path) -> str | None:
 
 
 def _is_data_dir(path: Path) -> bool:
-    return (path / ".cfm").is_dir() or any(path.glob("otype.tf"))
+    return (path / "otype.tf").is_file()
 
 
 LATEST = "latest"

@@ -8,10 +8,17 @@ import Link from "next/link";
 interface ModuleDocProps {
   module: DocModule;
   basePath: string;
+  packageName?: string;
+  aliasLinks?: Record<string, string | null>;
 }
 
-export function ModuleDoc({ module, basePath }: ModuleDocProps) {
-  const packageName = basePath.split("/")[3] || "";
+export function ModuleDoc({
+  module,
+  basePath,
+  packageName: packageNameProp,
+  aliasLinks,
+}: ModuleDocProps) {
+  const packageName = packageNameProp ?? (basePath.split("/")[3] || "");
   const publicFunctions = Object.values(module.functions || {}).filter(
     (fn) => !fn.name.startsWith("_")
   );
@@ -31,7 +38,7 @@ export function ModuleDoc({ module, basePath }: ModuleDocProps) {
   const rawDescription = module.docstring?.description;
   // Remove duplicate summary from beginning of description
   const description = rawDescription && summary && rawDescription.startsWith(summary)
-    ? rawDescription.slice(summary.length).trim()
+    ? rawDescription.slice(summary.length).replace(/^(?:[ \t]*\n)+/, "").trimEnd()
     : rawDescription;
 
   return (
@@ -113,24 +120,35 @@ export function ModuleDoc({ module, basePath }: ModuleDocProps) {
           </h2>
           <ul className="space-y-2">
             {exports.map(([name, alias]) => {
-              const targetParts = alias.target.slice(packageName.length + 1).split(".");
-              const href =
-                targetParts.length >= 2
-                  ? `/docs/api/${packageName}/${targetParts.slice(0, -1).join("/")}#${targetParts[targetParts.length - 1]}`
-                  : `/docs/api/${packageName}#${targetParts[0]}`;
+              const href = aliasLinks?.[name];
+              if (href) {
+                return (
+                  <li key={name}>
+                    <Link
+                      href={href}
+                      className="group flex items-baseline gap-3 p-2.5 rounded-lg hover:bg-[var(--color-bg-alt)] transition-colors text-sm"
+                    >
+                      <span className="font-mono text-[var(--color-accent)] font-medium group-hover:underline">
+                        {name}
+                      </span>
+                      <span className="font-mono text-[var(--color-text-secondary)]">
+                        → {alias.target}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              }
               return (
-                <li key={name}>
-                  <Link
-                    href={href}
-                    className="group flex items-baseline gap-3 p-2.5 rounded-lg hover:bg-[var(--color-bg-alt)] transition-colors text-sm"
-                  >
-                    <span className="font-mono text-[var(--color-accent)] font-medium group-hover:underline">
-                      {name}
-                    </span>
-                    <span className="font-mono text-[var(--color-text-secondary)]">
-                      → {alias.target}
-                    </span>
-                  </Link>
+                <li
+                  key={name}
+                  className="flex items-baseline gap-3 p-2.5 rounded-lg text-sm"
+                >
+                  <code className="font-mono text-[var(--color-text)] font-medium">
+                    {name}
+                  </code>
+                  <span className="font-mono text-[var(--color-text-secondary)]">
+                    → {alias.target}
+                  </span>
                 </li>
               );
             })}

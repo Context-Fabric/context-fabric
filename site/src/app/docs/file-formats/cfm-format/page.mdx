@@ -12,7 +12,7 @@ TF files are human-readable plain text and must be parsed on every load. The `.c
 
 - **Zero-copy mapping**: The single file is mapped read-only with Rust `memmap2::Mmap` (NumPy is not required)
 - **String pools in mmap**: Unique strings live inside the mapped file itself rather than separate object arrays
-- **No sentinel collisions**: Mixed node features store typed `i64` integers directly (no `int32` `-2147483648` sentinel)
+- **No sentinel collisions**: Mixed node features (used whenever any value is an integer) store typed `i64` integers directly (no `int32` `-2147483648` sentinel), while `StringPool` is used whenever all values are strings
 - **Precomputed indexes**: Canonical order/rank, hierarchy, boundaries, reverse edges, row offsets, and optional sections/structure are embedded
 - **Safe concurrent caching**: Fingerprinted filenames, atomic `.partial` staging, and read-only corpus fallback
 
@@ -55,30 +55,30 @@ Any edit, addition, deletion, or replacement of a `.tf` file—or an engine/form
 
 ### Atomic Writes & Pruning
 
-Caches are never rewritten in place (which would corrupt live memory mappings or trigger `SIGBUS`). Writers stream into a temporary `.partial` file in the same directory and atomically rename it into place with no-clobber semantics: if two processes compile the same sources concurrently, the first winner stays and the other discards its staged copy and maps the winner's file.
+Caches are never rewritten in place (which would corrupt live memory mappings or trigger `SIGBUS`). Writers stream into a temporary `.<stem>.<fingerprint>.cfr-<rand>.partial` file in the same directory and atomically rename it into place with no-clobber semantics: if two processes compile the same sources concurrently, the first winner stays and the other discards its staged copy and maps the winner's file. If the existing file at the destination path is invalid (for example, an older `.cfr` version or corrupted bytes), the writer replaces it via `publish_replacing()`.
 
-After publishing a new cache, older stale caches (and abandoned `.partial` files older than 24 hours) are pruned on a best-effort basis; on Windows, caches still mapped by another process are left for a later prune.
+After publishing a new cache, `prune_around` removes older stale caches matching the same `stem` (and matching abandoned `.partial` files older than 24 hours) in the target directory on a best-effort basis; on Windows, caches still mapped by another process are left for a later prune.
 
 ## File Layout (`CFRUST04`)
 
 All multi-byte integers are little-endian. A `.cfr` v4 file consists of:
 
 1. **Header magic**: 8 bytes — `CFRUST04` (`CFRUST` family + two-digit `CFR_VERSION`). Any other version is rejected on open.
-2. **Node feature table**: count (`u32`), followed by each node feature payload.
-3. **Edge feature table**: count (`u32`), followed by each edge feature payload.
-4. **Canonical ordering vectors**: `order` (`u32[]`) and `rank` (`u32[]`).
-5. **Config features**: name and metadata maps (e.g. `otext`).
+2. **Node feature table**: count (`u32`), followed by each node feature header (`name`, `encoding_tag: u8`, `row_count: u32`, `aux_count: u32`, `payload_len: u32`) and payload.
+3. **Edge feature table**: count (`u32`), followed by each edge feature header (`name`, `row_count: u32`, `payload_len: u32`) and payload.
+4. **Canonical ordering vectors**: `u32`-length-prefixed `order` (`u32[]`) and `rank` (`u32[]`).
+5. **Config features**: name and metadata maps (e.g. `otext`), with `u8`-tagged values (`0` = `None`, `1` = `Some(string)`).
 6. **Tagged sections** (identified by 8-byte magics):
 
 | Magic | Required | Contents |
 |-------|----------|----------|
-| `CFRMETA1` | Yes | Metadata maps for node and edge features |
+| `CFRMETA1` | Yes | Metadata maps for node and edge features (`u8`-tagged values: `0` = `None`, `1` = `Some(string)`) |
 | `CFREDGE1` | Yes | Values for valued edge features (sorted by `(source, target)`) |
-| `CFRSTRC3` | No | Precomputed document structure (`top`, heading/node maps, `up`/`down`) |
+| `CFRSTRC3` | No | Precomputed document structure (`top`, `heading_from_node`, `node_from_heading`, `multiple`, `up`, `down`) |
 | `CFRLEVU1` | Yes | `levUp` CSR index over `1..=max_node` (embedders, descending canonical rank) |
 | `CFRLEVD1` | Yes | `levDown` CSR index over `1..=max_node` (embeddees, ascending canonical rank; empty rows for slots) |
 | `CFRBND1\0` | Yes | Boundary CSR indexes (`first_slots` and `last_slots`) |
-| `CFRREVE1` | Yes | Reverse edge CSR indexes (target → sources) per edge feature |
+| `CFRREVE1` | Yes | Reverse edge CSR indexes (target → sources) per edge feature: compact CSR keyed by distinct ascending `targets` (`targets`, `offsets`, `sources` `u32` vectors) |
 | `CFRROWS1` | Yes | Relative `u32` payload row offsets for `Mixed` node features and all edge features |
 | `CFRSECT1` | No | Section lookup tables (`node_from_seq`, `seq_from_node`, `sec1`, `sec2`). **Always last**, lazily parsed on first section access rather than on open. |
 
@@ -88,14 +88,14 @@ There are no `.npy` files and no dense `int32` arrays with `-2147483648` sentine
 
 ### Node Features: `StringPool` vs `Mixed`
 
-Each node feature header stores a 1-byte encoding tag:
+Each node feature header stores `name`, a 1-byte `encoding_tag`, `row_count: u32`, `aux_count: u32` (`pool_len` for `StringPool`, `0` for `Mixed`), and `payload_len: u32`:
 
-- **`StringPool` (tag `0`)**: Used when every value is a string. Stores a deduplicated pool of unique UTF-8 strings followed by sorted `(node: u32, pool_id: u32)` rows. Missing nodes are simply omitted.
-- **`Mixed` (tag `1`)**: Used when values include integers or a mix of strings and integers. Stores sorted rows of `(node: u32, value_tag: u8, value)` where strings use tag `0` and integers use tag `1` followed by a signed **`i64`** (full 64-bit integer range, no sentinel value needed). Because row lengths vary, `CFRROWS1` records each row's `u32` offset relative to the payload start for direct random access.
+- **`StringPool` (tag `0`)**: Used whenever all values are strings (including empty node features, where the check is vacuously true). The payload repeats `pool_len: u32`, followed by the deduplicated UTF-8 string pool, a repeated `row_count: u32`, and sorted `(node: u32, pool_id: u32)` rows. Missing nodes are simply omitted.
+- **`Mixed` (tag `1`)**: Used whenever any value is an integer. The payload starts with a repeated `row_count: u32`, followed by sorted rows of `(node: u32, value_tag: u8, value)` where strings use tag `0` and integers use tag `1` followed by a signed **`i64`** (full 64-bit integer range, no sentinel value needed). Because row lengths vary, `CFRROWS1` records each row's `u32` offset relative to the payload start (so index `0` is `4`, past `row_count`) for direct random access.
 
 ### Edge Features
 
-Each edge feature stores sorted `(source: u32, target_count: u32, targets: u32[])` rows, indexed by `CFRROWS1` for random access. Edge values (when present) live in the `CFREDGE1` section sorted by `(source, target)`. Reverse lookups (target → sources) are served directly from `CFRREVE1`.
+Each edge feature payload starts with `row_count: u32`, followed by sorted `(source: u32, target_count: u32, targets: u32[])` rows. `CFRROWS1` stores each row's offset relative to the payload start (so index `0` is `4`, past `row_count`) for random access. Edge values (when present) live in the `CFREDGE1` section sorted by `(source, target)`. Reverse lookups (target → sources) are served directly from `CFRREVE1` (compact CSR keyed by distinct ascending `targets`).
 
 ## Canonical Order & Precomputed Indexes
 
@@ -137,7 +137,9 @@ import cfabric
 CF = cfabric.Fabric('/path/to/corpus')
 api = CF.loadAll()
 
-# Explicitly compile to a specific .cfr path (optionally filtering features)
+# Explicitly compile to a specific .cfr path; returns True.
+# `features` filters single-location compiles only and is ignored for multi-location compiles
+# (note: the Python binding docstring in `bindings/fabric.rs` states the cache holds all features).
 CF.compile('/path/to/corpus.cfr')
 
 # Open a specific compiled .cfr file directly

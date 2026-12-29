@@ -71,7 +71,7 @@ const NOT_LABELS = new Set([
   "Subj", "Pred", "Objc", "Qal", "Niph.", "Pi.", "right before", "before", "petuhah", "setumah", "matres lectionis",
   "transliteration", "· bhsa",
   // the program's messages as the user sees them, with a number in them
-  "Download (68 MB)", "Parallel ▾", "Stopped after 60s with … results. Narrow the template",
+  "Download (68 MB)", "Parallel ▾", "Stopped after 60s with … results. Narrow the template, or raise --timeout.",
   "First … results (stopped at the limit)",
 ]);
 

@@ -131,6 +131,8 @@ Measured on BHSA (Hebrew Bible, 1.4M nodes, 109 features) against Text-Fabric
 | First load (compiles the cache) | ~38 s | ~30 s |
 | Cache on disk | 138 MB | 614 MB |
 
+The `First load` and `Cache on disk` figures are from the `perf_gate` session; the separate `RC1_BASELINES.md` cold-load measurement (cache deleted, OS file cache warm) is 35.3 s for Text-Fabric and 28.7 s for Context-Fabric.
+
 Steady-state latency per call, µs:
 
 | Call | Text-Fabric | Context-Fabric |

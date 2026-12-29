@@ -34,7 +34,7 @@ def make_corpus(
     title: str = "Display test corpus",
 ) -> Path:
     target = root / org / repo
-    shutil.copytree(FIXTURE, target, ignore=shutil.ignore_patterns(".cfm"))
+    shutil.copytree(FIXTURE, target, ignore=shutil.ignore_patterns(".cfr"))
     config = target / "app" / "config.yaml"
     config.write_text(
         config.read_text(encoding="utf-8").replace("Display test corpus", title),
@@ -249,7 +249,7 @@ class TestLibrary:
         shutil.copytree(
             fork / "tf" / "1.0",
             tmp_path / "Main" / "text" / "tf" / "2.0",
-            ignore=shutil.ignore_patterns(".cfm"),
+            ignore=shutil.ignore_patterns(".cfr"),
         )
         make_corpus(tmp_path, "Other", "letters", "Alpha Book", {16: 1, 17: 2, 18: 1})
         (tmp_path / "Other" / "letters" / "app" / "config.yaml").write_text(

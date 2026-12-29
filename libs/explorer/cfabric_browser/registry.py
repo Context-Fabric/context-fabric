@@ -71,7 +71,7 @@ class CorpusRegistry:
         Parameters
         ----------
         path: str | Path
-            Directory with the corpus data (`.tf` files and/or a `.cfm` cache).
+            Directory with the corpus data (`.tf` files).
         name: str | None
             Name for the corpus. Defaults to the directory name.
         features: str | list[str] | None

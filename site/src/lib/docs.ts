@@ -86,6 +86,7 @@ export const mdxNavigation: NavSection[] = [
     type: "manual",
     items: [
       { title: "Overview", path: "/docs/core" },
+      { title: "Tutorials Overview", path: "/docs/core/tutorials" },
       {
         title: "Loading Corpora",
         path: "/docs/core/tutorials/loading-corpora",
@@ -108,6 +109,7 @@ export const mdxNavigation: NavSection[] = [
     type: "manual",
     items: [
       { title: "Overview", path: "/docs/mcp" },
+      { title: "Guides Overview", path: "/docs/mcp/guides" },
       { title: "Server Setup", path: "/docs/mcp/guides/server-setup" },
       { title: "Tools Reference", path: "/docs/mcp/guides/tools" },
       { title: "Agent Context", path: "/docs/mcp/guides/agent-context" },
@@ -199,6 +201,74 @@ export function getFunction(
 ): DocFunction | null {
   const module = getModule(packageName, path);
   return module?.functions?.[functionName] ?? null;
+}
+
+/**
+ * Resolve a module alias target to a valid API doc href, or null if the target
+ * cannot be linked (e.g. an unrendered attribute/constant or stale target).
+ */
+export function resolveAliasHref(
+  packageName: string,
+  target: string
+): string | null {
+  const pkg = packages[packageName];
+  if (!pkg || !target) return null;
+
+  const hasOwn = (obj: Record<string, unknown> | undefined, key: string) =>
+    obj != null && Object.prototype.hasOwnProperty.call(obj, key);
+
+  const visited = new Set<string>();
+  let current = target;
+
+  while (!visited.has(current)) {
+    visited.add(current);
+
+    if (current === packageName) {
+      return `/docs/api/${packageName}`;
+    }
+    if (!current.startsWith(`${packageName}.`)) {
+      return null;
+    }
+
+    const parts = current.slice(packageName.length + 1).split(".");
+    if (parts.some((p) => p.length === 0)) {
+      return null;
+    }
+
+    // Check if the target itself is an existing submodule
+    if (getModule(packageName, parts)) {
+      return `/docs/api/${packageName}/${parts.join("/")}`;
+    }
+
+    // Otherwise check if the target is a class, public function, or alias inside its parent module
+    const modParts = parts.slice(0, -1);
+    const symbolName = parts[parts.length - 1];
+    const parentMod = getModule(packageName, modParts);
+    if (!parentMod) {
+      return null;
+    }
+
+    if (
+      hasOwn(parentMod.classes, symbolName) ||
+      (!symbolName.startsWith("_") && hasOwn(parentMod.functions, symbolName))
+    ) {
+      const modSubPath = modParts.length > 0 ? `/${modParts.join("/")}` : "";
+      return `/docs/api/${packageName}${modSubPath}#${symbolName}`;
+    }
+
+    if (hasOwn(parentMod.aliases, symbolName)) {
+      const nextTarget = parentMod.aliases[symbolName]?.target;
+      if (typeof nextTarget !== "string" || !nextTarget) {
+        return null;
+      }
+      current = nextTarget;
+      continue;
+    }
+
+    return null;
+  }
+
+  return null;
 }
 
 /**

@@ -153,7 +153,7 @@ class TestSections:
             node_from_section_ref(api, ref)
 
     def test_section_types_on_first_load(self, corpus_path, tmp_path):
-        # The first load reads .tf files (and compiles the .cfm cache); section
+        # The first load reads .tf files (and compiles the .cfr cache); section
         # value types must be right then too, or "Alpha Book 1.2" won't resolve.
         import shutil
 
@@ -163,7 +163,7 @@ class TestSections:
         shutil.copytree(
             corpus_path, fresh, ignore=shutil.ignore_patterns(".cfm", ".cfr")
         )
-        for attempt in ("from .tf", "from .cfm"):
+        for attempt in ("from .tf", "from .cfr"):
             api = Fabric(locations=str(fresh), silent="deep").loadAll(silent="deep")
             assert section_feature_types(api) == ["str", "int", "int"], attempt
             assert node_from_section_ref(api, "Alpha Book 1.2", sep2=".") == 17

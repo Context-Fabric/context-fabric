@@ -30,12 +30,12 @@ Response:
 
 ```json
 {
-  "total_count": 47832,
+  "total_count": 57070,
   "template": "\nclause\n  phrase function=Pred\n    word sp=verb\n"
 }
 ```
 
-47,832 matches. That's a lot of clauses. Do you want to paginate through all of them, or refine your query first?
+57,070 matches. That's a lot of clauses. Do you want to paginate through all of them, or refine your query first?
 
 <Callout type="tip">
 The count operation is fast—it doesn't need to assemble result objects. Use it liberally during query development to understand the impact of each constraint you add.
@@ -60,11 +60,11 @@ Response:
 ```json
 {
   "results": [
-    [{"node": 4, "otype": "word", "text": "וַיֹּאמֶר ", "section_ref": "Genesis 1:3"}],
-    [{"node": 12, "otype": "word", "text": "וַיַּרְא ", "section_ref": "Genesis 1:4"}],
-    [{"node": 24, "otype": "word", "text": "וַיִּקְרָא ", "section_ref": "Genesis 1:5"}]
+    [{"node": 33, "otype": "word", "text": "יֹּ֥אמֶר ", "section_ref": "Genesis 1:3"}],
+    [{"node": 38, "otype": "word", "text": "יְהִי־", "section_ref": "Genesis 1:3"}],
+    [{"node": 41, "otype": "word", "text": "יַּ֧רְא ", "section_ref": "Genesis 1:4"}]
   ],
-  "total_count": 14972,
+  "total_count": 14974,
   "cached_count": 10000,
   "results_truncated": true,
   "template": "\nword sp=verb vt=wayq\n",
@@ -87,11 +87,12 @@ Large result sets are paginated. Use `search_continue` with the cursor ID:
 ```python
 search_continue(
   cursor_id="abc123def456",
+  offset=10,
   limit=10
 )
 ```
 
-This returns the next 10 results and reuses the same `cursor.id` with updated `offset`, `limit`, `has_more`, and `expires_at` fields (along with `total_count`, `cached_count`, `results_truncated`, and `template`). Continue until `has_more` is false.
+This returns the next 10 results and reuses the same `cursor.id` with updated `offset`, `limit`, `has_more`, and `expires_at` fields (along with `total_count`, `cached_count`, `results_truncated`, and `template`). Callers must advance `offset` manually on each page (its default is `0`). Continue until `has_more` is false.
 
 <Callout type="warning">
 Cursors expire after 5 minutes. If you're processing results interactively, don't take too long between pages. For batch processing, consider getting all results in larger chunks.
@@ -127,30 +128,32 @@ Response:
 
 ```json
 {
-  "total_count": 50264,
+  "total_count": 73710,
   "template": "\nword sp=verb\n",
   "nodes": {
     "0_word": {
       "type": "word",
-      "count": 50264,
+      "count": 73710,
       "distributions": {
         "vs": [
-          {"value": "qal", "count": 28844},
-          {"value": "hif", "count": 8346},
-          {"value": "piel", "count": 6070},
-          {"value": "nif", "count": 4138},
-          {"value": "hit", "count": 824},
-          {"value": "pual", "count": 423},
-          {"value": "hof", "count": 395}
+          {"value": "qal", "count": 50205},
+          {"value": "hif", "count": 9407},
+          {"value": "piel", "count": 6811},
+          {"value": "nif", "count": 4145},
+          {"value": "hit", "count": 960},
+          {"value": "peal", "count": 654},
+          {"value": "pual", "count": 492},
+          {"value": "hof", "count": 427}
         ],
         "vt": [
-          {"value": "perf", "count": 14986},
-          {"value": "wayq", "count": 14972},
-          {"value": "impf", "count": 14167},
-          {"value": "ptca", "count": 3015},
-          {"value": "impv", "count": 2062},
-          {"value": "infc", "count": 1943},
-          {"value": "infa", "count": 119}
+          {"value": "perf", "count": 21129},
+          {"value": "impf", "count": 16099},
+          {"value": "wayq", "count": 14974},
+          {"value": "ptca", "count": 8403},
+          {"value": "infc", "count": 6607},
+          {"value": "impv", "count": 4306},
+          {"value": "ptcp", "count": 1298},
+          {"value": "infa", "count": 894}
         ]
       }
     }
@@ -158,7 +161,7 @@ Response:
 }
 ```
 
-Instantly you can see: Qal is the dominant stem (57% of verbs). Perfect, imperfect, and wayyiqtol forms are roughly equal. Infinitive absolute is rare.
+Instantly you can see: Qal is the dominant stem (68.1% of verbs), alongside Hebrew stems like Hiphil, Piel, and Niphal and Aramaic stems like `peal` (654 occurrences). Perfect, imperfect, and wayyiqtol forms account for most finite verbs, while infinitive absolute is rare.
 
 This is corpus linguistics at scale—patterns that would take hours to compile manually, delivered in seconds.
 
@@ -181,25 +184,31 @@ Response:
 
 ```json
 {
-  "total_count": 14972,
+  "total_count": 14974,
   "template": "\nword sp=verb vt=wayq\n",
   "nodes": {
     "0_word": {
       "type": "word",
-      "count": 14972,
+      "count": 14974,
       "distributions": {
         "vs": [
-          {"value": "qal", "count": 9821},
-          {"value": "hif", "count": 2145}
+          {"value": "qal", "count": 11501},
+          {"value": "hif", "count": 1752},
+          {"value": "piel", "count": 988},
+          {"value": "nif", "count": 445},
+          {"value": "hit", "count": 169},
+          {"value": "hsht", "count": 80},
+          {"value": "hof", "count": 33},
+          {"value": "pual", "count": 6}
         ]
       }
     }
   },
   "section_distribution": {
     "book": [
-      {"value": "Genesis", "count": 1843},
-      {"value": "Exodus", "count": 1456},
-      {"value": "Leviticus", "count": 612}
+      {"value": "Genesis", "count": 2106},
+      {"value": "1_Samuel", "count": 1318},
+      {"value": "2_Kings", "count": 1216}
     ]
   }
 }
@@ -246,7 +255,7 @@ A typical analytical workflow combines multiple return types:
 
 ```text
 1. COUNT: "How many clauses have consecutive verb forms?"
-   → 14,972 matches
+   → 14,974 matches
 
 2. STATISTICS: "Which verbal stems appear in this construction?"
    → Qal dominates, Hiphil is second, Piel is third
@@ -269,7 +278,7 @@ Sometimes you need additional information about matched nodes. Use `get_node_fea
 
 ```python
 get_node_features(
-  nodes=[4, 12, 24, 38],
+  nodes=[38, 381, 535, 553, 557],
   features=["lex", "gloss", "vs", "vt"]
 )
 ```

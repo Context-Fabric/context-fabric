@@ -121,7 +121,7 @@ Get detailed information about one or more features including sample values with
 }
 ```
 
-Passing a list of feature names returns them keyed under `"features"`:
+Passing a list of feature names returns them keyed under `"features"`. Edge features include an optional `has_values` boolean field, and requesting an unknown feature returns `{"error": ...}` for that entry.
 
 ```json
 // Request
@@ -196,7 +196,7 @@ The primary query tool. Supports multiple return types for different use cases.
 | `group_by_section` | `false` | For `statistics`: include `section_distribution` by book |
 | `top_n` | `50` | For `statistics`: max values per feature distribution |
 | `limit` | `100` | For `results`/`passages`: page size (capped at 100 unless `max_override=true`) |
-| `max_override` | `false` | Bypass limit cap (may produce large responses) |
+| `max_override` | `false` | Bypass the 100-row per-call limit (cache retention still caps results at 10,000; use `search_csv` on stdio for >10,000 rows). May produce large responses. |
 | `corpus` | current | Corpus name |
 
 #### Count Only
@@ -227,16 +227,16 @@ Get actual matches with section references. The in-memory cache retains up to 10
   "limit": 5
 }
 
-// Response (counts are illustrative for queries exceeding the 10,000 cache cap)
+// Response (BHSA 2021 counts)
 {
   "results": [
-    [{ "node": 3, "otype": "word", "text": "בָּרָא ", "section_ref": "Genesis 1:1" }],
-    [{ "node": 15, "otype": "word", "text": "הָיְתָה ", "section_ref": "Genesis 1:2" }],
-    [{ "node": 47, "otype": "word", "text": "טֹוב ", "section_ref": "Genesis 1:4" }],
-    [{ "node": 69, "otype": "word", "text": "קָרָא ", "section_ref": "Genesis 1:5" }],
-    [{ "node": 172, "otype": "word", "text": "קָרָא ", "section_ref": "Genesis 1:10" }]
+    [{ "node": 3, "otype": "word", "text": "בָּרָ֣א ", "section_ref": "Genesis 1:1" }],
+    [{ "node": 15, "otype": "word", "text": "הָיְתָ֥ה ", "section_ref": "Genesis 1:2" }],
+    [{ "node": 47, "otype": "word", "text": "טֹ֑וב ", "section_ref": "Genesis 1:4" }],
+    [{ "node": 69, "otype": "word", "text": "קָ֣רָא ", "section_ref": "Genesis 1:5" }],
+    [{ "node": 172, "otype": "word", "text": "קָרָ֣א ", "section_ref": "Genesis 1:10" }]
   ],
-  "total_count": 14986,
+  "total_count": 21129,
   "cached_count": 10000,
   "results_truncated": true,
   "template": "word sp=verb vt=perf",
@@ -245,7 +245,7 @@ Get actual matches with section references. The in-memory cache retains up to 10
     "offset": 0,
     "limit": 5,
     "has_more": true,
-    "expires_at": 1768108523
+    "expires_at": 1768108523.0
   }
 }
 ```
@@ -265,38 +265,38 @@ Get feature distributions across all matches (when a cached result is truncated,
   "top_n": 5
 }
 
-// Response (counts are illustrative)
+// Response (BHSA 2021 counts)
 {
-  "total_count": 14986,
+  "total_count": 21129,
   "template": "word sp=verb vt=perf",
   "nodes": {
     "0_word": {
       "type": "word",
-      "count": 14986,
+      "count": 21129,
       "distributions": {
         "lex": [
-          { "value": "HJH[", "count": 760 },
-          { "value": "<FH[", "count": 588 },
-          { "value": "NTN[", "count": 432 },
-          { "value": ">MR[", "count": 396 },
-          { "value": "BW>[", "count": 373 }
+          { "value": "HJH[", "count": 1420 },
+          { "value": ">MR[", "count": 1186 },
+          { "value": "<FH[", "count": 1019 },
+          { "value": "NTN[", "count": 831 },
+          { "value": "BW>[", "count": 673 }
         ],
         "ps": [
-          { "value": "p3", "count": 7027 },
-          { "value": "p2", "count": 1765 },
-          { "value": "p1", "count": 1208 }
+          { "value": "p3", "count": 14542 },
+          { "value": "p1", "count": 3463 },
+          { "value": "p2", "count": 3124 }
         ],
         "nu": [
-          { "value": "sg", "count": 7672 },
-          { "value": "pl", "count": 2328 }
+          { "value": "sg", "count": 15614 },
+          { "value": "pl", "count": 5515 }
         ]
       }
     }
   },
   "section_distribution": {
     "book": [
-      { "value": "Genesis", "count": 1234 },
-      { "value": "Exodus", "count": 987 }
+      { "value": "Jeremiah", "count": 1977 },
+      { "value": "Ezekiel", "count": 1710 }
     ]
   }
 }
@@ -339,7 +339,7 @@ Page through results using the cursor from a previous search.
 | `cursor_id` | required | Cursor ID from a previous `search` response |
 | `offset` | `0` | Number of results to skip |
 | `limit` | `100` | Max results to return (capped at 100 unless `max_override=true`) |
-| `max_override` | `false` | Bypass limit cap |
+| `max_override` | `false` | Bypass the 100-row per-call limit (cache retention still caps results at 10,000; use `search_csv` on stdio for >10,000 rows) |
 
 ```json
 // Request
@@ -350,10 +350,10 @@ Page through results using the cursor from a previous search.
   "limit": 5
 }
 
-// Response (counts are illustrative)
+// Response (BHSA 2021 counts)
 {
   "results": [...],
-  "total_count": 14986,
+  "total_count": 21129,
   "template": "word sp=verb vt=perf",
   "cached_count": 10000,
   "results_truncated": true,
@@ -362,7 +362,7 @@ Page through results using the cursor from a previous search.
     "offset": 5,
     "limit": 5,
     "has_more": true,
-    "expires_at": 1768108523
+    "expires_at": 1768108523.0
   }
 }
 ```
@@ -444,9 +444,10 @@ Get documentation on search template syntax. Call without arguments for an overv
 node_type                    # Match any node of this type
 node_type feature=value      # Match with exact feature value
 node_type feature~regex      # Match with regex pattern
-node_type feature#regex      # Match with case-insensitive regex
-node_type feature<value      # Less than (numeric)
-node_type feature>value      # Greater than (numeric)
+node_type feature~(?i)regex  # Match with case-insensitive regex
+node_type feature#value      # Match where feature != value (feature# for missing)
+node_type feature<value      # Less than (integer bound)
+node_type feature>value      # Greater than (integer bound)
 
 ### Multiple Conditions
 word sp=verb tense=past      # AND: both conditions must match
@@ -474,16 +475,16 @@ clause                       # Find a clause
 ## Relations
 
 ### Default Relations
-- Indented items are contained by their parent (`:` relation)
-- Items at same level follow each other in order
+- Indented items are contained by their parent (`]]` relation — child embedded in parent)
+- Items at same level have no default ordering (use an explicit relation operator)
 
 ### Explicit Relations
 clause
   word sp=verb
   < word sp=noun             # verb comes BEFORE noun
-  > word sp=adj              # verb comes AFTER adjective
-  <: word sp=prep            # verb immediately before preposition
-  :> word sp=adv             # verb immediately after adverb
+  > word sp=adj              # noun comes AFTER adjective
+  <: word sp=prep            # adjective immediately before preposition
+  :> word sp=adv             # preposition immediately after adverb
 
 ### Relation Operators
 - `<` - comes before (canonical node ordering)
@@ -496,7 +497,7 @@ clause
 - `]]` - left embedded in right
 - `=:` - start at same slot
 - `:=` - end at same slot
-- `::` - start and end at same slot (co-extensive)
+- `::` - start and end at same slot (same first and last slots)
 - `==` - occupy same slots
 ```
 
@@ -586,6 +587,8 @@ clause
 /-/
 ```
 
+> Note: `lex=king` above is a generic, corpus-agnostic example verbatim from `search_syntax_guide`; in BHSA use `lex=MLK/`.
+
 ## Passage Retrieval
 
 ### get_passages
@@ -613,13 +616,13 @@ Retrieve text by section reference.
     {
       "node": 1414389,
       "otype": "verse",
-      "text": "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃ ",
+      "text": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃ ",
       "section_ref": "Genesis 1:1"
     },
     {
       "node": 1414390,
       "otype": "verse",
-      "text": "וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ...",
+      "text": "וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֨הוּ֙ וָבֹ֔הוּ...",
       "section_ref": "Genesis 1:2"
     }
   ],
@@ -641,12 +644,18 @@ Section references support multiple languages:
 { "sections": [["בראשית", 1, 1]], "lang": "he" }
 
 // German book names
-{ "sections": [["1. Mose", 1, 1]], "lang": "de" }
+{ "sections": [["Levitikus", 1, 1]], "lang": "de" }
 ```
 
 ### get_node_features
 
-Get feature values for specific nodes. Accepts an optional `corpus` parameter (defaults to the current corpus).
+Get feature values for specific nodes.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `nodes` | required | List of node IDs (`list[int]`) |
+| `features` | required | List of feature names to retrieve (`list[str]`) |
+| `corpus` | current | Corpus name |
 
 ```json
 // Request
@@ -661,7 +670,7 @@ Get feature values for specific nodes. Accepts an optional `corpus` parameter (d
   "nodes": [
     { "node": 3, "type": "word", "sp": "verb", "lex": "BR>[", "vt": "perf" },
     { "node": 15, "type": "word", "sp": "verb", "lex": "HJH[", "vt": "perf" },
-    { "node": 47, "type": "word", "sp": "adjv", "lex": "TWB[", "vt": null }
+    { "node": 47, "type": "word", "sp": "verb", "lex": "VWB[", "vt": "perf" }
   ],
   "features_requested": ["sp", "lex", "vt"],
   "total": 3

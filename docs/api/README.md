@@ -98,9 +98,10 @@ import path from 'path';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  const [packageName, ...rest] = params.path;
+  const { path: pathSegments } = await params;
+  const [packageName, ...rest] = pathSegments;
 
   try {
     const filePath = path.join(process.cwd(), 'docs/api', `${packageName}.json`);

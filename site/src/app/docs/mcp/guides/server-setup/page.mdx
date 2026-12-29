@@ -13,10 +13,10 @@ The Model Context Protocol (MCP) server exposes your corpora to AI assistants. I
 Install Context-Fabric with MCP support:
 
 ```bash
-pip install context-fabric[mcp]
+pip install "context-fabric[mcp]"
 ```
 
-This installs the core library plus the MCP server components.
+This installs the core library plus the stable MCP server package (`cfabric-mcp>=0.1.9`). To install the `0.2.0rc1` prerelease instead, run `pip install --pre cfabric-mcp`.
 
 <Callout type="info">
 If you already have `context-fabric` installed, the same command adds MCP support—pip will install only the additional dependencies.
@@ -128,4 +128,4 @@ Configure your AI client to connect to the MCP server:
 
 ### Slow Startup
 
-The first query after startup may take a few seconds as corpora load into memory. Subsequent queries are faster thanks to memory-mapped storage.
+Corpora load synchronously into memory before the server accepts connections, which may take a few seconds at startup. Once ready, subsequent queries are fast thanks to memory-mapped storage.

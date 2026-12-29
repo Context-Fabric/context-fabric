@@ -11,7 +11,7 @@ Historical **v0.5.0** pure-Python results are kept in [`benchmark_results/2026-0
 | Benchmark | Description |
 |-----------|-------------|
 | **Memory** | Single-process, spawn, and fork memory usage across 10 corpora |
-| **Latency** | Search query execution times using 50 curated BHSA patterns |
+| **Latency** | Search query execution times using 100 curated BHSA patterns |
 | **Progressive** | Multi-corpus scaling analysis with linear regression |
 
 Key files:
@@ -111,14 +111,16 @@ cfabric-bench memory \
 | `--runs` | 5 | Number of benchmark runs for averaging |
 | `--warmup` | 1 | Warmup runs (excluded from statistics) |
 | `--workers` | 4 | Number of workers for spawn/fork tests |
-| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
+| `--corpora-dir` | `libs/benchmarks/.corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 
 #### Output
 
-- `memory/raw_{corpus}.csv` - Raw measurements per run
-- `memory/summary.csv` - Statistical summary
-- `memory/cross_corpus_summary.csv` - Comparison across corpora
+Standalone `cfabric-bench memory` writes flat files into the timestamped output directory (`cfabric-bench full` nests them under `memory/` as `raw_{corpus}.csv`, `summary.csv`, `cross_corpus_summary.csv`):
+
+- `memory_raw_{corpus}.csv` - Raw measurements per run
+- `memory_summary.csv` - Statistical summary
+- `cross_corpus_summary.csv` - Comparison across corpora
 - `fig_memory_{corpus}.pdf/png` - Visualization charts
 
 ---
@@ -152,15 +154,17 @@ cfabric-bench latency \
 | `--queries` | 50 | Number of search patterns to test |
 | `--iterations` | 10 | Iterations per pattern |
 | `--runs` | 5 | Number of benchmark runs |
-| `--validation-corpus` | smallest | Corpus for pattern validation |
-| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
+| `--validation-corpus` | `None` | Accepted by the CLI, currently unused |
+| `--corpora-dir` | `libs/benchmarks/.corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 
 #### Output
 
-- `latency/queries.json` - The search patterns used
-- `latency/raw_measurements.csv` - Raw timing measurements
-- `latency/statistics.csv` - Statistical summary per query
+Standalone `cfabric-bench latency` writes flat files into the timestamped output directory (`cfabric-bench full` nests them under `latency/` as `queries.json`, `raw_measurements.csv`, `statistics.csv`):
+
+- `queries.json` - The search patterns used
+- `latency_raw.csv` - Raw timing measurements
+- `latency_statistics.csv` - Statistical summary per query
 - `fig_latency_distribution.pdf/png` - Latency distribution chart
 - `fig_latency_percentiles.pdf/png` - Percentile comparison chart
 
@@ -189,15 +193,17 @@ cfabric-bench progressive \
 |--------|---------|-------------|
 | `--max-corpora` | 10 | Maximum corpora to load progressively |
 | `--runs` | 5 | Number of benchmark runs |
-| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
+| `--corpora-dir` | `libs/benchmarks/.corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 
 Corpora are loaded smallest to largest based on a predefined size order.
 
 #### Output
 
-- `progressive/raw_steps.csv` - Memory at each loading step
-- `progressive/scaling_analysis.json` - Linear regression analysis of memory scaling
+Standalone `cfabric-bench progressive` writes flat files into the timestamped output directory (`cfabric-bench full` nests them under `progressive/` as `raw_steps.csv`, `scaling_analysis.json`):
+
+- `progressive_steps.csv` - Memory at each loading step
+- `scaling_analysis.json` - Linear regression analysis of memory scaling
 - `fig_scaling_progressive.pdf/png` - Scaling visualization
 
 ---
@@ -235,7 +241,7 @@ cfabric-bench full \
 | `--queries` | 50 | Number of search patterns for latency |
 | `--iterations` | 10 | Iterations per query for latency |
 | `--max-corpora` | 10 | Maximum corpora for progressive loading |
-| `--corpora-dir` | `libs/benchmarks/corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
+| `--corpora-dir` | `libs/benchmarks/.corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 | `--no-pdf` | - | Skip PDF chart generation |
 
@@ -246,6 +252,7 @@ benchmark_results/YYYY-MM-DD_HHMMSS/
 ├── config.json              # Benchmark configuration
 ├── environment.json         # System/software metadata
 ├── report.pdf               # Combined PDF report
+├── fig_*.pdf/png            # Individual charts (written by save_individual_charts() unless --no-pdf is set)
 ├── memory/
 │   ├── raw_{corpus}.csv
 │   ├── summary.csv
@@ -258,6 +265,8 @@ benchmark_results/YYYY-MM-DD_HHMMSS/
     ├── raw_steps.csv
     └── scaling_analysis.json
 ```
+
+When `--no-pdf` is not set, `save_individual_charts()` also writes individual PDF and PNG chart files (`fig_memory_{corpus}.pdf/png`, `fig_memory_multicorpus.pdf/png` when more than one corpus is benchmarked, `fig_scaling_progressive.pdf/png`, `fig_latency_distribution.pdf/png`, and `fig_latency_percentiles.pdf/png`) to the output directory alongside `report.pdf`.
 
 ---
 
@@ -281,7 +290,7 @@ cfabric-bench validate-patterns --corpora-dir .corpora
 
 ### Regenerate Visualizations
 
-Regenerate charts from existing benchmark results without re-running benchmarks. Useful after modifying chart code or for creating different output formats.
+Regenerate charts from existing benchmark results without re-running benchmarks. Useful after modifying chart code or for creating different output formats. Expects the subdirectory layout (`memory/`, `latency/`, `progressive/`) produced by `cfabric-bench full`.
 
 ```bash
 # Regenerate all supported charts (progressive, latency, multicorpus)

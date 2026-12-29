@@ -12,7 +12,7 @@ The first time a corpus is opened, the program prepares it, which takes from hal
 
 ## Corpora that can be downloaded
 
-*Can be downloaded* lists the corpora the program can get for you: the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls, from their own releases on GitHub. *Download* gets one, unpacks it and prepares it, with its progress shown. *Terms of use* links to the corpus' own page. Corpus archives in `.cfabric/downloads` are deleted after unpacking; if a download or unpack fails, the file is kept there so *Try again* does not download it twice (unlike `.cfabric/translations`, which keeps downloaded translation source files).
+*Can be downloaded* lists the corpora the program can get for you: the BHSA, the Samaritan Pentateuch and the Dead Sea Scrolls, from their own releases on GitHub. *Download* gets one, unpacks it and prepares it, with its progress shown. *Terms of use* links to the corpus' own page. Corpus archives in `.cfabric/downloads` are deleted after unpacking. A failed, cancelled, or corrupt download is deleted immediately; an archive stays in `.cfabric/downloads` only if it finished downloading and passed checksum verification and a later step (such as downloading an extra file or unpacking) failed, so *Try again* does not download it twice. (`.cfabric/translations` retains downloaded translation source files.)
 
 At the [first start](getting-started.md#the-first-start) the program offers all three at once.
 

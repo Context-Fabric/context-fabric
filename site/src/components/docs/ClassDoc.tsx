@@ -18,7 +18,7 @@ export function ClassDoc({ cls }: ClassDocProps) {
   const rawDescription = cls.docstring?.description;
   const description =
     rawDescription && summary && rawDescription.startsWith(summary)
-      ? rawDescription.slice(summary.length).trim()
+      ? rawDescription.slice(summary.length).replace(/^(?:[ \t]*\n)+/, "").trimEnd()
       : rawDescription;
 
   return (

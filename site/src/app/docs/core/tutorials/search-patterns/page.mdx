@@ -48,8 +48,11 @@ Use `~` for pattern matching:
 # Lexemes starting with BR
 S.search('word lex~BR.*')
 
-# Lexemes ending with H
+# Lexemes ending with H (un-suffixed particles only, since BHSA nouns end in '/' and verbs in '[')
 S.search('word lex~.*H$')
+
+# Match nouns, verbs, or particles ending with H before the optional class suffix
+S.search(r'word lex~.*H[/\[]?$')
 ```
 
 ## Structural Patterns
@@ -125,7 +128,8 @@ phrase
 ### Same Position
 
 ```python
-# Phrase at clause start
+# Phrase starting at the same first slot as a clause
+# (Note: `=:` only enforces an equal first slot, not containment inside `c`.)
 results = S.search('''
 c:clause
 p:phrase function=Subj
@@ -157,8 +161,8 @@ c =: p
 | `=k:` | First slots within `k` slots |
 | `:k=` | Last slots within `k` slots |
 | `:k:` | Boundaries within `k` slots |
-| `<k:` | Before within `k` slots |
-| `:k>` | After within `k` slots |
+| `<k:` | Within `k` slots around `last_slot(left) + 1` (symmetric neighborhood) |
+| `:k>` | Within `k` slots around `first_slot(left) - 1` (symmetric neighborhood) |
 | `.feature=feature.` | Feature equality |
 | `.feature#feature.` | Feature inequality |
 | `.feature<feature.` | Feature less-than |
@@ -171,15 +175,15 @@ c =: p
 | `<edge=value-` | Backward valued edge |
 | `<edge=value>` | Bidirectional valued edge |
 
-You can print this legend directly in Python with `S.relationsLegend()`.
+You can print this legend directly in Python with `S.relationsLegend()`. Note that `oslots` cannot be used as an edge search relation (use containment/slot operators instead).
 
 ## Working with Results
 
 The return type of `S.search()` depends on `limit` and `shallow`:
 
 - `limit=None` (default), `shallow=False`: a lazy `SearchResultIterator` yielding tuples of node IDs (do not call `len(results)` directly; iterate or wrap in `list(results)`). Capped at `4 * maxNode` results with a `UserWarning` when truncated.
-- `limit > 0`, `shallow=False`: a `tuple` of result tuples.
-- `shallow=True` (or integer `k`): a `set` of first matching nodes (or of `k`-length result-tuple prefixes).
+- `limit > 0`, `shallow=False`: a `tuple` of result tuples. (If `limit <= 0`, returns a `tuple` capped at `4 * maxNode` with a `UserWarning`.)
+- `shallow=True` (or integer `k`): a `set` of first matching nodes (or of `k`-length result-tuple prefixes); `limit` is ignored.
 
 ```python
 results = S.search('''
@@ -223,7 +227,17 @@ S.showPlan(details=True)
 sample = S.fetch(limit=5)
 ```
 
-You can also pass custom node sets with `sets={'mywords': some_nodes}`, deduplicate outer matches with `shallow=True` (or `shallow=k`), and express negated or nested conditions using the quantifiers `/where/`, `/without/`, and `/with/`.
+You can also pass custom node sets with `sets={'mywords': some_nodes}`, deduplicate outer matches with `shallow=True` (or `shallow=k`), and express negated or nested conditions using the quantifiers `/where/`, `/without/`, and `/with/`. Every quantifier block ends with `/-/`; `/where/` requires `/have/`, and `/with/` supports `/or/`:
+
+```python
+# Clauses without any verb
+no_verb = S.search('''
+clause
+/without/
+  word sp=verb
+/-/
+''')
+```
 
 ## Example: Subject-Verb Agreement
 
@@ -275,7 +289,7 @@ print(f"YHWH appears as subject {len(list(results))} times")
 ## Performance Tips
 
 1. **More constraints = faster search**: `word sp=verb vs=qal` is faster than `word sp=verb`
-2. **Put selective constraints first**: If one constraint matches fewer nodes, put it earlier
+2. **Atom order is mainly for readability**: The Rust planner automatically chooses a connectivity-greedy join order by candidate count
 3. **Use `limit`**: When exploring, limit results to avoid processing thousands
 
 ## Next Steps

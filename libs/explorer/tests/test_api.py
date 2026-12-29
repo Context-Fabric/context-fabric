@@ -66,7 +66,7 @@ class TestCorpora:
         repo = tmp_path / "Org" / "alpha"
         for version in ("0.9", "1.0"):
             shutil.copytree(
-                DATA, repo / "tf" / version, ignore=shutil.ignore_patterns(".cfm")
+                DATA, repo / "tf" / version, ignore=shutil.ignore_patterns(".cfr")
             )
         assert resolve_corpus("alpha", roots=(str(tmp_path),)).path.name == "1.0"
         assert resolve_corpus("org/ALPHA", roots=(str(tmp_path),)).name == "alpha"
@@ -76,7 +76,7 @@ class TestCorpora:
         repo = tmp_path / "Org" / "alpha"
         for version in ("0.9", "1.0", "1.10"):
             shutil.copytree(
-                DATA, repo / "tf" / version, ignore=shutil.ignore_patterns(".cfm")
+                DATA, repo / "tf" / version, ignore=shutil.ignore_patterns(".cfr")
             )
         # no app config here, so the newest version (1.10, not 1.0) by default
         assert resolve_corpus("alpha", roots=roots).path.name == "1.10"
