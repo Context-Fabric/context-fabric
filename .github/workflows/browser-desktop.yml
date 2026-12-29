@@ -88,6 +88,12 @@ jobs:
           [ -f "$program.exe" ] && program=$program.exe
           [ -d "dist/CACCHT Explorer.app" ] && program="dist/CACCHT Explorer.app/Contents/MacOS/cfabric-browser"
           bash packaging/dictionary-test.sh "$program"
+      - name: Open a corpus from a folder (the user's own)
+        run: |
+          program=dist/cfabric-browser/cfabric-browser
+          [ -f "$program.exe" ] && program=$program.exe
+          [ -d "dist/CACCHT Explorer.app" ] && program="dist/CACCHT Explorer.app/Contents/MacOS/cfabric-browser"
+          bash packaging/own-test.sh "$program" tests/fixtures/display_corpus
       - name: Serve an AI app (MCP over HTTP and over stdio)
         run: |
           program=dist/cfabric-browser/cfabric-browser
