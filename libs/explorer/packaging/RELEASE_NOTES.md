@@ -2,6 +2,14 @@
 
 **How to use it** is in the [guide to CACCHT Explorer](https://caccht.github.io/explorer/), also inside the program: *Guide to …* at the bottom of the menu at the top right. Start with [Getting started](https://caccht.github.io/explorer/getting-started.html).
 
+## New in 0.1.6
+
+- **The blank window.** On some Macs the program could open with an empty window. This version should cure that: it no longer uses a page kept from an earlier version, and when the interface hasn't started after 20 seconds, the window loads it again by itself. If something still goes wrong, the window says what, with a button *Reload*. If you still see an empty window, please [send us the log](https://caccht.github.io/explorer/problems.html).
+- **Your notes are in a file of their own**, `.cfabric/annotations/notes.json` in your home folder, so that a new version or another start of the program finds them. Notes you made before are moved there the first time you open them.
+- **Export and import of all notes**, in the *Notes* of the Reader: to keep a copy, or to take them to another computer. See [Notes](https://caccht.github.io/explorer/notes-and-citing.html#notes).
+- On a Mac or Linux, starting the program again soon after closing it could make your settings, workspaces and notes seem gone; fixed. They were not lost.
+- The program now stops at once when you close its window.
+
 ## New in 0.1.5
 
 - **A colour for each line of a search.** In *Parallel* and *Panes*, click the dot before a line of the template to choose a colour for what it finds, or *Colour the lines* to give every line its own. Words get a coloured background, phrases and clauses a line around them. The colours stay with the search, also in links and workspaces. See [Colours for the lines](https://caccht.github.io/explorer/searching.html#colours-for-the-lines).
