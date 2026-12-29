@@ -20,6 +20,7 @@ from cfabric_browser.display import (
     section_ref_for,
 )
 from cfabric_browser.downloads import DownloadJobs
+from cfabric_browser.notes import NoteStore
 from cfabric_browser.queries import LANGUAGES
 from cfabric_browser.translations.manage import Jobs
 from cfabric_browser.witnesses import dress_signs, place
@@ -109,6 +110,8 @@ class Context:
     # the library looks
     jobs: Jobs
     fetches: DownloadJobs
+    # the user's notes; None when others can reach this server
+    notes: NoteStore | None = None
 
     def corpus_api(self, corpus: str):
         if not self.service.has(corpus):

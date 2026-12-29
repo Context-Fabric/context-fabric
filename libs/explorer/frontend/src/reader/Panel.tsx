@@ -1,12 +1,13 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import type { PaneDiff } from "../differences";
 import { DiffNote } from "../read/BookView";
 import { displayRef, scriptClass } from "../display/Display";
 import { Inspector } from "../Inspector";
 import { Table } from "../parallel/Table";
-import { useNotes } from "../shared/notes";
+import { saveFile } from "../shared/files";
+import { allNotes, countNotes, importNotes, notesFile, notesFromFile, useNotes } from "../shared/notes";
 import { buildTemplate, rangesOf, termFrom } from "../shared/terms";
 import { Texts } from "../shared/Texts";
 import type { CorpusCard, NodeInfo, ParallelChapter, RenderTree, ViewSettings } from "../types";
@@ -166,6 +167,65 @@ function Lexemes({ card, words, onLexicon }: { card: CorpusCard; words: number[]
   );
 }
 
+/** Taking all notes, of every corpus, to a file and back. */
+function NotesFile({ any }: { any: boolean }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const exportAll = async () => {
+    try {
+      const notes = await allNotes();
+      saveFile(`caccht-explorer-notes-${new Date().toISOString().slice(0, 10)}.json`, notesFile(notes));
+      setMessage(null);
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  };
+  const importFile = async (file: File) => {
+    try {
+      const notes = notesFromFile(JSON.parse(await file.text()));
+      if (!notes) {
+        setMessage("This file has no notes.");
+        return;
+      }
+      await importNotes(notes);
+      const n = countNotes(notes);
+      setMessage(`Read ${n} ${n === 1 ? "note" : "notes"} from the file. Where you had a note already, the newer one is kept.`);
+    } catch (e) {
+      setMessage(e instanceof SyntaxError ? "This file is not valid JSON." : (e as Error).message);
+    }
+  };
+  return (
+    <section className="border-t border-rule pt-3 text-[13px]">
+      <div className="flex flex-wrap gap-3">
+        {any ? (
+          <button type="button" onClick={exportAll} className="text-woad hover:underline">
+            Export all notes
+          </button>
+        ) : null}
+        <button type="button" onClick={() => input.current?.click()} className="text-woad hover:underline">
+          Import notes
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void importFile(file);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {message ? (
+        <p className="mt-1 text-stone" role="status">
+          {message}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 /** The user's note on the verse, and all their notes in this corpus. */
 function NotesTab({
   corpus,
@@ -176,19 +236,23 @@ function NotesTab({
   verseRef: string | null;
   onOpen: (ref: string) => void;
 }) {
-  const [notes, save] = useNotes(corpus);
+  const { notes, ready, error, save } = useNotes(corpus);
   const note = verseRef ? notes[verseRef] : undefined;
   const [text, setText] = useState(note?.text ?? "");
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => setText(note?.text ?? ""), [verseRef, note?.text]);
   const all = Object.entries(notes).sort(([, a], [, b]) => b.updated.localeCompare(a.updated));
   const store = (change: { text?: string; starred?: boolean }) => {
     if (!verseRef) return;
-    setFailed(!save(verseRef, { text: change.text ?? text, starred: change.starred ?? note?.starred ?? false }));
+    save(verseRef, { text: change.text ?? text, starred: change.starred ?? note?.starred ?? false }).then(
+      () => setFailed(null),
+      (e: Error) => setFailed(e.message),
+    );
   };
 
   return (
     <div className="flex flex-col gap-3">
+      {error ? <p className="text-[13px] text-madder">{error.message}</p> : null}
       {verseRef ? (
         <section>
           <div className="mb-1 flex items-center gap-2">
@@ -196,6 +260,7 @@ function NotesTab({
             <button
               type="button"
               aria-pressed={note?.starred ?? false}
+              disabled={!ready}
               onClick={() => store({ starred: !(note?.starred ?? false) })}
               className="ms-auto rounded px-1.5 text-[15px] text-gold-deep hover:bg-woad-soft"
               title={note?.starred ? "Remove the bookmark" : "Bookmark this verse"}
@@ -205,13 +270,14 @@ function NotesTab({
           </div>
           <textarea
             value={text}
+            disabled={!ready}
             onChange={(e) => setText(e.target.value)}
             onBlur={() => text !== (note?.text ?? "") && store({ text })}
             rows={4}
             placeholder="Write a note; it is kept on this computer"
             className="w-full rounded border border-rule-strong bg-vellum px-2 py-1.5 text-[14px] placeholder:text-stone"
           />
-          {failed ? <p className="text-[12px] text-madder">This browser does not allow saving notes here.</p> : null}
+          {failed ? <p className="text-[12px] text-madder">Not saved: {failed}</p> : null}
         </section>
       ) : (
         <p className="text-[13px] text-stone">Select a verse to write a note on it.</p>
@@ -236,6 +302,7 @@ function NotesTab({
           </ul>
         </section>
       ) : null}
+      <NotesFile any={ready} />
     </div>
   );
 }

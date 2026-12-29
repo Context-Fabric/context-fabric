@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { NotYet } from "./NotYet";
 import { useHealth } from "./shared/health";
 import { StartDownloads } from "./StartDownloads";
+import { Starting } from "./Starting";
 import { INTERFACES, isUi, rememberedUi, rememberUi, uiOfUrl, type Ui } from "./ui";
 
 const App = lazy(() => import("./App").then((m) => ({ default: m.App })));
@@ -43,7 +44,7 @@ function Interface() {
     if (ready(ui)) rememberUi(ui);
   }, [ui]);
 
-  if (ui === null) return null;
+  if (ui === null) return <Starting />;
   if (!ready(ui)) return <NotYet ui={ui} />;
   // each interface is loaded when first shown
   return (

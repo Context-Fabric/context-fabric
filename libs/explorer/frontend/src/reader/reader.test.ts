@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { commonToReader, EMPTY, mergeCommon, readerToCommon } from "../common";
-import { mergeNotes } from "../shared/notes";
+import { withoutVersion } from "../page";
+import { countNotes, mergeNotes, notesFile, notesFromFile } from "../shared/notes";
 import type { RenderTree } from "../types";
 import { textOf, wordsOf } from "./tree";
 import { closesParagraph, parseReader, serializeReader, type Reader } from "./url";
@@ -127,5 +128,27 @@ describe("notes", () => {
     expect(merged.bhsa["Genesis 1:1"].text).toBe("new");
     expect(Object.keys(merged.bhsa)).toEqual(["Genesis 1:1", "Genesis 1:2"]);
     expect(mergeNotes(theirs, mine).bhsa["Genesis 1:1"].text).toBe("new");
+  });
+});
+
+describe("a file with notes", () => {
+  it("goes there and back", () => {
+    const notes = { bhsa: { "Genesis 1:1": { text: "a", starred: true, updated: "2026-01-01T00:00:00.000Z" } } };
+    expect(notesFromFile(JSON.parse(notesFile(notes)))).toEqual(notes);
+    expect(countNotes(notes)).toBe(1);
+  });
+
+  it("is told from other files", () => {
+    expect(notesFromFile({ appName: "ETCBC/bhsa" })).toBeNull();
+    expect(notesFromFile([1])).toBeNull();
+    expect(notesFromFile(null)).toBeNull();
+  });
+});
+
+describe("the window's address", () => {
+  it("loses its version", () => {
+    expect(withoutVersion({ pathname: "/", search: "?_v=0.1.6" })).toBe("/");
+    expect(withoutVersion({ pathname: "/", search: "?_v=0.1.6&c0=bhsa" })).toBe("/?c0=bhsa");
+    expect(withoutVersion({ pathname: "/", search: "?c0=bhsa" })).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { useHealth } from "./shared/health";
+import { Starting } from "./Starting";
 import type { CorpusDownload } from "./types";
 
 // The standalone program's first screen when corpora are missing: it asks once
@@ -63,10 +64,10 @@ export function StartDownloads({ children }: { children: ReactNode }) {
     setDone(true);
   }, [finished, client]);
 
-  // nothing to ask, or not yet known whether to: the interface (or nothing, briefly)
-  if (health.isPending) return null;
+  // nothing to ask, or not yet known whether to: the interface
+  if (health.isPending) return <Starting />;
   if (!ask) return <>{children}</>;
-  if (downloads.isPending) return null;
+  if (downloads.isPending) return <Starting />;
   if (fetching === null && missing.length === 0) return <>{children}</>;
 
   const start = async (ids: string[]) => {

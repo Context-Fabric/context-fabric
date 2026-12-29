@@ -70,6 +70,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="show the browser in a window of its own (needs pywebview);"
         " closing it stops the server",
     )
+    # for the packaging tests: close the window once the interface runs in it,
+    # and fail if it doesn't
+    parser.add_argument("--check-window", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--hide",
         action="append",
@@ -297,6 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     from cfabric_browser.corpora import CorpusService, load_settings, resolve_corpus
     from cfabric_browser.guard import LOCAL_HOSTS
     from cfabric_browser.interfaces import read_ui_settings, ui_id
+    from cfabric_browser.notes import NoteStore
     from cfabric_browser.workers import SearchPool
 
     try:
@@ -349,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
     from cfabric_browser.assistant import running
 
     host = args.host
+    onlyHere = host in ("127.0.0.1", "localhost", "::1")
     app = create_app(
         service,
         pool,
@@ -357,7 +362,8 @@ def main(argv: list[str] | None = None) -> int:
         hidden_uis=hidden,
         ask_downloads=args.ask_downloads,
         # reachable from other machines: under names we can't know
-        hosts=list(LOCAL_HOSTS) if host in ("127.0.0.1", "localhost", "::1") else None,
+        hosts=list(LOCAL_HOSTS) if onlyHere else None,
+        notes=NoteStore() if onlyHere else None,
     )
 
     port = args.port
@@ -370,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             port = DEFAULT_PORT
     url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}/"
-    if host not in ("127.0.0.1", "localhost", "::1"):
+    if not onlyHere:
         print(
             "Warning: the browser is reachable from other machines on this network.",
             file=sys.stderr,
@@ -386,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
         from cfabric_browser.window import run_window
 
         print(f"CACCHT Explorer at {url}, in its own window", flush=True)
-        return run_window(app, host, port, url)
+        return run_window(app, host, port, url, check=args.check_window)
 
     print(f"CACCHT Explorer at {url}  (Ctrl+C to stop)", flush=True)
     if not args.no_open:

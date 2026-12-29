@@ -8,7 +8,12 @@ In the Reader, click a verse and open the *Notes* tab of the panel:
 - `☆` bookmarks the verse (`★` when it is bookmarked);
 - *All your notes in …* lists your notes in that text, the newest first; click one to go to its verse.
 
-Notes stay on your computer, in the program (or, if you use the Explorer in your web browser, in that browser). They go along when you export a workspace, so that is also how you take them to another computer.
+Notes stay on your computer, in the file `.cfabric/annotations/notes.json` in your home folder, so a new version of the program finds them. To keep a copy, or to take them to another computer:
+
+- *Export all notes* saves your notes on all texts as one file;
+- *Import notes* adds the notes in such a file to yours. Where both have a note on the same verse, the newer one is kept.
+
+Your notes also go along when you export a workspace.
 
 ## Workspaces
 

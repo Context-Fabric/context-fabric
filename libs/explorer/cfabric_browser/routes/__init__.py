@@ -20,8 +20,10 @@ from cfabric_browser.corpora import CorpusService
 from cfabric_browser.dictionaries.manage import DictionaryJobs
 from cfabric_browser.dictionaries.store import Dictionaries
 from cfabric_browser.downloads import DownloadJobs
+from cfabric_browser.notes import NoteStore
 from cfabric_browser.routes import (
     lexicon,
+    notes,
     parallel,
     proposals,
     reading,
@@ -41,6 +43,7 @@ def build_router(
     downloads: DownloadJobs | None = None,
     dictionaries: DictionaryJobs | None = None,
     assistant: Tools | None = None,
+    note_store: NoteStore | None = None,
 ) -> APIRouter:
     lookups = dictionaries if dictionaries is not None else DictionaryJobs()
     ctx = Context(
@@ -52,8 +55,10 @@ def build_router(
         store=Dictionaries(lookups.root),
         jobs=translations if translations is not None else Jobs(service.roots[0]),
         fetches=downloads if downloads is not None else DownloadJobs(service.roots[0]),
+        notes=note_store,
     )
     router = APIRouter(prefix="/api")
-    for area in (library_routes, reading, parallel, search, proposals, lexicon):
+    areas = (library_routes, reading, parallel, search, proposals, lexicon, notes)
+    for area in areas:
         router.include_router(area.build(ctx))
     return router

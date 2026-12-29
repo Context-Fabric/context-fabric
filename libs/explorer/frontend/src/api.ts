@@ -28,6 +28,8 @@ import type {
   Health,
 } from "./types";
 
+import type { Notes } from "./shared/notes";
+
 export class ApiError extends Error {
   status: number;
   problems: Problem[];
@@ -83,6 +85,18 @@ export interface RenderParams {
 const corpusPath = (corpus: string) => `/api/corpora/${encodeURIComponent(corpus)}`;
 
 export const api = {
+  notes: () => request<{ enabled: boolean; notes: Notes }>("/api/notes"),
+  /** Keep a note on a verse; one without text or star is removed. Gives all notes. */
+  setNote: (corpus: string, ref: string, note: { text: string; starred: boolean }) =>
+    request<{ enabled: boolean; notes: Notes }>("/api/notes", {
+      method: "PUT",
+      body: JSON.stringify({ corpus, ref, text: note.text, starred: note.starred }),
+    }),
+  importNotes: (notes: Notes) =>
+    request<{ enabled: boolean; notes: Notes }>("/api/notes/import", {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    }),
   health: () => request<Health>("/api/health"),
 
   corpora: () => request<{ corpora: { name: string; title: string; translation?: boolean }[] }>("/api/corpora"),
