@@ -91,11 +91,8 @@ Requires Python **3.13 or later** (no required runtime dependencies).
 # Core library
 pip install context-fabric
 
-# With MCP server (installs stable cfabric-mcp>=0.1.9)
+# With MCP server (installs cfabric-mcp>=0.2.0)
 pip install "context-fabric[mcp]"
-
-# Or install the 0.2.0rc1 prerelease directly
-pip install --pre cfabric-mcp
 ```
 
 Optional extras:
@@ -103,7 +100,7 @@ Optional extras:
 | Extra | Adds |
 |---|---|
 | `context-fabric[explorer]` | `cfabric-browser[window]` (CACCHT Explorer) |
-| `context-fabric[mcp]` | `cfabric-mcp>=0.1.9` server for AI agents (or `pip install --pre cfabric-mcp` for `0.2.0rc1`) |
+| `context-fabric[mcp]` | `cfabric-mcp>=0.2.0` server for AI agents |
 | `context-fabric[numpy]` | NumPy, for `F.<feature>.vs_array` |
 | `context-fabric[download]` | `huggingface_hub`, for `cfabric.download` |
 | `context-fabric[benchmarks]` | `cfabric-benchmarks` suite |
