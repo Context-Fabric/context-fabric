@@ -10,7 +10,6 @@ import type {
   DocsIndex,
   NavItem,
   NavSection,
-  SearchItem,
 } from "@/types/docs";
 
 // Read documentation JSON files from the monorepo docs directory at build time
@@ -187,8 +186,8 @@ export function getClass(
   path: string[],
   className: string
 ): DocClass | null {
-  const module = getModule(packageName, path);
-  return module?.classes?.[className] ?? null;
+  const mod = getModule(packageName, path);
+  return mod?.classes?.[className] ?? null;
 }
 
 /**
@@ -199,8 +198,8 @@ export function getFunction(
   path: string[],
   functionName: string
 ): DocFunction | null {
-  const module = getModule(packageName, path);
-  return module?.functions?.[functionName] ?? null;
+  const mod = getModule(packageName, path);
+  return mod?.functions?.[functionName] ?? null;
 }
 
 /**
@@ -284,70 +283,6 @@ export function getPackages(): Array<{
     summary: pkg.docstring?.summary || "",
     path: `/docs/api/${name}`,
   }));
-}
-
-/**
- * Build a flat list of all documentable items for search indexing
- */
-export function buildSearchIndex(): SearchItem[] {
-  const items: SearchItem[] = [];
-
-  for (const [pkgName, pkg] of Object.entries(packages)) {
-    function traverse(mod: DocModule, basePath: string) {
-      // Add the module itself
-      items.push({
-        type: "module",
-        name: mod.name,
-        path: basePath,
-        package: pkgName,
-        summary: mod.docstring?.summary || "",
-      });
-
-      // Add classes
-      for (const [name, cls] of Object.entries(mod.classes || {})) {
-        items.push({
-          type: "class",
-          name,
-          path: `${basePath}#${name}`,
-          package: pkgName,
-          summary: cls.docstring?.summary || "",
-        });
-
-        // Add methods
-        for (const [methodName, method] of Object.entries(cls.methods || {})) {
-          if (methodName.startsWith("_") && methodName !== "__init__") continue;
-          items.push({
-            type: "method",
-            name: `${name}.${methodName}`,
-            path: `${basePath}#${name}.${methodName}`,
-            package: pkgName,
-            summary: method.docstring?.summary || "",
-          });
-        }
-      }
-
-      // Add functions
-      for (const [name, fn] of Object.entries(mod.functions || {})) {
-        if (name.startsWith("_")) continue;
-        items.push({
-          type: "function",
-          name,
-          path: `${basePath}#${name}`,
-          package: pkgName,
-          summary: fn.docstring?.summary || "",
-        });
-      }
-
-      // Recurse into submodules
-      for (const [name, child] of Object.entries(mod.modules || {})) {
-        traverse(child, `${basePath}/${name}`);
-      }
-    }
-
-    traverse(pkg, `/docs/api/${pkgName}`);
-  }
-
-  return items;
 }
 
 /**

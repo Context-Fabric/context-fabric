@@ -563,7 +563,8 @@ impl PyFabric {
     ///
     /// Args:
     ///     output_path: Where to write the cache.
-    ///     features: Accepted for symmetry with `load`; the cache holds all features.
+    ///     features: Optional feature filter for single-location compiles; ignored for
+    ///         multi-location compiles (which cache all features).
     ///     silent: Verbosity for this call.
     #[pyo3(signature = (output_path, features=None, silent=Silent::DEFAULT), text_signature = "($self, output_path, features=None, silent='auto')")]
     fn compile(

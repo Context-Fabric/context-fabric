@@ -181,12 +181,13 @@ function CollapsibleSection({
   );
 
   const [isOpen, setIsOpen] = useState(defaultOpen || hasActiveItem);
-
-  useEffect(() => {
+  const [prevHasActiveItem, setPrevHasActiveItem] = useState(hasActiveItem);
+  if (hasActiveItem !== prevHasActiveItem) {
+    setPrevHasActiveItem(hasActiveItem);
     if (hasActiveItem) {
       setIsOpen(true);
     }
-  }, [hasActiveItem]);
+  }
 
   return (
     <div>
@@ -250,11 +251,11 @@ interface SidebarProps {
 export function Sidebar({ navigation }: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Close on route change
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   // Close on escape
   useEffect(() => {

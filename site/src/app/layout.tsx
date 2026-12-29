@@ -22,6 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://context-fabric.ai"),
   title: "Context-Fabric - Corpus Analysis Infrastructure",
   description: "Production-ready corpus analysis for the age of AI. Memory-efficient storage and querying for annotated text corpora.",
   keywords: ["corpus analysis", "text-fabric", "nlp", "digital humanities", "biblical studies", "mcp"],

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,15 @@ PACKAGES = [
 
 REPO_ROOT = Path(__file__).parent.parent.parent
 OUTPUT_DIR = REPO_ROOT / "docs" / "api"
+GRIFFE_CONFIG = REPO_ROOT / "griffe.toml"
+
+
+def load_griffe_config() -> dict[str, Any]:
+    """Load Griffe settings from griffe.toml."""
+    if not GRIFFE_CONFIG.is_file():
+        return {}
+    with GRIFFE_CONFIG.open("rb") as f:
+        return tomllib.load(f).get("griffe", {})
 
 
 def generate_package_docs(package_name: str, package_path: str) -> dict[str, Any]:
@@ -54,14 +64,19 @@ def generate_package_docs(package_name: str, package_path: str) -> dict[str, Any
     RuntimeError
         If Griffe fails to generate documentation.
     """
+    cfg = load_griffe_config()
+    cmd = [
+        sys.executable, "-m", "griffe", "dump", package_name,
+        "--docstyle", str(cfg.get("docstring_style", "numpy")),
+        "--search", str(REPO_ROOT / package_path),
+    ]
+    if cfg.get("resolve_aliases", True):
+        cmd.append("--resolve-aliases")
+    for ext in cfg.get("extensions", ["griffe_typingdoc"]):
+        cmd.extend(["-e", str(ext)])
+
     result = subprocess.run(
-        [
-            sys.executable, "-m", "griffe", "dump", package_name,
-            "--docstyle", "numpy",
-            "--search", str(REPO_ROOT / package_path),
-            "--resolve-aliases",
-            "-e", "griffe_typingdoc",
-        ],
+        cmd,
         capture_output=True,
         text=True,
         cwd=REPO_ROOT,

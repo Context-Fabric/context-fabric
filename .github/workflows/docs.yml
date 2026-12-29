@@ -10,7 +10,7 @@ on:
       - 'libs/benchmarks/**/*.py'
       - 'libs/core/src/**/*.rs'
       - 'scripts/docs/**'
-      # griffe CLI flags are passed directly in scripts/docs/generate_docs.py
+      - 'griffe.toml'
   workflow_dispatch:
 
 jobs:

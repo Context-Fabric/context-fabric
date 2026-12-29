@@ -154,7 +154,7 @@ cfabric-bench latency \
 | `--queries` | 50 | Number of search patterns to test |
 | `--iterations` | 10 | Iterations per pattern |
 | `--runs` | 5 | Number of benchmark runs |
-| `--validation-corpus` | `None` | Accepted by the CLI, currently unused |
+| `--validation-corpus` | `None` | Optional corpus name for pre-run query validation |
 | `--corpora-dir` | `libs/benchmarks/.corpora` | Directory containing corpora (via `get_default_corpora_dir()`) |
 | `--output-dir` | `./benchmark_results` | Output directory |
 

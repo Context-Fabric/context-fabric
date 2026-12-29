@@ -446,8 +446,19 @@ def latency(
 
     click.echo(f"Running latency benchmark on {corpus}")
 
+    val_corpus: CorpusConfig | None = None
+    if validation_corpus:
+        val_corpus = next((c for c in all_corpora if c.name == validation_corpus), None)
+        if not val_corpus:
+            click.echo(
+                f"Validation corpus '{validation_corpus}' not found. "
+                f"Available: {', '.join(c.name for c in all_corpora)}",
+                err=True,
+            )
+            return
+
     runner = LatencyBenchmarkRunner(config)
-    result = runner.run(target, queries=curated_queries)
+    result = runner.run(target, queries=curated_queries, validation_corpus=val_corpus)
 
     # Save results
     patterns_data = [p.model_dump() for p in result.queries]
