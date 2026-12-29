@@ -5,12 +5,12 @@ Use Context-Fabric with LangChain and LangGraph agents via the [langchain-mcp-ad
 ## Installation
 
 ```bash
-pip install langchain-mcp-adapters langgraph
+pip install langchain-mcp-adapters langgraph langchain-openai
 ```
 
 ## Connecting to Context-Fabric
 
-Use `MultiServerMCPClient` to connect to the Context-Fabric MCP server (note that in `langchain-mcp-adapters>=0.1.0`, `MultiServerMCPClient` is no longer an async context manager — call `await client.get_tools()` directly):
+Use `MultiServerMCPClient` to connect to the Context-Fabric MCP server (in `langchain-mcp-adapters>=0.1.0`, `MultiServerMCPClient` is no longer an async context manager — call `await client.get_tools()` directly; examples below assume an async context or notebook):
 
 ```python
 from langchain_mcp_adapters.client import MultiServerMCPClient
@@ -22,7 +22,7 @@ client = MultiServerMCPClient({
         # Use full path for virtual environments:
         # "command": "/path/to/venv/bin/cfabric-mcp",
         "command": "cfabric-mcp",
-        "args": ["--corpus", "/path/to/bhsa/tf/2021"],
+        "args": ["--corpus", "bhsa=/path/to/bhsa/tf/2021"],
         "transport": "stdio",
     }
 })
@@ -93,7 +93,7 @@ async def research_query(question: str):
     client = MultiServerMCPClient({
         "context-fabric": {
             "command": "cfabric-mcp",
-            "args": ["--corpus", "/path/to/bhsa/tf/2021"],
+            "args": ["--corpus", "bhsa=/path/to/bhsa/tf/2021"],
             "transport": "stdio",
         }
     })

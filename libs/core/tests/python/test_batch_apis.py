@@ -101,6 +101,7 @@ def test_vs_array_fill_sentinel(api):
 
 
 def test_vs_array_rejects_non_int_feature(api, words):
+    pytest.importorskip("numpy")
     with pytest.raises(TypeError):
         api.F.pos.vs_array(words)
 

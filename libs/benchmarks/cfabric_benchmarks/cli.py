@@ -384,7 +384,7 @@ def memory(
 @click.option("--queries", default=50, help="Number of curated BHSA patterns to run", show_default=True)
 @click.option("--iterations", default=10, help="Iterations per pattern", show_default=True)
 @click.option("--runs", default=5, help="Number of benchmark runs", show_default=True)
-@click.option("--validation-corpus", help="Corpus for pattern validation (default: smallest available)")
+@click.option("--validation-corpus", help="Optional corpus for pattern validation (default: target corpus)")
 @click.option(
     "--corpora-dir",
     type=click.Path(exists=True, path_type=Path),
@@ -458,7 +458,11 @@ def latency(
             return
 
     runner = LatencyBenchmarkRunner(config)
-    result = runner.run(target, queries=curated_queries, validation_corpus=val_corpus)
+    result = runner.run(
+        target,
+        queries=curated_queries,
+        validation_corpus=val_corpus if val_corpus and val_corpus.name != target.name else None,
+    )
 
     # Save results
     patterns_data = [p.model_dump() for p in result.queries]

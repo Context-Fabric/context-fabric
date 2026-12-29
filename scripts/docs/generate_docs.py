@@ -72,8 +72,11 @@ def generate_package_docs(package_name: str, package_path: str) -> dict[str, Any
     ]
     if cfg.get("resolve_aliases", True):
         cmd.append("--resolve-aliases")
-    for ext in cfg.get("extensions", ["griffe_typingdoc"]):
-        cmd.extend(["-e", str(ext)])
+    if not cfg.get("allow_inspection", True):
+        cmd.append("--no-inspection")
+    extensions = [str(ext) for ext in cfg.get("extensions", ["griffe_typingdoc"])]
+    if extensions:
+        cmd.extend(["-e", ",".join(extensions)])
 
     result = subprocess.run(
         cmd,
