@@ -240,4 +240,5 @@ def test_batch_lookups_ignore_rows_beyond_max_node_in_a_corrupted_cache(tmp_path
 
     api = Fabric(silent="deep").openMapped(str(cache))
     assert api.F.score.vs(list(range(1, 9)))[0] is None
+    pytest.importorskip("numpy")
     assert api.F.score.vs_array(list(range(1, 9)))[0] == 0
