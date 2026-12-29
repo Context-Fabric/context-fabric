@@ -1,7 +1,7 @@
 {
   "name": "cfabric_benchmarks",
   "kind": "module",
-  "path": "",
+  "path": "cfabric_benchmarks",
   "docstring": {
     "summary": "Context-Fabric Benchmarking Suite.",
     "description": "Context-Fabric Benchmarking Suite.\n\nA comprehensive benchmarking package for comparing Context-Fabric and Text-Fabric\nperformance across memory usage, query latency, and scaling characteristics.",
@@ -13,7 +13,7 @@
     "analysis": {
       "name": "analysis",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.analysis",
       "docstring": {
         "summary": "Statistical analysis module for benchmark results.",
         "description": "Statistical analysis module for benchmark results.",
@@ -25,7 +25,7 @@
         "comparison": {
           "name": "comparison",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.analysis.comparison",
           "docstring": {
             "summary": "Comparison utilities for TF vs CF benchmark results.",
             "description": "Comparison utilities for TF vs CF benchmark results.",
@@ -86,7 +86,7 @@
             "compare_memory_results": {
               "name": "compare_memory_results",
               "kind": "function",
-              "signature": "(result: MemoryBenchmarkResult, mode: Literal[('single', 'spawn', 'fork')] = 'single')",
+              "signature": "(result: MemoryBenchmarkResult, mode: Literal['single', 'spawn', 'fork'] = 'single')",
               "docstring": {
                 "summary": "Compare TF vs CF memory usage for a specific mode.",
                 "description": "Compare TF vs CF memory usage for a specific mode.\n\nArgs:\n    result: Memory benchmark result containing measurements\n    mode: Benchmark mode to compare\n\nReturns:\n    ComparisonResult with memory comparison statistics",
@@ -101,7 +101,7 @@
                 },
                 {
                   "name": "mode",
-                  "type": "Literal[('single', 'spawn', 'fork')]",
+                  "type": "Literal['single', 'spawn', 'fork']",
                   "default": "'single'",
                   "kind": "positional or keyword"
                 }
@@ -114,7 +114,7 @@
             "compute_latency_stats_by_category": {
               "name": "compute_latency_stats_by_category",
               "kind": "function",
-              "signature": "(measurements: list[QueryMeasurement], queries: list, category: str, implementation: Literal[('TF', 'CF')])",
+              "signature": "(measurements: list[QueryMeasurement], queries: list, category: str, implementation: Literal['TF', 'CF'])",
               "docstring": {
                 "summary": "Compute latency statistics for a category of patterns.",
                 "description": "Compute latency statistics for a category of patterns.\n\nArgs:\n    measurements: All query measurements\n    patterns: All search queries\n    category: Category to filter by\n    implementation: Implementation to filter by\n\nReturns:\n    LatencyStatistics for the category",
@@ -141,7 +141,7 @@
                 },
                 {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "default": null,
                   "kind": "positional or keyword"
                 }
@@ -154,7 +154,7 @@
             "compute_latency_stats_by_query": {
               "name": "compute_latency_stats_by_query",
               "kind": "function",
-              "signature": "(measurements: list[QueryMeasurement], query_id: str, implementation: Literal[('TF', 'CF')])",
+              "signature": "(measurements: list[QueryMeasurement], query_id: str, implementation: Literal['TF', 'CF'])",
               "docstring": {
                 "summary": "Compute latency statistics for a specific pattern and implementation.",
                 "description": "Compute latency statistics for a specific pattern and implementation.\n\nArgs:\n    measurements: All query measurements\n    query_id: Pattern ID to filter by\n    implementation: Implementation to filter by\n\nReturns:\n    LatencyStatistics for the pattern",
@@ -175,7 +175,7 @@
                 },
                 {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "default": null,
                   "kind": "positional or keyword"
                 }
@@ -259,7 +259,7 @@
         "statistics": {
           "name": "statistics",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.analysis.statistics",
           "docstring": {
             "summary": "Statistical analysis functions for benchmark results.",
             "description": "Statistical analysis functions for benchmark results.",
@@ -285,14 +285,14 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(list[float], list[float])]"
+                "type": "tuple[list[float], list[float]]"
               },
               "decorators": []
             },
             "compare_implementations": {
               "name": "compare_implementations",
               "kind": "function",
-              "signature": "(tf_values: list[float], cf_values: list[float], metric_name: str, unit: str, metric_type: Literal[('time', 'memory', 'other')] = 'other', significance_level: float = 0.05)",
+              "signature": "(tf_values: list[float], cf_values: list[float], metric_name: str, unit: str, metric_type: Literal['time', 'memory', 'other'] = 'other', significance_level: float = 0.05)",
               "docstring": {
                 "summary": "Compare TF and CF measurements for a metric.",
                 "description": "Compare TF and CF measurements for a metric.\n\nArgs:\n    tf_values: Text-Fabric measurements\n    cf_values: Context-Fabric measurements\n    metric_name: Name of the metric\n    unit: Unit of measurement\n    metric_type: Type of metric for computing comparison ratios\n    significance_level: P-value threshold for statistical significance\n\nReturns:\n    ComparisonResult with statistics, comparison metrics, and effect size",
@@ -325,7 +325,7 @@
                 },
                 {
                   "name": "metric_type",
-                  "type": "Literal[('time', 'memory', 'other')]",
+                  "type": "Literal['time', 'memory', 'other']",
                   "default": "'other'",
                   "kind": "positional or keyword"
                 },
@@ -344,7 +344,7 @@
             "compute_confidence_interval": {
               "name": "compute_confidence_interval",
               "kind": "function",
-              "signature": "(values:  | list[float], confidence: float = 0.95)",
+              "signature": "(values: np.ndarray | list[float], confidence: float = 0.95)",
               "docstring": {
                 "summary": "Compute confidence interval for the mean.",
                 "description": "Compute confidence interval for the mean.\n\nArgs:\n    values: Array of values\n    confidence: Confidence level (default 0.95 for 95% CI)\n\nReturns:\n    Tuple of (lower_bound, upper_bound)",
@@ -353,7 +353,7 @@
               "parameters": [
                 {
                   "name": "values",
-                  "type": " | list[float]",
+                  "type": "np.ndarray | list[float]",
                   "default": null,
                   "kind": "positional or keyword"
                 },
@@ -365,7 +365,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float)]"
+                "type": "tuple[float, float]"
               },
               "decorators": []
             },
@@ -387,14 +387,14 @@
                 }
               ],
               "returns": {
-                "type": "dict[(str, float)]"
+                "type": "dict[str, float]"
               },
               "decorators": []
             },
             "compute_percentiles": {
               "name": "compute_percentiles",
               "kind": "function",
-              "signature": "(values:  | list[float], percentiles: list[int])",
+              "signature": "(values: np.ndarray | list[float], percentiles: list[int])",
               "docstring": {
                 "summary": "Compute multiple percentiles.",
                 "description": "Compute multiple percentiles.\n\nArgs:\n    values: Array of values\n    percentiles: List of percentiles to compute (e.g., [50, 90, 95, 99])\n\nReturns:\n    Dictionary mapping percentile to value",
@@ -403,7 +403,7 @@
               "parameters": [
                 {
                   "name": "values",
-                  "type": " | list[float]",
+                  "type": "np.ndarray | list[float]",
                   "default": null,
                   "kind": "positional or keyword"
                 },
@@ -415,7 +415,7 @@
                 }
               ],
               "returns": {
-                "type": "dict[(int, float)]"
+                "type": "dict[int, float]"
               },
               "decorators": []
             },
@@ -456,7 +456,7 @@
             "linear_regression": {
               "name": "linear_regression",
               "kind": "function",
-              "signature": "(x: list[float] | , y: list[float] | )",
+              "signature": "(x: list[float] | np.ndarray, y: list[float] | np.ndarray)",
               "docstring": {
                 "summary": "Perform simple linear regression.",
                 "description": "Perform simple linear regression.\n\nArgs:\n    x: Independent variable values\n    y: Dependent variable values\n\nReturns:\n    Tuple of (slope, intercept, r_squared)",
@@ -465,19 +465,19 @@
               "parameters": [
                 {
                   "name": "x",
-                  "type": "list[float] | ",
+                  "type": "list[float] | np.ndarray",
                   "default": null,
                   "kind": "positional or keyword"
                 },
                 {
                   "name": "y",
-                  "type": "list[float] | ",
+                  "type": "list[float] | np.ndarray",
                   "default": null,
                   "kind": "positional or keyword"
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float, float)]"
+                "type": "tuple[float, float, float]"
               },
               "decorators": []
             },
@@ -505,7 +505,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float)]"
+                "type": "tuple[float, float]"
               },
               "decorators": []
             }
@@ -605,7 +605,7 @@
     "cli": {
       "name": "cli",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.cli",
       "docstring": {
         "summary": "Command-line interface for cfabric benchmarks.",
         "description": "Command-line interface for cfabric benchmarks.",
@@ -628,8 +628,8 @@
           },
           "decorators": [
             {
-              "endlineno": 43,
-              "lineno": 43,
+              "endlineno": 50,
+              "lineno": 50,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -651,8 +651,8 @@
               }
             },
             {
-              "endlineno": 44,
-              "lineno": 44,
+              "endlineno": 51,
+              "lineno": 51,
               "value": {
                 "arguments": [
                   {
@@ -673,7 +673,11 @@
                       ]
                     },
                     "name": "version",
-                    "value": "'0.1.0'"
+                    "value": {
+                      "cls": "ExprName",
+                      "member": null,
+                      "name": "_VERSION"
+                    }
                   },
                   {
                     "cls": "ExprKeyword",
@@ -753,8 +757,8 @@
           },
           "decorators": [
             {
-              "endlineno": 670,
-              "lineno": 670,
+              "endlineno": 694,
+              "lineno": 694,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -859,8 +863,8 @@
           },
           "decorators": [
             {
-              "endlineno": 53,
-              "lineno": 53,
+              "endlineno": 60,
+              "lineno": 60,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -882,8 +886,8 @@
               }
             },
             {
-              "endlineno": 59,
-              "lineno": 54,
+              "endlineno": 66,
+              "lineno": 61,
               "value": {
                 "arguments": [
                   "'--memory-runs'",
@@ -967,8 +971,8 @@
               }
             },
             {
-              "endlineno": 65,
-              "lineno": 60,
+              "endlineno": 72,
+              "lineno": 67,
               "value": {
                 "arguments": [
                   "'--latency-runs'",
@@ -1052,8 +1056,8 @@
               }
             },
             {
-              "endlineno": 71,
-              "lineno": 66,
+              "endlineno": 78,
+              "lineno": 73,
               "value": {
                 "arguments": [
                   "'--progressive-runs'",
@@ -1137,8 +1141,8 @@
               }
             },
             {
-              "endlineno": 77,
-              "lineno": 72,
+              "endlineno": 84,
+              "lineno": 79,
               "value": {
                 "arguments": [
                   "'--warmup'",
@@ -1222,8 +1226,8 @@
               }
             },
             {
-              "endlineno": 83,
-              "lineno": 78,
+              "endlineno": 90,
+              "lineno": 85,
               "value": {
                 "arguments": [
                   "'--workers'",
@@ -1307,8 +1311,8 @@
               }
             },
             {
-              "endlineno": 89,
-              "lineno": 84,
+              "endlineno": 96,
+              "lineno": 91,
               "value": {
                 "arguments": [
                   "'--corpora-dir'",
@@ -1455,8 +1459,8 @@
               }
             },
             {
-              "endlineno": 96,
-              "lineno": 90,
+              "endlineno": 103,
+              "lineno": 97,
               "value": {
                 "arguments": [
                   "'--output-dir'",
@@ -1613,8 +1617,8 @@
               }
             },
             {
-              "endlineno": 102,
-              "lineno": 97,
+              "endlineno": 109,
+              "lineno": 104,
               "value": {
                 "arguments": [
                   "'--queries'",
@@ -1698,8 +1702,8 @@
               }
             },
             {
-              "endlineno": 108,
-              "lineno": 103,
+              "endlineno": 115,
+              "lineno": 110,
               "value": {
                 "arguments": [
                   "'--iterations'",
@@ -1783,8 +1787,8 @@
               }
             },
             {
-              "endlineno": 114,
-              "lineno": 109,
+              "endlineno": 121,
+              "lineno": 116,
               "value": {
                 "arguments": [
                   "'--max-corpora'",
@@ -1868,8 +1872,8 @@
               }
             },
             {
-              "endlineno": 115,
-              "lineno": 115,
+              "endlineno": 122,
+              "lineno": 122,
               "value": {
                 "arguments": [
                   "'--no-pdf'",
@@ -2007,8 +2011,8 @@
           },
           "decorators": [
             {
-              "endlineno": 375,
-              "lineno": 375,
+              "endlineno": 382,
+              "lineno": 382,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -2030,8 +2034,8 @@
               }
             },
             {
-              "endlineno": 376,
-              "lineno": 376,
+              "endlineno": 383,
+              "lineno": 383,
               "value": {
                 "arguments": [
                   "'--corpus'",
@@ -2096,8 +2100,8 @@
               }
             },
             {
-              "endlineno": 377,
-              "lineno": 377,
+              "endlineno": 384,
+              "lineno": 384,
               "value": {
                 "arguments": [
                   "'--queries'",
@@ -2139,7 +2143,7 @@
                       ]
                     },
                     "name": "help",
-                    "value": "'Number of patterns to generate'"
+                    "value": "'Number of curated BHSA patterns to run'"
                   },
                   {
                     "cls": "ExprKeyword",
@@ -2181,8 +2185,8 @@
               }
             },
             {
-              "endlineno": 378,
-              "lineno": 378,
+              "endlineno": 385,
+              "lineno": 385,
               "value": {
                 "arguments": [
                   "'--iterations'",
@@ -2266,8 +2270,8 @@
               }
             },
             {
-              "endlineno": 379,
-              "lineno": 379,
+              "endlineno": 386,
+              "lineno": 386,
               "value": {
                 "arguments": [
                   "'--runs'",
@@ -2351,8 +2355,8 @@
               }
             },
             {
-              "endlineno": 380,
-              "lineno": 380,
+              "endlineno": 387,
+              "lineno": 387,
               "value": {
                 "arguments": [
                   "'--validation-corpus'",
@@ -2374,7 +2378,7 @@
                       ]
                     },
                     "name": "help",
-                    "value": "'Corpus for pattern validation (default: smallest available)'"
+                    "value": "'Optional corpus for pattern validation (default: target corpus)'"
                   }
                 ],
                 "cls": "ExprCall",
@@ -2396,8 +2400,8 @@
               }
             },
             {
-              "endlineno": 386,
-              "lineno": 381,
+              "endlineno": 393,
+              "lineno": 388,
               "value": {
                 "arguments": [
                   "'--corpora-dir'",
@@ -2544,8 +2548,8 @@
               }
             },
             {
-              "endlineno": 393,
-              "lineno": 387,
+              "endlineno": 400,
+              "lineno": 394,
               "value": {
                 "arguments": [
                   "'--output-dir'",
@@ -2706,7 +2710,7 @@
         "memory": {
           "name": "memory",
           "kind": "function",
-          "signature": "(corpus: tuple[(str, ...)], runs: int, warmup: int, workers: int, corpora_dir: Path | None, output_dir: Path)",
+          "signature": "(corpus: tuple[str, ...], runs: int, warmup: int, workers: int, corpora_dir: Path | None, output_dir: Path)",
           "docstring": {
             "summary": "Run memory benchmarks only.",
             "description": "Run memory benchmarks only.",
@@ -2715,7 +2719,7 @@
           "parameters": [
             {
               "name": "corpus",
-              "type": "tuple[(str, ...)]",
+              "type": "tuple[str, ...]",
               "default": null,
               "kind": "positional or keyword"
             },
@@ -2755,8 +2759,8 @@
           },
           "decorators": [
             {
-              "endlineno": 297,
-              "lineno": 297,
+              "endlineno": 304,
+              "lineno": 304,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -2778,8 +2782,8 @@
               }
             },
             {
-              "endlineno": 298,
-              "lineno": 298,
+              "endlineno": 305,
+              "lineno": 305,
               "value": {
                 "arguments": [
                   "'--corpus'",
@@ -2844,8 +2848,8 @@
               }
             },
             {
-              "endlineno": 299,
-              "lineno": 299,
+              "endlineno": 306,
+              "lineno": 306,
               "value": {
                 "arguments": [
                   "'--runs'",
@@ -2929,8 +2933,8 @@
               }
             },
             {
-              "endlineno": 300,
-              "lineno": 300,
+              "endlineno": 307,
+              "lineno": 307,
               "value": {
                 "arguments": [
                   "'--warmup'",
@@ -3014,8 +3018,8 @@
               }
             },
             {
-              "endlineno": 301,
-              "lineno": 301,
+              "endlineno": 308,
+              "lineno": 308,
               "value": {
                 "arguments": [
                   "'--workers'",
@@ -3099,8 +3103,8 @@
               }
             },
             {
-              "endlineno": 307,
-              "lineno": 302,
+              "endlineno": 314,
+              "lineno": 309,
               "value": {
                 "arguments": [
                   "'--corpora-dir'",
@@ -3247,8 +3251,8 @@
               }
             },
             {
-              "endlineno": 314,
-              "lineno": 308,
+              "endlineno": 321,
+              "lineno": 315,
               "value": {
                 "arguments": [
                   "'--output-dir'",
@@ -3446,8 +3450,8 @@
           },
           "decorators": [
             {
-              "endlineno": 462,
-              "lineno": 462,
+              "endlineno": 484,
+              "lineno": 484,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -3469,8 +3473,8 @@
               }
             },
             {
-              "endlineno": 463,
-              "lineno": 463,
+              "endlineno": 485,
+              "lineno": 485,
               "value": {
                 "arguments": [
                   "'--max-corpora'",
@@ -3554,8 +3558,8 @@
               }
             },
             {
-              "endlineno": 464,
-              "lineno": 464,
+              "endlineno": 486,
+              "lineno": 486,
               "value": {
                 "arguments": [
                   "'--runs'",
@@ -3639,8 +3643,8 @@
               }
             },
             {
-              "endlineno": 470,
-              "lineno": 465,
+              "endlineno": 492,
+              "lineno": 487,
               "value": {
                 "arguments": [
                   "'--corpora-dir'",
@@ -3787,8 +3791,8 @@
               }
             },
             {
-              "endlineno": 477,
-              "lineno": 471,
+              "endlineno": 499,
+              "lineno": 493,
               "value": {
                 "arguments": [
                   "'--output-dir'",
@@ -3974,8 +3978,8 @@
           },
           "decorators": [
             {
-              "endlineno": 527,
-              "lineno": 527,
+              "endlineno": 549,
+              "lineno": 549,
               "value": {
                 "arguments": [
                   "'validate-patterns'"
@@ -3999,8 +4003,8 @@
               }
             },
             {
-              "endlineno": 533,
-              "lineno": 528,
+              "endlineno": 555,
+              "lineno": 550,
               "value": {
                 "arguments": [
                   "'--corpora-dir'",
@@ -4147,8 +4151,8 @@
               }
             },
             {
-              "endlineno": 540,
-              "lineno": 534,
+              "endlineno": 562,
+              "lineno": 556,
               "value": {
                 "arguments": [
                   "'--output-dir'",
@@ -4309,7 +4313,7 @@
         "visualize": {
           "name": "visualize",
           "kind": "function",
-          "signature": "(results_dir: Path, format: Literal[('pdf', 'png', 'both')], charts: str)",
+          "signature": "(results_dir: Path, format: Literal['pdf', 'png', 'both'], charts: str)",
           "docstring": {
             "summary": "Generate visualizations from existing results.",
             "description": "Generate visualizations from existing results.\n\nBy default generates: progressive, latency, multicorpus charts.\nPer-corpus memory charts are not supported (require corpus stats not stored in CSV).",
@@ -4324,7 +4328,7 @@
             },
             {
               "name": "format",
-              "type": "Literal[('pdf', 'png', 'both')]",
+              "type": "Literal['pdf', 'png', 'both']",
               "default": null,
               "kind": "positional or keyword"
             },
@@ -4340,8 +4344,8 @@
           },
           "decorators": [
             {
-              "endlineno": 601,
-              "lineno": 601,
+              "endlineno": 625,
+              "lineno": 625,
               "value": {
                 "arguments": [],
                 "cls": "ExprCall",
@@ -4363,8 +4367,8 @@
               }
             },
             {
-              "endlineno": 602,
-              "lineno": 602,
+              "endlineno": 626,
+              "lineno": 626,
               "value": {
                 "arguments": [
                   "'results_dir'",
@@ -4471,8 +4475,8 @@
               }
             },
             {
-              "endlineno": 603,
-              "lineno": 603,
+              "endlineno": 627,
+              "lineno": 627,
               "value": {
                 "arguments": [
                   "'--format'",
@@ -4584,8 +4588,8 @@
               }
             },
             {
-              "endlineno": 609,
-              "lineno": 604,
+              "endlineno": 633,
+              "lineno": 628,
               "value": {
                 "arguments": [
                   "'--charts'",
@@ -4694,6 +4698,10 @@
           "name": "get_corpora_by_size",
           "target": "cfabric_benchmarks.models.config.get_corpora_by_size"
         },
+        "importlib": {
+          "name": "importlib",
+          "target": "importlib"
+        },
         "json": {
           "name": "json",
           "target": "json"
@@ -4727,7 +4735,7 @@
     "corpora": {
       "name": "corpora",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.corpora",
       "docstring": {
         "summary": "Corpora management utilities for downloading and validating test corpora.",
         "description": "Corpora management utilities for downloading and validating test corpora.",
@@ -4739,10 +4747,10 @@
         "download": {
           "name": "download",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.corpora.download",
           "docstring": {
             "summary": "Download and organize Text-Fabric corpora for benchmarking.",
-            "description": "Download and organize Text-Fabric corpora for benchmarking.\n\nDownloads 10 biblical studies corpora, keeping only .tf files.\nEach corpus is organized as: .corpora/{corpus}/tf/*.tf with a README.md\n\nUsage:\n    python benchmarks/download_corpora.py",
+            "description": "Download and organize Text-Fabric corpora for benchmarking.\n\nDownloads 11 biblical studies corpora, keeping only .tf files.\nEach corpus is organized as: .corpora/{corpus}/tf/*.tf with a README.md\n\nUsage:\n    python -m cfabric_benchmarks.corpora.download",
             "parsed": []
           },
           "classes": {},
@@ -4918,17 +4926,17 @@
         "validate": {
           "name": "validate",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.corpora.validate",
           "docstring": {
             "summary": "Validate Text-Fabric corpora loading in both Text-Fabric and Context-Fabric.",
-            "description": "Validate Text-Fabric corpora loading in both Text-Fabric and Context-Fabric.\n\nTests each corpus with:\n1. Text-Fabric loading from .tf files\n2. Context-Fabric loading from .tf files (which auto-compiles to .cfm)\n3. Context-Fabric loading from .cfm cache\n\nAlso samples feature values from both .tf and .cfm loading paths to verify\ndata integrity through the compile/load cycle.\n\nTests each corpus one at a time to ensure clean memory state and accurate error attribution.\n\nUsage:\n    python benchmarks/validate_corpora.py\n    python benchmarks/validate_corpora.py --corpus bhsa  # Test single corpus",
+            "description": "Validate Text-Fabric corpora loading in both Text-Fabric and Context-Fabric.\n\nTests each corpus with:\n1. Text-Fabric loading from .tf files\n2. Context-Fabric loading from .tf files (which auto-compiles to .cfr)\n3. Context-Fabric loading from .cfr cache\n\nAlso samples feature values from both .tf and .cfr loading paths to verify\ndata integrity through the compile/load cycle.\n\nTests each corpus one at a time to ensure clean memory state and accurate error attribution.\n\nUsage:\n    python -m cfabric_benchmarks.corpora.validate\n    python -m cfabric_benchmarks.corpora.validate --corpus bhsa  # Test single corpus",
             "parsed": []
           },
           "classes": {
             "CorpusStats": {
               "name": "CorpusStats",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.corpora.validate.CorpusStats",
               "docstring": {
                 "summary": "Statistics from loading a corpus.",
                 "description": "Statistics from loading a corpus.",
@@ -4943,7 +4951,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -5008,7 +5016,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0"
                 },
@@ -5018,7 +5026,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -5028,7 +5036,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0"
                 },
@@ -5038,7 +5046,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0"
                 },
@@ -5048,7 +5056,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0"
                 },
@@ -5058,7 +5066,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0"
                 },
@@ -5068,7 +5076,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 }
@@ -5077,7 +5085,7 @@
             "FeatureSamples": {
               "name": "FeatureSamples",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.corpora.validate.FeatureSamples",
               "docstring": {
                 "summary": "Sampled feature values for validation.",
                 "description": "Sampled feature values for validation.",
@@ -5088,11 +5096,11 @@
                 "__init__": {
                   "name": "__init__",
                   "kind": "function",
-                  "signature": "(self, node_samples: dict[(str, list[tuple[(int, Any)]])], edge_samples: dict[(str, list[tuple[(int, int, Any)]])], text_samples: list[tuple[(int, str)]])",
+                  "signature": "(self, node_samples: dict[str, list[tuple[int, Any]]], edge_samples: dict[str, list[tuple[int, int, Any]]], text_samples: list[tuple[int, str]])",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -5103,19 +5111,19 @@
                     },
                     {
                       "name": "node_samples",
-                      "type": "dict[(str, list[tuple[(int, Any)]])]",
+                      "type": "dict[str, list[tuple[int, Any]]]",
                       "default": null,
                       "kind": "positional or keyword"
                     },
                     {
                       "name": "edge_samples",
-                      "type": "dict[(str, list[tuple[(int, int, Any)]])]",
+                      "type": "dict[str, list[tuple[int, int, Any]]]",
                       "default": null,
                       "kind": "positional or keyword"
                     },
                     {
                       "name": "text_samples",
-                      "type": "list[tuple[(int, str)]]",
+                      "type": "list[tuple[int, str]]",
                       "default": null,
                       "kind": "positional or keyword"
                     }
@@ -5129,31 +5137,31 @@
               "attributes": {
                 "edge_samples": {
                   "name": "edge_samples",
-                  "type": "dict[(str, list[tuple[(int, int, Any)]])]",
+                  "type": "dict[str, list[tuple[int, int, Any]]]",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "node_samples": {
                   "name": "node_samples",
-                  "type": "dict[(str, list[tuple[(int, Any)]])]",
+                  "type": "dict[str, list[tuple[int, Any]]]",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "text_samples": {
                   "name": "text_samples",
-                  "type": "list[tuple[(int, str)]]",
+                  "type": "list[tuple[int, str]]",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -5162,7 +5170,7 @@
             "ValidationResult": {
               "name": "ValidationResult",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.corpora.validate.ValidationResult",
               "docstring": {
                 "summary": "Result of validating a single corpus.",
                 "description": "Result of validating a single corpus.",
@@ -5177,7 +5185,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -5246,7 +5254,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5256,7 +5264,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5266,7 +5274,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5276,7 +5284,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5286,7 +5294,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5294,8 +5302,8 @@
                   "name": "mmap_stats_match",
                   "type": "bool",
                   "docstring": {
-                    "summary": "Check that .cfm loading produces same stats as .tf loading.",
-                    "description": "Check that .cfm loading produces same stats as .tf loading.",
+                    "summary": "Check that .cfr loading produces same stats as .tf loading.",
+                    "description": "Check that .cfr loading produces same stats as .tf loading.",
                     "parsed": []
                   },
                   "value": null
@@ -5304,8 +5312,8 @@
                   "name": "samples_match",
                   "type": "bool",
                   "docstring": {
-                    "summary": "Check that feature value samples match between .tf and .cfm loading.",
-                    "description": "Check that feature value samples match between .tf and .cfm loading.",
+                    "summary": "Check that feature value samples match between .tf and .cfr loading.",
+                    "description": "Check that feature value samples match between .tf and .cfr loading.",
                     "parsed": []
                   },
                   "value": null
@@ -5316,7 +5324,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5326,7 +5334,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -5336,7 +5344,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -5423,7 +5431,7 @@
               "docstring": {
                 "summary": "",
                 "description": "",
-                "sections": {}
+                "parsed": []
               },
               "parameters": [],
               "returns": {
@@ -5565,7 +5573,7 @@
     "generators": {
       "name": "generators",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.generators",
       "docstring": {
         "summary": "Query validation for latency benchmarks.",
         "description": "Query validation for latency benchmarks.",
@@ -5577,7 +5585,7 @@
         "validator": {
           "name": "validator",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.generators.validator",
           "docstring": {
             "summary": "Query validation utilities.",
             "description": "Query validation utilities.\n\nValidates generated search queries by executing them on a lightweight\ncorpus before using them for full benchmarking.",
@@ -5587,7 +5595,7 @@
             "QueryValidator": {
               "name": "QueryValidator",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.generators.validator.QueryValidator",
               "docstring": {
                 "summary": "Validates search queries by executing them on a corpus.",
                 "description": "Validates search queries by executing them on a corpus.\n\nEnsures queries are syntactically correct and execute without errors\nbefore using them for latency benchmarking.",
@@ -5733,7 +5741,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprAttribute",
@@ -5757,7 +5765,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprName",
@@ -5771,7 +5779,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprName",
@@ -5785,7 +5793,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprName",
@@ -5903,7 +5911,7 @@
     "models": {
       "name": "models",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.models",
       "docstring": {
         "summary": "Pydantic models for benchmark configuration and results.",
         "description": "Pydantic models for benchmark configuration and results.",
@@ -5915,7 +5923,7 @@
         "config": {
           "name": "config",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.models.config",
           "docstring": {
             "summary": "Benchmark configuration models.",
             "description": "Benchmark configuration models.",
@@ -5925,7 +5933,7 @@
             "BenchmarkConfig": {
               "name": "BenchmarkConfig",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.config.BenchmarkConfig",
               "docstring": {
                 "summary": "Main benchmark configuration.",
                 "description": "Main benchmark configuration.",
@@ -5987,7 +5995,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6026,7 +6034,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6065,7 +6073,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6104,7 +6112,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6143,7 +6151,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6202,7 +6210,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6251,7 +6259,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6290,7 +6298,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6329,7 +6337,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6388,7 +6396,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6437,7 +6445,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6486,7 +6494,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6525,7 +6533,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6584,7 +6592,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6623,7 +6631,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6662,7 +6670,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -6710,7 +6718,7 @@
             "CorpusConfig": {
               "name": "CorpusConfig",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.config.CorpusConfig",
               "docstring": {
                 "summary": "Configuration for a single corpus.",
                 "description": "Configuration for a single corpus.",
@@ -6750,7 +6758,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -6760,7 +6768,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -6770,7 +6778,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -6850,7 +6858,7 @@
         "environment": {
           "name": "environment",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.models.environment",
           "docstring": {
             "summary": "Test environment documentation models.",
             "description": "Test environment documentation models.",
@@ -6860,7 +6868,7 @@
             "HardwareInfo": {
               "name": "HardwareInfo",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.environment.HardwareInfo",
               "docstring": {
                 "summary": "Hardware specification.",
                 "description": "Hardware specification.",
@@ -6900,7 +6908,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -6910,7 +6918,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -6920,7 +6928,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -6930,7 +6938,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -6940,7 +6948,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -6949,7 +6957,7 @@
             "SoftwareInfo": {
               "name": "SoftwareInfo",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.environment.SoftwareInfo",
               "docstring": {
                 "summary": "Software versions.",
                 "description": "Software versions.",
@@ -7021,7 +7029,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7031,7 +7039,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7041,7 +7049,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7051,7 +7059,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7061,7 +7069,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -7070,7 +7078,7 @@
             "TestEnvironment": {
               "name": "TestEnvironment",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.environment.TestEnvironment",
               "docstring": {
                 "summary": "Complete test environment documentation.",
                 "description": "Complete test environment documentation.",
@@ -7164,7 +7172,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -7215,7 +7223,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7225,7 +7233,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -7276,7 +7284,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -7319,7 +7327,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7329,7 +7337,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -7477,7 +7485,7 @@
         "latency": {
           "name": "latency",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.models.latency",
           "docstring": {
             "summary": "API latency benchmark models.",
             "description": "API latency benchmark models.",
@@ -7487,7 +7495,7 @@
             "LatencyBenchmarkResult": {
               "name": "LatencyBenchmarkResult",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.latency.LatencyBenchmarkResult",
               "docstring": {
                 "summary": "Complete latency benchmark results.",
                 "description": "Complete latency benchmark results.",
@@ -7500,7 +7508,7 @@
                 "get_queries_by_category": {
                   "name": "get_queries_by_category",
                   "kind": "function",
-                  "signature": "(self, category: Literal[('lexical', 'structural', 'quantified', 'complex')])",
+                  "signature": "(self, category: Literal['lexical', 'structural', 'quantified', 'complex'])",
                   "docstring": {
                     "summary": "Get queries for a specific category.",
                     "description": "Get queries for a specific category.",
@@ -7515,7 +7523,7 @@
                     },
                     {
                       "name": "category",
-                      "type": "Literal[('lexical', 'structural', 'quantified', 'complex')]",
+                      "type": "Literal['lexical', 'structural', 'quantified', 'complex']",
                       "default": null,
                       "kind": "positional or keyword"
                     }
@@ -7599,7 +7607,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -7609,7 +7617,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -7619,7 +7627,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7629,7 +7637,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7639,7 +7647,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7649,7 +7657,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7659,7 +7667,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 }
@@ -7668,7 +7676,7 @@
             "LatencyStatistics": {
               "name": "LatencyStatistics",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.latency.LatencyStatistics",
               "docstring": {
                 "summary": "Latency statistics for a query or category.",
                 "description": "Latency statistics for a query or category.",
@@ -7708,7 +7716,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -7747,17 +7755,17 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "implementation": {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7767,7 +7775,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7777,7 +7785,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7787,7 +7795,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7797,7 +7805,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7807,7 +7815,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7817,7 +7825,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7827,7 +7835,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -7866,7 +7874,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7876,7 +7884,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -7885,7 +7893,7 @@
             "QueryMeasurement": {
               "name": "QueryMeasurement",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.latency.QueryMeasurement",
               "docstring": {
                 "summary": "Single query timing measurement.",
                 "description": "Single query timing measurement.",
@@ -7925,7 +7933,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -7935,17 +7943,17 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "implementation": {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7955,7 +7963,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7965,7 +7973,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7975,7 +7983,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7985,7 +7993,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -7995,7 +8003,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -8004,7 +8012,7 @@
             "SearchQuery": {
               "name": "SearchQuery",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.latency.SearchQuery",
               "docstring": {
                 "summary": "Search query for latency testing.",
                 "description": "Search query for latency testing.",
@@ -8040,11 +8048,11 @@
               "attributes": {
                 "category": {
                   "name": "category",
-                  "type": "Literal[('lexical', 'structural', 'quantified', 'complex')]",
+                  "type": "Literal['lexical', 'structural', 'quantified', 'complex']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8054,17 +8062,17 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "expected_complexity": {
                   "name": "expected_complexity",
-                  "type": "Literal[('low', 'medium', 'high')]",
+                  "type": "Literal['low', 'medium', 'high']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8074,7 +8082,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8084,7 +8092,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8094,7 +8102,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -8133,7 +8141,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -8171,7 +8179,7 @@
             "ValidationReport": {
               "name": "ValidationReport",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.latency.ValidationReport",
               "docstring": {
                 "summary": "Report of query validation results.",
                 "description": "Report of query validation results.",
@@ -8233,7 +8241,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8243,7 +8251,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8263,7 +8271,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8273,7 +8281,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8283,7 +8291,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -8318,7 +8326,7 @@
         "memory": {
           "name": "memory",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.models.memory",
           "docstring": {
             "summary": "Memory benchmark result models.",
             "description": "Memory benchmark result models.",
@@ -8328,7 +8336,7 @@
             "CorpusStats": {
               "name": "CorpusStats",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.memory.CorpusStats",
               "docstring": {
                 "summary": "Corpus statistics.",
                 "description": "Corpus statistics.",
@@ -8368,7 +8376,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8378,7 +8386,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8388,7 +8396,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8398,7 +8406,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8408,7 +8416,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8418,7 +8426,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -8427,7 +8435,7 @@
             "MemoryBenchmarkResult": {
               "name": "MemoryBenchmarkResult",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.memory.MemoryBenchmarkResult",
               "docstring": {
                 "summary": "Aggregated memory benchmark results for one corpus.",
                 "description": "Aggregated memory benchmark results for one corpus.",
@@ -8440,7 +8448,7 @@
                 "get_measurements_by_impl": {
                   "name": "get_measurements_by_impl",
                   "kind": "function",
-                  "signature": "(self, implementation: Literal[('TF', 'CF')])",
+                  "signature": "(self, implementation: Literal['TF', 'CF'])",
                   "docstring": {
                     "summary": "Get measurements for a specific implementation.",
                     "description": "Get measurements for a specific implementation.",
@@ -8455,7 +8463,7 @@
                     },
                     {
                       "name": "implementation",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     }
@@ -8468,7 +8476,7 @@
                 "get_measurements_by_mode": {
                   "name": "get_measurements_by_mode",
                   "kind": "function",
-                  "signature": "(self, mode: Literal[('single', 'spawn', 'fork')])",
+                  "signature": "(self, mode: Literal['single', 'spawn', 'fork'])",
                   "docstring": {
                     "summary": "Get measurements for a specific mode.",
                     "description": "Get measurements for a specific mode.",
@@ -8483,7 +8491,7 @@
                     },
                     {
                       "name": "mode",
-                      "type": "Literal[('single', 'spawn', 'fork')]",
+                      "type": "Literal['single', 'spawn', 'fork']",
                       "default": null,
                       "kind": "positional or keyword"
                     }
@@ -8545,7 +8553,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8555,7 +8563,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8565,7 +8573,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8575,7 +8583,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8585,7 +8593,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8595,7 +8603,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8605,7 +8613,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8615,7 +8623,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8625,7 +8633,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8635,7 +8643,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8645,7 +8653,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 }
@@ -8654,7 +8662,7 @@
             "MemoryMeasurement": {
               "name": "MemoryMeasurement",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.memory.MemoryMeasurement",
               "docstring": {
                 "summary": "Single memory measurement.",
                 "description": "Single memory measurement.",
@@ -8694,7 +8702,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8704,7 +8712,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8714,17 +8722,17 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "implementation": {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8734,7 +8742,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8750,11 +8758,11 @@
                 },
                 "mode": {
                   "name": "mode",
-                  "type": "Literal[('single', 'spawn', 'fork')]",
+                  "type": "Literal['single', 'spawn', 'fork']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8764,7 +8772,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8774,7 +8782,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -8784,7 +8792,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8794,7 +8802,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8804,7 +8812,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -8814,7 +8822,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 }
@@ -8853,7 +8861,7 @@
         "progressive": {
           "name": "progressive",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.models.progressive",
           "docstring": {
             "summary": "Progressive corpus loading models.",
             "description": "Progressive corpus loading models.",
@@ -8863,7 +8871,7 @@
             "ProgressiveLoadResult": {
               "name": "ProgressiveLoadResult",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.progressive.ProgressiveLoadResult",
               "docstring": {
                 "summary": "Complete progressive loading results.",
                 "description": "Complete progressive loading results.",
@@ -8876,7 +8884,7 @@
                 "get_steps_by_impl": {
                   "name": "get_steps_by_impl",
                   "kind": "function",
-                  "signature": "(self, implementation: Literal[('TF', 'CF')])",
+                  "signature": "(self, implementation: Literal['TF', 'CF'])",
                   "docstring": {
                     "summary": "Get steps for a specific implementation.",
                     "description": "Get steps for a specific implementation.",
@@ -8891,7 +8899,7 @@
                     },
                     {
                       "name": "implementation",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     }
@@ -8981,7 +8989,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -9020,7 +9028,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -9030,7 +9038,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9040,7 +9048,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9050,7 +9058,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9060,7 +9068,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9070,7 +9078,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -9109,7 +9117,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 }
@@ -9118,7 +9126,7 @@
             "ProgressiveLoadStep": {
               "name": "ProgressiveLoadStep",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.progressive.ProgressiveLoadStep",
               "docstring": {
                 "summary": "Single step in progressive loading test.",
                 "description": "Single step in progressive loading test.",
@@ -9158,7 +9166,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9168,7 +9176,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9178,17 +9186,17 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
                 "implementation": {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9198,7 +9206,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9208,7 +9216,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9218,7 +9226,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9228,7 +9236,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9238,7 +9246,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -9247,7 +9255,7 @@
             "ScalingAnalysis": {
               "name": "ScalingAnalysis",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.progressive.ScalingAnalysis",
               "docstring": {
                 "summary": "Linear scaling analysis results.",
                 "description": "Linear scaling analysis results.",
@@ -9283,11 +9291,11 @@
               "attributes": {
                 "implementation": {
                   "name": "implementation",
-                  "type": "Literal[('TF', 'CF')]",
+                  "type": "Literal['TF', 'CF']",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9297,7 +9305,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9307,7 +9315,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9317,7 +9325,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9327,7 +9335,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9337,7 +9345,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -9368,7 +9376,7 @@
         "statistics": {
           "name": "statistics",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.models.statistics",
           "docstring": {
             "summary": "Statistical analysis models.",
             "description": "Statistical analysis models.",
@@ -9378,7 +9386,7 @@
             "ComparisonResult": {
               "name": "ComparisonResult",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.statistics.ComparisonResult",
               "docstring": {
                 "summary": "Comparison between TF and CF for a metric.",
                 "description": "Comparison between TF and CF for a metric.",
@@ -9440,7 +9448,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9450,7 +9458,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9460,7 +9468,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -9499,7 +9507,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -9538,7 +9546,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -9577,7 +9585,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -9616,7 +9624,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -9625,7 +9633,7 @@
             "StatisticalSummary": {
               "name": "StatisticalSummary",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.models.statistics.StatisticalSummary",
               "docstring": {
                 "summary": "Statistical summary for a set of measurements.",
                 "description": "Statistical summary for a set of measurements.",
@@ -9687,7 +9695,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9697,7 +9705,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9707,7 +9715,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9717,7 +9725,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9727,7 +9735,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9737,7 +9745,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9747,7 +9755,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9757,7 +9765,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9767,7 +9775,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9777,7 +9785,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9787,7 +9795,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9797,7 +9805,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9807,7 +9815,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9817,7 +9825,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9827,7 +9835,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9837,7 +9845,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9847,7 +9855,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 },
@@ -9857,7 +9865,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -9972,7 +9980,7 @@
     "output": {
       "name": "output",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.output",
       "docstring": {
         "summary": "Output utilities for benchmark results.",
         "description": "Output utilities for benchmark results.",
@@ -9984,7 +9992,7 @@
         "csv_writer": {
           "name": "csv_writer",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.output.csv_writer",
           "docstring": {
             "summary": "CSV output utilities for benchmark results.",
             "description": "CSV output utilities for benchmark results.",
@@ -10268,7 +10276,7 @@
         "loaders": {
           "name": "loaders",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.output.loaders",
           "docstring": {
             "summary": "Load benchmark results from saved files.",
             "description": "Load benchmark results from saved files.",
@@ -10420,7 +10428,7 @@
         "metadata": {
           "name": "metadata",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.output.metadata",
           "docstring": {
             "summary": "Environment metadata collection for benchmark reproducibility.",
             "description": "Environment metadata collection for benchmark reproducibility.",
@@ -10632,10 +10640,248 @@
         }
       }
     },
+    "perf_gate": {
+      "name": "perf_gate",
+      "kind": "module",
+      "path": "cfabric_benchmarks.perf_gate",
+      "docstring": {
+        "summary": "Repeatable TF-vs-CF performance gate for BHSA.",
+        "description": "Repeatable TF-vs-CF performance gate for BHSA.\n\nMeasures, for one engine per process: corpus load time and memory, first-call\nper-call probes over small node sets (these include one-time index builds),\nsteady-state per-call latency (warm-up, then the best of several passes), a\nfull ``N.walk`` pass, and the gate queries (the eight original benchmark queries\nplus the four that once ran slower than Text-Fabric).\n\nUsage\n-----\nRecord a Context-Fabric (mapped) run::\n\n    python -m cfabric_benchmarks.perf_gate --engine cf --out /tmp/cf.json\n\nRecord a Text-Fabric run (slow; loads the full 6 GB in-memory model), e.g. to\nrefresh ``baselines/bhsa_tf.json`` on the machine that runs the gate::\n\n    python -m cfabric_benchmarks.perf_gate --engine tf --out baselines/bhsa_tf.json\n\nAssert a CF run against ``baselines/targets.json`` and the recorded TF baseline\n(does not reload TF)::\n\n    python -m cfabric_benchmarks.perf_gate --engine cf --assert --strict\n\n``--assert`` reports every violation; only ``--strict`` makes violations exit\nnon-zero. The targets combine absolute ceilings (machine independent, catch\norder-of-magnitude regressions such as a per-call corpus scan) with ratios to\nthe recorded TF steady state and query times (catch \"slower than TF\").\n\nRun Python from outside the repository root; importing ``cfabric`` from the repo\nroot breaks.  The CLI does not chdir, so invoke it from another directory.",
+        "parsed": []
+      },
+      "classes": {},
+      "functions": {
+        "_load_engine": {
+          "name": "_load_engine",
+          "kind": "function",
+          "signature": "(engine: str, bhsa_tf: Path, cache: Path | None)",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "engine",
+              "type": "str",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "bhsa_tf",
+              "type": "Path",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "cache",
+              "type": "Path | None",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "Any"
+          },
+          "decorators": []
+        },
+        "_peak_rss_mb": {
+          "name": "_peak_rss_mb",
+          "kind": "function",
+          "signature": "()",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "parsed": []
+          },
+          "parameters": [],
+          "returns": {
+            "type": "float"
+          },
+          "decorators": []
+        },
+        "_query_templates": {
+          "name": "_query_templates",
+          "kind": "function",
+          "signature": "()",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "parsed": []
+          },
+          "parameters": [],
+          "returns": {
+            "type": "dict[str, str]"
+          },
+          "decorators": []
+        },
+        "assert_targets": {
+          "name": "assert_targets",
+          "kind": "function",
+          "signature": "(cf: dict[str, Any], targets: dict[str, Any], baseline: dict[str, Any])",
+          "docstring": {
+            "summary": "Return human-readable target violations of a CF run (empty == all pass).",
+            "description": "Return human-readable target violations of a CF run (empty == all pass).\n\n``targets`` keys (all optional):\n\n* ``per_call_us``: first-call probe -> ceiling (\u00b5s/call).\n* ``steady_state_us``: steady-state probe -> absolute ceiling (\u00b5s/call).\n* ``steady_state_vs_tf``: ``{\"max_ratio\": r, \"overrides\": {probe: r}}``;\n  every steady-state probe (and ``N.walk_full_s``) must stay within ``r``\n  times the TF baseline's value. A probe without a TF value fails.\n* ``rss_load_delta_mb`` / ``rss_final_mb``: memory ceilings (MB).\n* ``queries_le_tf`` with ``query_max_ratio_vs_tf`` (default 1.0): every gate\n  query must run within that ratio of the TF baseline's wall time.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "cf",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "targets",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "baseline",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "list[str]"
+          },
+          "decorators": []
+        },
+        "main": {
+          "name": "main",
+          "kind": "function",
+          "signature": "(argv: list[str] | None = None)",
+          "docstring": {
+            "summary": "",
+            "description": "",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "argv",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "int"
+          },
+          "decorators": []
+        },
+        "run_bench": {
+          "name": "run_bench",
+          "kind": "function",
+          "signature": "(engine: str, bhsa_tf: Path, cache: Path | None)",
+          "docstring": {
+            "summary": "Execute the full benchmark for one engine and return a results dict.",
+            "description": "Execute the full benchmark for one engine and return a results dict.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "engine",
+              "type": "str",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "bhsa_tf",
+              "type": "Path",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "cache",
+              "type": "Path | None",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "dict[str, Any]"
+          },
+          "decorators": []
+        },
+        "steady_per_call_us": {
+          "name": "steady_per_call_us",
+          "kind": "function",
+          "signature": "(fn: Callable[[Any], Any], items: list[Any])",
+          "docstring": {
+            "summary": "Best-pass per-call microseconds after a warm-up pass over ``items``.",
+            "description": "Best-pass per-call microseconds after a warm-up pass over ``items``.",
+            "parsed": []
+          },
+          "parameters": [
+            {
+              "name": "fn",
+              "type": "Callable[[Any], Any]",
+              "default": null,
+              "kind": "positional or keyword"
+            },
+            {
+              "name": "items",
+              "type": "list[Any]",
+              "default": null,
+              "kind": "positional or keyword"
+            }
+          ],
+          "returns": {
+            "type": "float"
+          },
+          "decorators": []
+        }
+      },
+      "modules": {},
+      "aliases": {
+        "Any": {
+          "name": "Any",
+          "target": "typing.Any"
+        },
+        "Callable": {
+          "name": "Callable",
+          "target": "typing.Callable"
+        },
+        "Path": {
+          "name": "Path",
+          "target": "pathlib.Path"
+        },
+        "annotations": {
+          "name": "annotations",
+          "target": "__future__.annotations"
+        },
+        "argparse": {
+          "name": "argparse",
+          "target": "argparse"
+        },
+        "json": {
+          "name": "json",
+          "target": "json"
+        },
+        "random": {
+          "name": "random",
+          "target": "random"
+        },
+        "resource": {
+          "name": "resource",
+          "target": "resource"
+        },
+        "sys": {
+          "name": "sys",
+          "target": "sys"
+        },
+        "time": {
+          "name": "time",
+          "target": "time"
+        }
+      }
+    },
     "queries": {
       "name": "queries",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.queries",
       "docstring": {
         "summary": "Hand-curated search queries for benchmarking.",
         "description": "Hand-curated search queries for benchmarking.",
@@ -10647,7 +10893,7 @@
         "curated": {
           "name": "curated",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.queries.curated",
           "docstring": {
             "summary": "Hand-curated search queries for BHSA latency benchmarks.",
             "description": "Hand-curated search queries for BHSA latency benchmarks.\n\nThese queries are validated for syntactic correctness and cover\na range of complexities:\n- Lexical: Simple word-level feature queries\n- Structural: Phrase and clause queries\n- Quantified: Queries with /with/ and /without/ conditions\n- Complex: Multi-level hierarchical queries\n\nAll queries use actual BHSA feature values.",
@@ -10724,7 +10970,7 @@
     "runners": {
       "name": "runners",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.runners",
       "docstring": {
         "summary": "Benchmark runners for memory, latency, and progressive loading tests.",
         "description": "Benchmark runners for memory, latency, and progressive loading tests.",
@@ -10736,7 +10982,7 @@
         "base": {
           "name": "base",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.runners.base",
           "docstring": {
             "summary": "Base benchmark runner interface.",
             "description": "Base benchmark runner interface.",
@@ -10746,7 +10992,7 @@
             "BaseBenchmarkRunner": {
               "name": "BaseBenchmarkRunner",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.runners.base.BaseBenchmarkRunner",
               "docstring": {
                 "summary": "Abstract base class for benchmark runners.",
                 "description": "Abstract base class for benchmark runners.\n\nProvides common functionality for running benchmarks with multiple\nruns and statistical analysis.",
@@ -10754,7 +11000,7 @@
               },
               "bases": [
                 "ABC",
-                ""
+                "Generic[T]"
               ],
               "methods": {
                 "__init__": {
@@ -10848,7 +11094,7 @@
                 "run": {
                   "name": "run",
                   "kind": "function",
-                  "signature": "(self, kwargs = {})",
+                  "signature": "(self, **kwargs = {})",
                   "docstring": {
                     "summary": "Execute the benchmark.",
                     "description": "Execute the benchmark.\n\nReturns:\n    Benchmark result object",
@@ -10891,7 +11137,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprName",
@@ -11031,7 +11277,7 @@
         "isolation": {
           "name": "isolation",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.runners.isolation",
           "docstring": {
             "summary": "Subprocess isolation utilities for clean memory measurement.",
             "description": "Subprocess isolation utilities for clean memory measurement.\n\nThis module provides utilities for running benchmark measurements in isolated\nsubprocesses to avoid memory pollution from prior allocations.",
@@ -11041,7 +11287,7 @@
             "IsolatedResult": {
               "name": "IsolatedResult",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.runners.isolation.IsolatedResult",
               "docstring": {
                 "summary": "Result from an isolated subprocess execution.",
                 "description": "Result from an isolated subprocess execution.",
@@ -11056,7 +11302,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -11109,7 +11355,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -11119,7 +11365,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0.0"
                 },
@@ -11129,7 +11375,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "0.0"
                 },
@@ -11139,7 +11385,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -11149,7 +11395,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": null
                 }
@@ -11158,7 +11404,7 @@
             "WorkerPool": {
               "name": "WorkerPool",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.runners.isolation.WorkerPool",
               "docstring": {
                 "summary": "Manager for parallel worker processes.",
                 "description": "Manager for parallel worker processes.\n\nHandles spawning, synchronization, and memory measurement\nfor multiple worker processes.",
@@ -11173,7 +11419,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -11195,7 +11441,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -11231,7 +11477,7 @@
                 "__init__": {
                   "name": "__init__",
                   "kind": "function",
-                  "signature": "(self, num_workers: int, context: Literal[('spawn', 'fork')] = 'spawn')",
+                  "signature": "(self, num_workers: int, context: Literal['spawn', 'fork'] = 'spawn')",
                   "docstring": {
                     "summary": "Initialize worker pool.",
                     "description": "Initialize worker pool.\n\nArgs:\n    num_workers: Number of worker processes\n    context: Multiprocessing context to use",
@@ -11252,7 +11498,7 @@
                     },
                     {
                       "name": "context",
-                      "type": "Literal[('spawn', 'fork')]",
+                      "type": "Literal['spawn', 'fork']",
                       "default": "'spawn'",
                       "kind": "positional or keyword"
                     }
@@ -11387,7 +11633,7 @@
                 "start_workers": {
                   "name": "start_workers",
                   "kind": "function",
-                  "signature": "(self, worker_fn: Callable, worker_args: tuple = {'cls': 'ExprTuple', 'elements': [], 'implicit': False}, worker_kwargs: dict | None = None)",
+                  "signature": "(self, worker_fn: Callable, worker_args: tuple = (), worker_kwargs: dict | None = None)",
                   "docstring": {
                     "summary": "Start worker processes.",
                     "description": "Start worker processes.\n\nArgs:\n    worker_fn: Function for each worker to execute\n    worker_args: Arguments for worker function\n    worker_kwargs: Keyword arguments for worker function",
@@ -11409,11 +11655,7 @@
                     {
                       "name": "worker_args",
                       "type": "tuple",
-                      "default": {
-                        "cls": "ExprTuple",
-                        "elements": [],
-                        "implicit": false
-                      },
+                      "default": "()",
                       "kind": "positional or keyword"
                     },
                     {
@@ -11464,7 +11706,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "arguments": [
@@ -11494,11 +11736,11 @@
                 },
                 "_processes": {
                   "name": "_processes",
-                  "type": "list[]",
+                  "type": "list[mp.Process]",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprList",
@@ -11507,11 +11749,11 @@
                 },
                 "_ready_events": {
                   "name": "_ready_events",
-                  "type": "list[]",
+                  "type": "list[mp.Event]",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprList",
@@ -11520,21 +11762,21 @@
                 },
                 "_result_queue": {
                   "name": "_result_queue",
-                  "type": " | None",
+                  "type": "mp.Queue | None",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
                 "_start_event": {
                   "name": "_start_event",
-                  "type": " | None",
+                  "type": "mp.Event | None",
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": "None"
                 },
@@ -11544,7 +11786,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprName",
@@ -11558,7 +11800,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "value": {
                     "cls": "ExprName",
@@ -11679,7 +11921,7 @@
             "measure_memory_in_subprocess": {
               "name": "measure_memory_in_subprocess",
               "kind": "function",
-              "signature": "(load_fn: Callable[([], Any)], timeout: float = 300.0)",
+              "signature": "(load_fn: Callable[[], Any], timeout: float = 300.0)",
               "docstring": {
                 "summary": "Measure memory usage of a loading function in an isolated subprocess.",
                 "description": "Measure memory usage of a loading function in an isolated subprocess.\n\nArgs:\n    load_fn: Function that loads something and returns it\n    timeout: Maximum time to wait\n\nReturns:\n    Tuple of (memory_mb, load_time_s, result)",
@@ -11688,7 +11930,7 @@
               "parameters": [
                 {
                   "name": "load_fn",
-                  "type": "Callable[([], Any)]",
+                  "type": "Callable[[], Any]",
                   "default": null,
                   "kind": "positional or keyword"
                 },
@@ -11700,14 +11942,14 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float, Any)]"
+                "type": "tuple[float, float, Any]"
               },
               "decorators": []
             },
             "run_isolated": {
               "name": "run_isolated",
               "kind": "function",
-              "signature": "(func: Callable[(..., T)], args: tuple = {'cls': 'ExprTuple', 'elements': [], 'implicit': False}, kwargs: dict | None = None, timeout: float = 300.0, context: Literal[('spawn', 'fork')] = 'spawn')",
+              "signature": "(func: Callable[..., T], args: tuple = (), kwargs: dict | None = None, timeout: float = 300.0, context: Literal['spawn', 'fork'] = 'spawn')",
               "docstring": {
                 "summary": "Run a function in an isolated subprocess.",
                 "description": "Run a function in an isolated subprocess.\n\nThis ensures clean memory measurement by running in a fresh process\nthat doesn't have any prior allocations.\n\nArgs:\n    func: Function to execute (must be picklable)\n    args: Positional arguments for the function\n    kwargs: Keyword arguments for the function\n    timeout: Maximum time to wait for result in seconds\n    context: Multiprocessing context ('spawn' for clean memory, 'fork' for COW)\n\nReturns:\n    IsolatedResult with success status, result, and memory measurement",
@@ -11716,18 +11958,14 @@
               "parameters": [
                 {
                   "name": "func",
-                  "type": "Callable[(..., T)]",
+                  "type": "Callable[..., T]",
                   "default": null,
                   "kind": "positional or keyword"
                 },
                 {
                   "name": "args",
                   "type": "tuple",
-                  "default": {
-                    "cls": "ExprTuple",
-                    "elements": [],
-                    "implicit": false
-                  },
+                  "default": "()",
                   "kind": "positional or keyword"
                 },
                 {
@@ -11744,7 +11982,7 @@
                 },
                 {
                   "name": "context",
-                  "type": "Literal[('spawn', 'fork')]",
+                  "type": "Literal['spawn', 'fork']",
                   "default": "'spawn'",
                   "kind": "positional or keyword"
                 }
@@ -11810,7 +12048,7 @@
         "latency": {
           "name": "latency",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.runners.latency",
           "docstring": {
             "summary": "Latency benchmark runner.",
             "description": "Latency benchmark runner.\n\nMeasures search query latency for Text-Fabric and Context-Fabric.",
@@ -11820,14 +12058,14 @@
             "LatencyBenchmarkRunner": {
               "name": "LatencyBenchmarkRunner",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.runners.latency.LatencyBenchmarkRunner",
               "docstring": {
                 "summary": "Runner for latency benchmarks.",
                 "description": "Runner for latency benchmarks.\n\nValidates and measures execution time for curated search queries\non both Text-Fabric and Context-Fabric.",
                 "parsed": []
               },
               "bases": [
-                ""
+                "BaseBenchmarkRunner[LatencyBenchmarkResult]"
               ],
               "methods": {
                 "_compute_category_statistics": {
@@ -11901,7 +12139,7 @@
                 "_measure_query": {
                   "name": "_measure_query",
                   "kind": "function",
-                  "signature": "(self, query: SearchQuery, api: Any, impl: Literal[('TF', 'CF')], run_id: int, iteration: int)",
+                  "signature": "(self, query: SearchQuery, api: Any, impl: Literal['TF', 'CF'], run_id: int, iteration: int)",
                   "docstring": {
                     "summary": "Measure execution time for a single query.",
                     "description": "Measure execution time for a single query.\n\nArgs:\n    query: Query to execute\n    api: API object to use\n    impl: Implementation identifier\n    run_id: Run identifier\n    iteration: Iteration number\n\nReturns:\n    QueryMeasurement with timing data",
@@ -11928,7 +12166,7 @@
                     },
                     {
                       "name": "impl",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     },
@@ -11957,7 +12195,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -12100,7 +12338,7 @@
         "memory": {
           "name": "memory",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.runners.memory",
           "docstring": {
             "summary": "Memory benchmark runner.",
             "description": "Memory benchmark runner.\n\nMeasures memory consumption for Text-Fabric and Context-Fabric across\nsingle-process, spawn, and fork modes.",
@@ -12110,14 +12348,14 @@
             "MemoryBenchmarkRunner": {
               "name": "MemoryBenchmarkRunner",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.runners.memory.MemoryBenchmarkRunner",
               "docstring": {
                 "summary": "Runner for memory benchmarks.",
                 "description": "Runner for memory benchmarks.\n\nMeasures memory usage in single-process, spawn, and fork modes\nfor both Text-Fabric and Context-Fabric.",
                 "parsed": []
               },
               "bases": [
-                ""
+                "BaseBenchmarkRunner[MemoryBenchmarkResult]"
               ],
               "methods": {
                 "_compute_statistics": {
@@ -12179,7 +12417,7 @@
                 "_measure_fork": {
                   "name": "_measure_fork",
                   "kind": "function",
-                  "signature": "(self, source: str, impl: Literal[('TF', 'CF')], run_id: int, corpus_name: str)",
+                  "signature": "(self, source: str, impl: Literal['TF', 'CF'], run_id: int, corpus_name: str)",
                   "docstring": {
                     "summary": "Measure fork mode memory usage.",
                     "description": "Measure fork mode memory usage.\n\nArgs:\n    source: Path to corpus\n    impl: Implementation to test\n    run_id: Run identifier\n    corpus_name: Name of the corpus\n\nReturns:\n    MemoryMeasurement or None if failed",
@@ -12200,7 +12438,7 @@
                     },
                     {
                       "name": "impl",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     },
@@ -12225,7 +12463,7 @@
                 "_measure_single": {
                   "name": "_measure_single",
                   "kind": "function",
-                  "signature": "(self, source: str, impl: Literal[('TF', 'CF')], run_id: int)",
+                  "signature": "(self, source: str, impl: Literal['TF', 'CF'], run_id: int)",
                   "docstring": {
                     "summary": "Measure single-process memory usage.",
                     "description": "Measure single-process memory usage.\n\nArgs:\n    source: Path to corpus\n    impl: Implementation to test\n    run_id: Run identifier\n\nReturns:\n    MemoryMeasurement or None if failed",
@@ -12246,7 +12484,7 @@
                     },
                     {
                       "name": "impl",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     },
@@ -12265,7 +12503,7 @@
                 "_measure_spawn": {
                   "name": "_measure_spawn",
                   "kind": "function",
-                  "signature": "(self, source: str, impl: Literal[('TF', 'CF')], run_id: int, corpus_name: str)",
+                  "signature": "(self, source: str, impl: Literal['TF', 'CF'], run_id: int, corpus_name: str)",
                   "docstring": {
                     "summary": "Measure spawn mode memory usage.",
                     "description": "Measure spawn mode memory usage.\n\nArgs:\n    source: Path to corpus\n    impl: Implementation to test\n    run_id: Run identifier\n    corpus_name: Name of the corpus\n\nReturns:\n    MemoryMeasurement or None if failed",
@@ -12286,7 +12524,7 @@
                     },
                     {
                       "name": "impl",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     },
@@ -12315,7 +12553,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -12333,7 +12571,7 @@
                 "run": {
                   "name": "run",
                   "kind": "function",
-                  "signature": "(self, corpus: CorpusConfig, modes: list[Literal[('single', 'spawn', 'fork')]] | None = None)",
+                  "signature": "(self, corpus: CorpusConfig, modes: list[Literal['single', 'spawn', 'fork']] | None = None)",
                   "docstring": {
                     "summary": "Run memory benchmark for a corpus.",
                     "description": "Run memory benchmark for a corpus.\n\nArgs:\n    corpus: Corpus configuration\n    modes: Modes to test (default: all enabled in config)\n\nReturns:\n    MemoryBenchmarkResult with all measurements",
@@ -12354,7 +12592,7 @@
                     },
                     {
                       "name": "modes",
-                      "type": "list[Literal[('single', 'spawn', 'fork')]] | None",
+                      "type": "list[Literal['single', 'spawn', 'fork']] | None",
                       "default": "None",
                       "kind": "positional or keyword"
                     }
@@ -12471,7 +12709,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float, float, float)]"
+                "type": "tuple[float, float, float, float]"
               },
               "decorators": []
             },
@@ -12493,7 +12731,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float, float)]"
+                "type": "tuple[float, float, float]"
               },
               "decorators": []
             },
@@ -12521,7 +12759,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float)]"
+                "type": "tuple[float, float]"
               },
               "decorators": []
             },
@@ -12549,7 +12787,7 @@
                 }
               ],
               "returns": {
-                "type": "tuple[(float, float)]"
+                "type": "tuple[float, float]"
               },
               "decorators": []
             },
@@ -12693,7 +12931,7 @@
         "progressive": {
           "name": "progressive",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.runners.progressive",
           "docstring": {
             "summary": "Progressive corpus loading benchmark runner.",
             "description": "Progressive corpus loading benchmark runner.\n\nMeasures memory scaling as multiple corpora are loaded sequentially.",
@@ -12703,20 +12941,20 @@
             "ProgressiveLoadRunner": {
               "name": "ProgressiveLoadRunner",
               "kind": "class",
-              "path": "",
+              "path": "cfabric_benchmarks.runners.progressive.ProgressiveLoadRunner",
               "docstring": {
                 "summary": "Runner for progressive corpus loading benchmarks.",
                 "description": "Runner for progressive corpus loading benchmarks.\n\nLoads corpora one at a time and measures cumulative memory usage\nto analyze scaling characteristics.",
                 "parsed": []
               },
               "bases": [
-                ""
+                "BaseBenchmarkRunner[ProgressiveLoadResult]"
               ],
               "methods": {
                 "_compute_scaling": {
                   "name": "_compute_scaling",
                   "kind": "function",
-                  "signature": "(self, steps: list[ProgressiveLoadStep], impl: Literal[('TF', 'CF')], num_corpora: int)",
+                  "signature": "(self, steps: list[ProgressiveLoadStep], impl: Literal['TF', 'CF'], num_corpora: int)",
                   "docstring": {
                     "summary": "Compute linear scaling analysis.",
                     "description": "Compute linear scaling analysis.\n\nArgs:\n    steps: All progressive load steps\n    impl: Implementation to analyze\n    num_corpora: Number of corpora\n\nReturns:\n    ScalingAnalysis or None if insufficient data",
@@ -12737,7 +12975,7 @@
                     },
                     {
                       "name": "impl",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     },
@@ -12756,7 +12994,7 @@
                 "_run_progressive_load": {
                   "name": "_run_progressive_load",
                   "kind": "function",
-                  "signature": "(self, corpora: list[CorpusConfig], impl: Literal[('TF', 'CF')], run_id: int)",
+                  "signature": "(self, corpora: list[CorpusConfig], impl: Literal['TF', 'CF'], run_id: int)",
                   "docstring": {
                     "summary": "Run progressive loading for one implementation.",
                     "description": "Run progressive loading for one implementation.\n\nArgs:\n    corpora: Corpora to load in order\n    impl: Implementation to use\n    run_id: Run identifier\n\nReturns:\n    List of ProgressiveLoadStep for each corpus added",
@@ -12777,7 +13015,7 @@
                     },
                     {
                       "name": "impl",
-                      "type": "Literal[('TF', 'CF')]",
+                      "type": "Literal['TF', 'CF']",
                       "default": null,
                       "kind": "positional or keyword"
                     },
@@ -12800,7 +13038,7 @@
                   "docstring": {
                     "summary": "",
                     "description": "",
-                    "sections": {}
+                    "parsed": []
                   },
                   "parameters": [
                     {
@@ -12878,7 +13116,7 @@
                 }
               ],
               "returns": {
-                "type": "list[tuple[(float, float, list[str])]]"
+                "type": "list[tuple[float, float, list[str]]]"
               },
               "decorators": []
             },
@@ -12906,7 +13144,7 @@
                 }
               ],
               "returns": {
-                "type": "list[tuple[(float, float, list[str])]]"
+                "type": "list[tuple[float, float, list[str]]]"
               },
               "decorators": []
             }
@@ -13050,7 +13288,7 @@
     "visualization": {
       "name": "visualization",
       "kind": "module",
-      "path": "",
+      "path": "cfabric_benchmarks.visualization",
       "docstring": {
         "summary": "Visualization tools for benchmark results.",
         "description": "Visualization tools for benchmark results.",
@@ -13062,7 +13300,7 @@
         "charts": {
           "name": "charts",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.visualization.charts",
           "docstring": {
             "summary": "Chart generation for benchmark results.",
             "description": "Chart generation for benchmark results.\n\nUses dark mode styling for reusable visualizations.",
@@ -13281,7 +13519,7 @@
         "reports": {
           "name": "reports",
           "kind": "module",
-          "path": "",
+          "path": "cfabric_benchmarks.visualization.reports",
           "docstring": {
             "summary": "PDF report generation for benchmark results.",
             "description": "PDF report generation for benchmark results.",
