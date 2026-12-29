@@ -13,25 +13,27 @@ pip install context-fabric
 For AI agent integration via the Model Context Protocol:
 
 ```bash
-pip install context-fabric[mcp]
+pip install "context-fabric[mcp]"
 ```
 
+The `context-fabric[mcp]` extra installs stable `cfabric-mcp>=0.1.9`. To try the `0.2.0rc1` prerelease instead, run `pip install --pre cfabric-mcp`.
+
 <Callout type="info" title="Python Version">
-Context-Fabric requires Python 3.10 or later.
+Context-Fabric requires Python 3.13 or later.
 </Callout>
 
 ## What You Get
 
 The core library provides:
 
-- **Fast Loading** — Memory-mapped arrays mean instant corpus loads after initial compilation. No deserialization overhead.
+- **Fast Loading** — A memory-mapped compiled cache means near-instant corpus loads after initial compilation. No deserialization overhead.
 - **Graph Navigation** — Traverse containment hierarchies, walk nodes in canonical order, locate slots within structures.
 - **Pattern Search** — Query structural patterns across the entire corpus. Find all verses containing a specific verb form, or all clauses with a particular syntactic structure.
 - **Feature Access** — Linguistic annotations (part of speech, morphology, syntactic roles) available as node and edge features.
 
 The MCP server extends this to AI workflows:
 
-- **Agent-Friendly API** — Ten tools designed for iterative, token-efficient exploration.
+- **Agent-Friendly API** — Eleven tools designed for iterative, token-efficient exploration (`search_csv` is stdio-only).
 - **Corpus Discovery** — Let Claude or GPT-4 explore what features and node types exist before querying.
 - **Structured Results** — Search returns references, not raw data dumps.
 
@@ -41,26 +43,27 @@ Here's what working with Context-Fabric looks like:
 
 ```bash
 # Clone the BHSA corpus (the Hebrew Bible)
-git clone https://github.com/ETCBC/bhsa ~/text-fabric-data/etcbc/bhsa
+git clone https://github.com/ETCBC/bhsa ~/text-fabric-data/github/ETCBC/bhsa
 ```
 
 ```python
+import os
 import cfabric
 
-# Load it
-CF = cfabric.Fabric(locations='~/text-fabric-data/etcbc/bhsa')
+# Load it (Fabric does not expand '~' or recurse into 'tf/2021')
+CF = cfabric.Fabric(locations=os.path.expanduser('~/text-fabric-data/github/ETCBC/bhsa/tf/2021'))
 api = CF.loadAll()
 
-# Find all words with lexeme "MLK" (king)
+# Find all words with lexeme "MLK/" (king; BHSA appends "/" to nouns)
 results = api.S.search('''
-  word lex=MLK
+  word lex=MLK/
 ''')
 
 # How many?
 print(f"Found {len(list(results))} occurrences")
 ```
 
-That's the entire Hebrew Bible—426,555 words, each one tagged with morphology, syntax, and discourse features by scholars who probably needed a vacation afterward. Context-Fabric queries all of it in milliseconds.
+That's the entire Hebrew Bible—426,590 words, each one tagged with morphology, syntax, and discourse features by scholars who probably needed a vacation afterward. Context-Fabric queries all of it in milliseconds.
 
 ## Next Steps
 

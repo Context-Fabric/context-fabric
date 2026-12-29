@@ -5,62 +5,63 @@ Use Context-Fabric with LangChain and LangGraph agents via the [langchain-mcp-ad
 ## Installation
 
 ```bash
-pip install langchain-mcp-adapters langgraph
+pip install langchain-mcp-adapters langgraph langchain-openai
 ```
 
 ## Connecting to Context-Fabric
 
-Use `MultiServerMCPClient` to connect to the Context-Fabric MCP server:
+Use `MultiServerMCPClient` to connect to the Context-Fabric MCP server (in `langchain-mcp-adapters>=0.1.0`, `MultiServerMCPClient` is no longer an async context manager — call `await client.get_tools()` directly; examples below assume an async context or notebook):
 
 ```python
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.prebuilt import create_react_agent
 from langchain_openai import ChatOpenAI
 
-async with MultiServerMCPClient({
+client = MultiServerMCPClient({
     "context-fabric": {
         # Use full path for virtual environments:
         # "command": "/path/to/venv/bin/cfabric-mcp",
         "command": "cfabric-mcp",
-        "args": ["--corpus", "/path/to/bhsa"],
+        "args": ["--corpus", "bhsa=/path/to/bhsa/tf/2021"],
         "transport": "stdio",
     }
-}) as client:
-    tools = client.get_tools()
+})
+tools = await client.get_tools()
 
-    agent = create_react_agent(
-        ChatOpenAI(model="gpt-4"),
-        tools
-    )
+agent = create_react_agent(
+    ChatOpenAI(model="gpt-4"),
+    tools,
+)
 
-    result = await agent.ainvoke({
-        "messages": [("user", "Search for all nouns in Genesis 1:1")]
-    })
+result = await agent.ainvoke({
+    "messages": [("user", "Search for all nouns in Genesis 1:1")]
+})
 ```
+
+> **Note:** LangChain `>=1.4.0` also provides a built-in `MCPAdapter` via `pip install "langchain[mcp]"` (`from langchain.mcp import MCPAdapter`), which replaces the standalone `langchain-mcp-adapters` package and supports `async with MCPAdapter(config) as adapter:`.
 
 ## Multiple Corpora
 
-Load multiple corpora in a single server:
+Load multiple corpora in a single server (the last `--corpus` loaded becomes the default; you can also use `name=/path` syntax):
 
 ```python
-async with MultiServerMCPClient({
+client = MultiServerMCPClient({
     "context-fabric": {
         "command": "cfabric-mcp",
         "args": [
-            "--corpus", "/path/to/bhsa",
-            "--corpus", "/path/to/lxx",
-            "--default", "bhsa"
+            "--corpus", "lxx=/path/to/lxx/tf/1935",
+            "--corpus", "bhsa=/path/to/bhsa/tf/2021",
         ],
         "transport": "stdio",
     }
-}) as client:
-    tools = client.get_tools()
-    agent = create_react_agent(ChatOpenAI(model="gpt-4"), tools)
+})
+tools = await client.get_tools()
+agent = create_react_agent(ChatOpenAI(model="gpt-4"), tools)
 
-    # The agent can now query both corpora
-    result = await agent.ainvoke({
-        "messages": [("user", "Compare noun usage in Genesis 1 between Hebrew and Greek")]
-    })
+# The agent can now query both corpora
+result = await agent.ainvoke({
+    "messages": [("user", "Compare noun usage in Genesis 1 between Hebrew and Greek")]
+})
 ```
 
 ## Available Tools
@@ -76,7 +77,7 @@ Once connected, LangChain agents have access to all Context-Fabric MCP tools:
 | `get_text_formats` | See text encoding options |
 | `search` | Run queries |
 | `search_continue` | Paginate through results |
-| `search_csv` | Export results to CSV file |
+| `search_csv` | Export results to CSV file (stdio only) |
 | `search_syntax_guide` | Get query syntax help |
 | `get_passages` | Retrieve text |
 | `get_node_features` | Get feature values for nodes |
@@ -89,22 +90,20 @@ from langgraph.prebuilt import create_react_agent
 from langchain_openai import ChatOpenAI
 
 async def research_query(question: str):
-    async with MultiServerMCPClient({
+    client = MultiServerMCPClient({
         "context-fabric": {
             "command": "cfabric-mcp",
-            "args": ["--corpus", "/path/to/bhsa"],
+            "args": ["--corpus", "bhsa=/path/to/bhsa/tf/2021"],
             "transport": "stdio",
         }
-    }) as client:
-        agent = create_react_agent(
-            ChatOpenAI(model="gpt-4"),
-            client.get_tools()
-        )
+    })
+    tools = await client.get_tools()
+    agent = create_react_agent(ChatOpenAI(model="gpt-4"), tools)
 
-        result = await agent.ainvoke({
-            "messages": [("user", question)]
-        })
-        return result
+    result = await agent.ainvoke({
+        "messages": [("user", question)]
+    })
+    return result
 
 # Run a research query
 result = await research_query(

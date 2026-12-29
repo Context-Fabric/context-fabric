@@ -1,5 +1,10 @@
 import { notFound } from "next/navigation";
-import { getModule, packages, generateAllDocParams } from "@/lib/docs";
+import {
+  getModule,
+  packages,
+  generateAllDocParams,
+  resolveAliasHref,
+} from "@/lib/docs";
 import { ModuleDoc } from "@/components/docs";
 
 interface PageProps {
@@ -29,7 +34,25 @@ export default async function ApiDocPage({ params }: PageProps) {
 
   const basePath = `/docs/api/${packageName}${path.length > 0 ? "/" + path.join("/") : ""}`;
 
-  return <ModuleDoc module={module} basePath={basePath} />;
+  const aliasLinks: Record<string, string | null> = {};
+  for (const [name, alias] of Object.entries(module.aliases || {})) {
+    if (
+      !name.startsWith("_") &&
+      typeof alias.target === "string" &&
+      alias.target.startsWith(`${packageName}.`)
+    ) {
+      aliasLinks[name] = resolveAliasHref(packageName, alias.target);
+    }
+  }
+
+  return (
+    <ModuleDoc
+      module={module}
+      basePath={basePath}
+      packageName={packageName}
+      aliasLinks={aliasLinks}
+    />
+  );
 }
 
 export async function generateMetadata({ params }: PageProps) {

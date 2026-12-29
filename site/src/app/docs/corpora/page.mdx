@@ -1,6 +1,6 @@
 # Available Corpora
 
-Context-Fabric works with any corpus in Text-Fabric format. This page catalogs 40+ known corpora across languages and time periods.
+Context-Fabric works with any corpus in Text-Fabric format. This page catalogs 35 known corpora across languages and time periods. These are upstream Text-Fabric datasets hosted on GitHub (they are not yet registered as short names in `cfabric.download()`).
 
 <CorporaTable />
 
@@ -19,7 +19,7 @@ api = CF.loadAll()
 api.makeAvailableIn(globals())
 ```
 
-On first load, Context-Fabric compiles the corpus to its memory-mapped format (`.cfm` files) for faster subsequent loads.
+On first load, Context-Fabric compiles the corpus to its memory-mapped format (a single `.cfr` cache file) for faster subsequent loads.
 
 ## Resources
 

@@ -18,7 +18,7 @@ import cfabric
 CF = cfabric.Fabric('/path/to/corpus')
 ```
 
-The path should point to a directory containing `.tf` files (Text-Fabric format) or `.cfm` files (Context-Fabric compiled format).
+The path should point to a directory containing `.tf` files (Text-Fabric format). On first load, Context-Fabric automatically compiles a `.cfr` binary cache for it.
 
 ## Loading Features
 
@@ -34,15 +34,23 @@ This returns an API object with access to all node features, edge features, and 
 
 ### Selective Loading
 
-For large corpora or memory-constrained environments, load specific features:
+For large corpora or memory-constrained environments, load specific features by passing a single `features` argument (a whitespace/comma-separated string or an iterable of names):
 
 ```python
-api = CF.load('sp', 'lex', 'gn', 'nu')  # Only these features
+api = CF.load('sp lex gn nu')  # Only these features
+# Equivalently:
+# api = CF.load(['sp', 'lex', 'gn', 'nu'])
+```
+
+`load()` returns `False` if an unknown feature is requested (whether or not `add=True` is set). To load additional features later into the same session, pass `add=True`:
+
+```python
+ok = CF.load('vt vs', add=True)
 ```
 
 ## The API Object
 
-The API object provides access to six sub-APIs:
+The API object provides access to seven sub-APIs:
 
 ```python
 F = api.F  # Node features
@@ -51,6 +59,7 @@ L = api.L  # Locality (containment)
 T = api.T  # Text access
 S = api.S  # Search
 N = api.N  # Node ordering
+C = api.C  # Computed data
 ```
 
 You can hoist all API members to your namespace in one call:
@@ -58,25 +67,34 @@ You can hoist all API members to your namespace in one call:
 ```python
 api.makeAvailableIn(globals())
 
-# Now F, L, T, S, E, N are available directly
+# Now F, L, T, S, E, N, C are available directly
 print(F.sp.v(1))  # No need for api.F
 ```
 
 ## First Load vs Subsequent Loads
 
-On first load, Context-Fabric compiles the corpus from `.tf` files to memory-mapped `.cfm` files. This takes a few seconds but only happens once:
+On first load, Context-Fabric compiles the `.tf` corpus into a single-file `.cfr` v4 binary cache (`CFRUST04`) at `<corpus>/.cfr/4/corpus.<fingerprint>.cfr`. If the corpus directory is read-only, the cache falls back to `cfabric.get_cache_dir()` (`$CFABRIC_CACHE`, or the platform user cache directory). Compilation takes a few seconds and only runs when the source fingerprint changes.
 
-```
-Loading corpus...
-Compiling features (first run)...
-Done in 3.2s
-```
+Subsequent loads memory-map the `.cfr` cache directly and complete near-instantly. (The Rust engine does not emit progress log lines during loading: `load`, `loadAll`, `compile`, and `save` discard `silent`, though `Fabric.explore()` and `Timestamp` methods do honor `silent`.)
 
-Subsequent loads are near-instant:
+### Managing Compiled Caches
 
-```
-Loading corpus...
-Done in 0.4s
+You can also compile, open, or clear caches explicitly:
+
+```python
+import cfabric
+
+# Inspect the fallback user cache directory ($CFABRIC_CACHE or platform default)
+print(cfabric.get_cache_dir())
+
+# Compile a standalone .cfr cache file
+CF.compile('/path/to/corpus.cfr')
+
+# Open a precompiled .cfr cache directly
+api = CF.openMapped('/path/to/corpus.cfr')
+
+# Remove the cached files for this Fabric instance
+CF.clearCache()
 ```
 
 ## Example Session
@@ -94,8 +112,9 @@ F = api.F
 # Get part of speech for word 1
 print(F.sp.v(1))  # 'prep'
 
-# Get all verbs
-verbs = F.sp.s('verb')
+# Get all verbs (note: in BHSA, F.sp.s('verb') also includes lex nodes)
+verbs = [n for n in F.sp.s('verb') if F.otype.v(n) == 'word']
+# Or use: verbs = list(api.S.search('word sp=verb'))
 print(f"Found {len(verbs)} verbs")
 
 # Get text
@@ -115,6 +134,8 @@ api = TF.loadAll()
 
 # Context-Fabric (same API, only the import differs)
 from cfabric import Fabric
+# Or drop-in Text-Fabric import path:
+# from cfabric.fabric import Fabric
 CF = Fabric('/path/to/corpus')
 api = CF.loadAll()
 ```
@@ -128,7 +149,7 @@ Context-Fabric uses memory-mapped files, which means:
 - Only accessed data is loaded into RAM
 - Multiple processes share the same memory pages
 - Large corpora (1GB+) work on modest hardware
-- Multiple corpora can be loaded simultaneously without memory hogging
+- Multiple corpora can be loaded simultaneously without exhausting memory
 
 This is the key architectural difference from Text-Fabric. You can now load BHSA, DSS, LXX, and the Greek New Testament all at once on a consumer laptop—something that would exhaust memory with Text-Fabric.
 

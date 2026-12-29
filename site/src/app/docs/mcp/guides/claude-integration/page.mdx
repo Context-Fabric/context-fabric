@@ -29,16 +29,17 @@ Add Context-Fabric to your `claude_desktop_config.json`:
 
 ### Multiple Corpora
 
+Use `name=/path` to assign explicit corpus names. The last `--corpus` loaded becomes the default corpus:
+
 ```json
 {
   "mcpServers": {
     "context-fabric": {
       "command": "cfabric-mcp",
       "args": [
-        "--corpus", "/path/to/bhsa",
-        "--corpus", "/path/to/lxx",
-        "--corpus", "/path/to/dss",
-        "--default", "bhsa"
+        "--corpus", "lxx=/path/to/lxx",
+        "--corpus", "dss=/path/to/dss",
+        "--corpus", "bhsa=/path/to/bhsa"
       ]
     }
   }
@@ -91,9 +92,19 @@ Quick test: Ask Claude "Search for all nouns in Genesis 1:1". If you get actual 
 
 ## Claude Code (CLI)
 
-Claude Code automatically discovers MCP servers from your Claude Desktop configuration. If you've configured Claude Desktop, Claude Code will have access to the same servers.
+Claude Code does not automatically load servers from Claude Desktop's config. Add Context-Fabric using the CLI:
 
-For project-specific configuration, add to your `.claude/settings.json`:
+```bash
+claude mcp add context-fabric -- cfabric-mcp --corpus /path/to/corpus
+```
+
+To import an existing configuration from Claude Desktop:
+
+```bash
+claude mcp add-from-claude-desktop
+```
+
+For project-specific configuration, add to a `.mcp.json` file in your project root:
 
 ```json
 {

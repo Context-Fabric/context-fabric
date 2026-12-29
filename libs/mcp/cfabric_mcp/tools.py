@@ -198,9 +198,10 @@ SEARCH_SYNTAX_SECTIONS = {
 node_type                    # Match any node of this type
 node_type feature=value      # Match with exact feature value
 node_type feature~regex      # Match with regex pattern
-node_type feature#regex      # Match with case-insensitive regex
-node_type feature<value      # Less than (numeric)
-node_type feature>value      # Greater than (numeric)
+node_type feature~(?i)regex  # Match with case-insensitive regex
+node_type feature#value      # Match where feature != value (feature# for missing)
+node_type feature<value      # Less than (integer bound)
+node_type feature>value      # Greater than (integer bound)
 ```
 
 ### Multiple Conditions
@@ -226,17 +227,17 @@ clause                       # Find a clause
     "relations": """## Relations
 
 ### Default Relations
-- Indented items are contained by their parent (`:` relation)
-- Items at same level follow each other in order
+- Indented items are contained by their parent (`]]` relation — child embedded in parent)
+- Items at same level have no default ordering (use an explicit relation operator)
 
 ### Explicit Relations
 ```
 clause
   word sp=verb
-  < word sp=noun             # noun comes BEFORE verb
-  > word sp=adj              # adjective comes AFTER verb
-  <: word sp=prep            # preposition immediately before verb
-  :> word sp=adv             # adverb immediately after verb
+  < word sp=noun             # verb comes BEFORE noun
+  > word sp=adj              # noun comes AFTER adjective
+  <: word sp=prep            # adjective immediately before preposition
+  :> word sp=adv             # preposition immediately after adverb
 ```
 
 ### Relation Operators
@@ -250,7 +251,7 @@ clause
 - `]]` - left embedded in right
 - `=:` - start at same slot
 - `:=` - end at same slot
-- `::` - start and end at same slot (co-extensive)
+- `::` - start and end at same slot (same first and last slots)
 - `==` - occupy same slots""",
 
     "quantifiers": """## Quantifiers
@@ -367,11 +368,11 @@ def search(
     Args:
         template: Search template (see search_syntax_guide for syntax)
         return_type: What to return - "results", "count", "statistics", or "passages"
-        aggregate_features: For statistics: which features to aggregate (default: all low-cardinality)
-        group_by_section: For statistics: include distribution by section (book/chapter)
+        aggregate_features: For statistics: which features to aggregate (default: all node features, no cardinality filtering)
+        group_by_section: For statistics: include distribution by book only (section_tuple[0] under hardcoded key "book")
         top_n: For statistics: max values per feature distribution (default 50)
         limit: For results/passages: page size (default 100)
-        max_override: Bypass limit cap. May produce large responses - use judiciously.
+        max_override: Bypass the 100-row per-call limit (cache retention still caps results at 10,000; use search_csv on stdio for more). May produce large responses - use judiciously.
         corpus: Corpus name (defaults to current corpus)
 
     Returns:
@@ -633,7 +634,7 @@ def search_continue(
         cursor_id: The cursor ID from a previous search
         offset: Number of results to skip
         limit: Maximum number of results to return (default 100)
-        max_override: Bypass limit cap. May produce large responses - use judiciously.
+        max_override: Bypass the 100-row per-call limit (cache retention still caps results at 10,000; use search_csv on stdio for more). May produce large responses - use judiciously.
 
     Returns:
         Next page of search results.
@@ -795,7 +796,7 @@ def search_syntax_guide(section: str | None = None) -> dict[str, Any]:
     if section is None:
         # Return summary with section list
         return {
-            "summary": "Templates: node_type feature=value. Indentation=containment. Relations: < > <: >: for ordering.",
+            "summary": "Templates: node_type feature=value. Indentation=containment. Relations: < > <: :> for ordering.",
             "sections": available_sections,
             "hint": "Call with section='relations' to get detailed info on a specific section",
         }

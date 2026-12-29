@@ -6,7 +6,7 @@ The Concordance shows the results of a search as lines, with the hit in the midd
 
 ## Searching
 
-Choose the text in the box next to *Concordance* and write a [search template](searching.md#templates), then click *Search*. *Try …* on the first page fills in an example. *Recent searches…* offers your last templates.
+Choose the text in the box next to *Concordance* and write a [search template](searching.md#templates), then click *Search*. *Try …* on the first page runs an example search. *Recent searches…* offers your last templates.
 
 To search for words like one in the lines, click it and choose *Add as search term*; tick the features that count, and choose under *Search terms, all in one* whether the terms must be in one verse, clause or phrase. See [Search terms](searching.md#search-terms).
 
@@ -16,7 +16,7 @@ The hit is the word the search found, or, when a result has several, the innermo
 
 Above the lines, the number of lines and how often that is per 10,000 words of the text.
 
-- **Sort by**: *result order* (the order of the text), the hit itself, or a word up to three before or after it (*word before*, *2nd word after*, …), by its form, its lexeme or its part of speech. Sorting by the word before groups the constructions the hit is used in.
+- **Sort by**: *result order* (the order of the text), the hit itself, or a word up to three before or after it (*word before*, *2nd word after*, …), by its word, its lexeme or its part of speech. Sorting by the word before groups the constructions the hit is used in.
 - **Context**: 3, 6 or 10 words on each side. The context stays within the book.
 - **One per verse**: only the first hit in each verse.
 - **Sample**: 50, 100, 250 or 500 lines at random, to look at a large result; *another* draws a new sample.
@@ -28,7 +28,7 @@ For Hebrew, *before* is on the right of the hit, as the text runs.
 
 ## Filters
 
-On the left, the hits are counted by book, part of speech, stem, tense, person, gender, number and state (as far as the text has them). Click a value to keep only those lines; click it again to drop the filter. Filters on different features combine (the qal and Genesis); a second value of the same feature takes the place of the first. On a phone, they are under *Filters*.
+On the left, the hits are counted by book, part of speech, stem, tense, person, gender, number, state and language (as far as the text has them). Click a value to keep only those lines; click it again to drop the filter. Filters on different features combine (the qal and Genesis); a second value of the same feature takes the place of the first. On a phone, they are under *Filters*.
 
 ## Collocations
 

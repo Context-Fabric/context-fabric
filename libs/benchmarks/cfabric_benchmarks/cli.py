@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
 from datetime import datetime
 from pathlib import Path
@@ -26,10 +27,16 @@ from cfabric_benchmarks.output.csv_writer import (
 from cfabric_benchmarks.output.metadata import collect_environment
 
 
+try:
+    _VERSION = importlib.metadata.version("cfabric-benchmarks")
+except importlib.metadata.PackageNotFoundError:
+    _VERSION = "0.1.3"
+
+
 def get_default_corpora_dir() -> Path:
     """Get the default corpora directory."""
     package_dir = Path(__file__).parent.parent
-    return package_dir / "corpora"
+    return package_dir / ".corpora"
 
 
 def create_output_dir(base_dir: Path) -> Path:
@@ -41,7 +48,7 @@ def create_output_dir(base_dir: Path) -> Path:
 
 
 @click.group()
-@click.version_option(version="0.1.0", prog_name="cfabric-bench")
+@click.version_option(version=_VERSION, prog_name="cfabric-bench")
 def cli() -> None:
     """Context-Fabric benchmarking tool.
 
@@ -374,10 +381,10 @@ def memory(
 
 @cli.command()
 @click.option("--corpus", "-c", required=True, help="Corpus name to benchmark")
-@click.option("--queries", default=50, help="Number of patterns to generate", show_default=True)
+@click.option("--queries", default=50, help="Number of curated BHSA patterns to run", show_default=True)
 @click.option("--iterations", default=10, help="Iterations per pattern", show_default=True)
 @click.option("--runs", default=5, help="Number of benchmark runs", show_default=True)
-@click.option("--validation-corpus", help="Corpus for pattern validation (default: smallest available)")
+@click.option("--validation-corpus", help="Optional corpus for pattern validation (default: target corpus)")
 @click.option(
     "--corpora-dir",
     type=click.Path(exists=True, path_type=Path),
@@ -439,8 +446,23 @@ def latency(
 
     click.echo(f"Running latency benchmark on {corpus}")
 
+    val_corpus: CorpusConfig | None = None
+    if validation_corpus:
+        val_corpus = next((c for c in all_corpora if c.name == validation_corpus), None)
+        if not val_corpus:
+            click.echo(
+                f"Validation corpus '{validation_corpus}' not found. "
+                f"Available: {', '.join(c.name for c in all_corpora)}",
+                err=True,
+            )
+            return
+
     runner = LatencyBenchmarkRunner(config)
-    result = runner.run(target, queries=curated_queries)
+    result = runner.run(
+        target,
+        queries=curated_queries,
+        validation_corpus=val_corpus if val_corpus and val_corpus.name != target.name else None,
+    )
 
     # Save results
     patterns_data = [p.model_dump() for p in result.queries]

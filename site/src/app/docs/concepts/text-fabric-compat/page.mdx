@@ -16,28 +16,32 @@ Text-Fabric powers significant digital humanities projects, including the Biblia
 
 ## Context-Fabric: A Superior Implementation
 
-Context-Fabric is a fork of Text-Fabric that outperforms the original through better memory management and vectorization. It reads the same `.tf` source files but caches them using memory-mapped NumPy arrays instead of Python pickle files.
+Context-Fabric v0.6.0 replaces the pure-Python engine with a Rust core (`cfabric._core`, PyO3) and zero required Python dependencies. It reads the same `.tf` source files as Text-Fabric, compiling them into a single-file `.cfr` v4 binary cache (`CFRUST04`) memory-mapped with `memmap2::Mmap` instead of loading Python objects from pickle files.
 
-| Aspect | Text-Fabric | Context-Fabric |
-|--------|-------------|----------------|
-| **Storage** | Python objects in memory | Memory-mapped NumPy arrays |
-| **Startup** | Load entire corpus into RAM (~7s for BHSA) | Map files on demand (~0.5s) |
-| **Memory** | ~6 GB for BHSA | ~500 MB for BHSA |
-| **Multi-corpus** | Linear memory scaling | Efficient memory sharing |
-| **MCP Server** | Not available | Native MCP server for AI assistants |
+| Aspect | Text-Fabric 13.0.19 | Context-Fabric 0.6.0rc1 |
+|--------|---------------------|-------------------------|
+| **Storage** | Python objects in memory | Memory-mapped `.cfr` v4 cache (Rust core) |
+| **Dependencies** | Pure Python + dependencies | Zero required Python deps (`[numpy]` optional for `vs_array`) |
+| **Cold load (BHSA)** | 35.3 s | 28.7 s |
+| **Warm load (BHSA)** | 4.00 s | 0.003 s |
+| **RSS after warm load (BHSA)** | 6,170 MB | 33 MB (`loadAll`) / 32 MB (`openMapped`) |
+| **RSS / peak RSS after workload** | 6,169 / 6,309 MB | 250 / 270 MB |
+| **Multi-corpus** | High per-process RAM | OS page-cache sharing across processes |
+| **MCP Server** | Not available | Native MCP server (`context-fabric[mcp]`) |
 
 <Callout type="info">
-Context-Fabric uses the same `.tf` source files as Text-Fabric. No conversion required—just a different, more efficient caching strategy.
+Context-Fabric uses the same `.tf` source files as Text-Fabric. No conversion required—just a compiled binary cache (`.cfr` v4) mapped on demand.
 </Callout>
 
-### Performance Advantages
+### Performance Advantages (BHSA)
 
-Context-Fabric provides substantial performance improvements:
+Verified v0.6.0rc1 baselines against Text-Fabric 13.0.19 (`libs/benchmarks/baselines/RC1_BASELINES.md`, `cf_0.6.0_record.json`, and `bhsa_tf.json`):
 
-- **65% average memory reduction** (ranging 20-92% depending on corpus)
-- **12× faster load times** for large corpora like BHSA
-- **26% faster lexical queries** through vectorized NumPy operations
-- **5× better multi-corpus scaling** for production deployments
+- **Over 1,300× faster warm loads** (0.003 s vs 4.00 s on BHSA; `perf_gate` 0.003 s vs 4.316 s)
+- **~96% lower peak workload RSS** (270 MB vs 6,309 MB; `perf_gate` 261.9 MB vs 6,321.7 MB)
+- **15.4× geomean query speedup** across 100 curated queries (`cfabric-bench latency`: 1.35 s vs 16.6 s; slower on 0 queries)
+- **34/34 full result-set parity** on the ETCBC query suite (2.2 s in-process vs 12.9 s for TF)
+- **Shared memory across workers** (`cfabric-bench memory` fork ×4: 260 MB vs 6,424 MB for TF)
 
 ### MCP Server: Entirely New
 
@@ -48,7 +52,7 @@ The MCP (Model Context Protocol) server is unique to Context-Fabric—it has no 
 Context-Fabric preserves API compatibility with Text-Fabric's core module. If you know Text-Fabric's core APIs, you know Context-Fabric.
 
 <Callout type="note">
-Context-Fabric implements Text-Fabric's `core` module only. Text-Fabric's `advanced` module—which provides automatic corpus downloading, rich display formatting, and the `A = use('corpus')` convenience pattern—is not included. Context-Fabric's MCP server and AI integration are intended to replace these convenience features with a more powerful, natural-language interface.
+Context-Fabric implements Text-Fabric's `core` module only. Text-Fabric's `advanced` module—rich display formatting and the `A = use('corpus')` convenience pattern—remains out of scope. For downloading corpora from Hugging Face, install `context-fabric[download]` and call `cfabric.download(corpus_id)` with a full repo ID (while `CORPUS_REGISTRY` is currently empty).
 </Callout>
 
 ### The Core APIs
@@ -123,21 +127,23 @@ api = TF.loadAll()
 
 # After (Context-Fabric—just change the import)
 from cfabric import Fabric
+# Or drop-in Text-Fabric import path:
+# from cfabric.fabric import Fabric
 CF = Fabric('path/to/corpus')
 api = CF.loadAll()
 ```
 
 ### Step 3: Adjust Corpus Paths
 
-Text-Fabric downloads corpora automatically. Context-Fabric requires you to specify the corpus path explicitly:
+Specify the corpus version directory explicitly (or download from Hugging Face via `cfabric.download()`):
 
 ```python
-# Context-Fabric corpus location
-CF = cfabric.Fabric('/path/to/bhsa-2021')
+# Context-Fabric corpus location (version dir depends on release)
+CF = Fabric('/path/to/bhsa/tf/2021')
 ```
 
 <Callout type="note">
-Context-Fabric reads the same `.tf` files as Text-Fabric. On first load, it compiles them into memory-mapped format (`.cfm` cache). Subsequent loads are near-instant.
+Context-Fabric reads the same `.tf` files as Text-Fabric. On first load, it compiles them into a single-file `.cfr` v4 binary cache at `<module>/.cfr/4/corpus.<fingerprint>.cfr` (or under `cfabric.get_cache_dir()` / `$CFABRIC_CACHE` for read-only directories). Subsequent loads are near-instant.
 </Callout>
 
 ### Step 4: Run Your Code
@@ -155,24 +161,40 @@ for word in F.otype.s('word'):
 
 ### Memory Model
 
-Text-Fabric loads the entire corpus into Python objects. This is fast for iteration but memory-intensive.
+Text-Fabric loads the entire corpus into Python objects in RAM (~6.2 GB RSS on BHSA).
 
-Context-Fabric memory-maps the corpus files using NumPy arrays. The operating system handles paging data in and out of memory as needed. Startup is near-instant. Memory usage stays bounded.
+Context-Fabric's Rust core memory-maps the compiled `.cfr` v4 file with `memmap2::Mmap`. The OS handles paging data in and out on demand, keeping warm load times around 3 ms and post-load RSS around 33 MB (growing to ~250–270 MB under workload as lazy indexes are populated).
 
-### Performance Characteristics
+### Performance Characteristics (BHSA, v0.6.0rc1 vs TF 13.0.19)
 
-| Operation | Context-Fabric vs Text-Fabric |
-|-----------|-------------------------------|
-| Corpus loading | 12× faster |
-| Lexical queries | 26% faster |
-| Structural queries | Similar (6% slower) |
-| Memory usage | 65% less |
+| Operation | Context-Fabric 0.6.0rc1 | Text-Fabric 13.0.19 |
+|-----------|-------------------------|---------------------|
+| Cold load (cache rebuilt) | 28.7 s | 35.3 s |
+| Warm load | 0.003 s | 4.00 s |
+| `perf_gate` 12 queries total | 0.19 s | 2.36 s |
+| 100 curated queries (`cfabric-bench latency`) | 1.35 s (15.4× geomean) | 16.6 s |
+| Steady-state (perf_gate, best of 5) `F.sp.v` | 0.028 µs | 0.064 µs |
+| Steady-state (perf_gate, best of 5) `L.d` | 0.153 µs | 0.608 µs |
+| Steady-state (perf_gate, best of 5) `L.u` | 0.144 µs | 0.115 µs |
+| Steady-state (perf_gate, best of 5) `T.text` (verse) | 1.64 µs | 9.35 µs |
+| `N.walk` full pass (`perf_gate`) | 17 ms | 11 ms |
+| Peak RSS after workload (`perf_gate`) | 261.9 MB | 6,321.7 MB |
 
-For most workflows, the performance difference is imperceptible. The memory savings are substantial.
+`L.u` and full `N.walk()` are slightly slower than Text-Fabric due to per-call conversion and allocation of `PyTuple` elements (`N.walk()` builds a `PyTuple` from `order` and returns `.try_iter()` over it), whereas Text-Fabric returns pre-built tuples. On structural queries, lexical lookups, memory, and load time, Context-Fabric is substantially faster and far more compact.
 
-### Error Messages
+### Error Handling & Behavioral Differences
 
-Context-Fabric may produce different error messages for invalid queries or missing features. The semantics are the same; the wording differs.
+Invalid search templates raise `cfabric.SearchTemplateError` (a `ValueError` carrying Text-Fabric's messages), whereas Text-Fabric prints them and returns empty results (`S.study()` still records them on `S.exe` as Text-Fabric does).
+
+Key behavioral differences from Text-Fabric (from `libs/core/README.md`):
+
+- **Result order**: Search results arrive in a deterministic order that can differ from Text-Fabric's (results match as sets; within each tuple, nodes follow atom order).
+- **Search execution & regex**: `S.search` / `S.fetch` without a limit return a lazy `SearchResultIterator` instead of a generator and stop at `4 * maxNode` with a `UserWarning`. Quantifier sub-templates are validated up front with the template, regular expressions use Rust `regex` syntax (no look-around or backreferences), and repeated feature constraints on one atom apply every condition (Text-Fabric keeps only the last).
+- **Out-of-range node IDs**: `N.sortNodes`, `N.walk(nodes=...)`, and search `sets=` raise `IndexError` for numbers outside `1..=maxNode`.
+- **`silent` options**: Mostly ignored during loading and search; `TF.info` / `warning` / `error` (and `Fabric.explore()`) honor `silent`.
+- **Lazy views & tuples**: `C.levUp.data` / `C.levDown.data` are lazy `LevView` sequences (with `.row(n)`), and `E.oslots.s`, `E.oslots.data`, `C.levDown.data`, and `C.rank.data` return tuples where Text-Fabric returns `array('I')`.
+- **Section vs heading lookup**: `T.nodeFromSection` matches section values regardless of `str`/`int` type, while `T.nodeFromHeading` is type-exact.
+- **`TF.features` entries**: Describe feature files without carrying a `.data` attribute; read feature data via `F`, `E`, and `C`.
 
 ### Feature Names
 

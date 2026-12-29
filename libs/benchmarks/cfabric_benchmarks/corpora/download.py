@@ -2,11 +2,11 @@
 """
 Download and organize Text-Fabric corpora for benchmarking.
 
-Downloads 10 biblical studies corpora, keeping only .tf files.
+Downloads 11 biblical studies corpora, keeping only .tf files.
 Each corpus is organized as: .corpora/{corpus}/tf/*.tf with a README.md
 
 Usage:
-    python benchmarks/download_corpora.py
+    python -m cfabric_benchmarks.corpora.download
 """
 
 import os

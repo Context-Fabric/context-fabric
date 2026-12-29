@@ -34,16 +34,16 @@ export function CodeExamples() {
                 <span className="text-white/35"># Search for patterns</span>
                 {"\n"}
                 query = <span className="text-[#9ECE6A]">&apos;&apos;&apos;</span>{"\n"}
-                <span className="text-[#9ECE6A]">  verse</span>{"\n"}
-                <span className="text-[#9ECE6A]">    word lex=MLK</span>{"\n"}
+                <span className="text-[#9ECE6A]">verse</span>{"\n"}
+                <span className="text-[#9ECE6A]">  word lex=MLK/</span>{"\n"}
                 <span className="text-[#9ECE6A]">&apos;&apos;&apos;</span>{"\n"}
                 {"\n"}
-                <span className="text-[var(--color-accent)]">for</span> result{" "}
+                <span className="text-[var(--color-accent)]">for</span> verse, word{" "}
                 <span className="text-[var(--color-accent)]">in</span> api.S.
                 <span className="text-[#7AA2F7]">search</span>(query):{"\n"}
                 {"    "}
                 <span className="text-[#7AA2F7]">print</span>(api.T.
-                <span className="text-[#7AA2F7]">text</span>(result))
+                <span className="text-[#7AA2F7]">text</span>(verse))
               </code>
             </pre>
           </div>
@@ -58,8 +58,8 @@ export function CodeExamples() {
                 <span className="text-white/35"># Traverse linguistic hierarchy</span>
                 {"\n"}
                 <span className="text-[var(--color-accent)]">for</span> word{" "}
-                <span className="text-[var(--color-accent)]">in</span> api.N.
-                <span className="text-[#7AA2F7]">walk</span>(
+                <span className="text-[var(--color-accent)]">in</span> api.F.otype.
+                <span className="text-[#7AA2F7]">s</span>(
                 <span className="text-[#9ECE6A]">&apos;word&apos;</span>):{"\n"}
                 {"    "}
                 <span className="text-white/35"># Access features</span>
@@ -68,9 +68,9 @@ export function CodeExamples() {
                 {"    "}lex = api.F.lex.<span className="text-[#7AA2F7]">v</span>(word){"\n"}
                 {"\n"}
                 {"    "}
-                <span className="text-white/35"># Move up the hierarchy</span>
+                <span className="text-white/35"># Move up the hierarchy (returns a tuple)</span>
                 {"\n"}
-                {"    "}clause = api.L.<span className="text-[#7AA2F7]">u</span>(word,{" "}
+                {"    "}clauses = api.L.<span className="text-[#7AA2F7]">u</span>(word,{" "}
                 <span className="text-[#9ECE6A]">&apos;clause&apos;</span>){"\n"}
                 {"\n"}
                 {"    "}

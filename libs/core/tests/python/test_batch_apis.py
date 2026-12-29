@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import random
 
-import numpy as np
 import pytest
 
 
@@ -57,6 +56,7 @@ def test_vs_parity_int_feature(api, all_nodes):
 
 
 def test_vs_accepts_diverse_iterables(api, words):
+    np = pytest.importorskip("numpy")
     F = api.F
     expected = [F.pos.v(n) for n in words]
     assert F.pos.vs(tuple(words)) == expected
@@ -82,6 +82,7 @@ def test_vs_10k_random_parity(api):
 # F.<feat>.vs_array
 # --------------------------------------------------------------------------- #
 def test_vs_array_dtype_and_parity(api, all_nodes):
+    np = pytest.importorskip("numpy")
     F = api.F
     arr = F.number.vs_array(all_nodes)
     assert isinstance(arr, np.ndarray)
@@ -91,6 +92,7 @@ def test_vs_array_dtype_and_parity(api, all_nodes):
 
 
 def test_vs_array_fill_sentinel(api):
+    np = pytest.importorskip("numpy")
     F = api.F
     sample = _random_sample(F.otype.maxNode)
     arr = F.number.vs_array(sample, fill=-1)
@@ -99,6 +101,7 @@ def test_vs_array_fill_sentinel(api):
 
 
 def test_vs_array_rejects_non_int_feature(api, words):
+    pytest.importorskip("numpy")
     with pytest.raises(TypeError):
         api.F.pos.vs_array(words)
 

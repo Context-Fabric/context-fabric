@@ -4,7 +4,8 @@ Requires the ``download`` extra (``pip install 'context-fabric[download]'``)::
 
     >>> import cfabric
     >>> path = cfabric.download("researcher/cfabric-my-corpus")
-    >>> api = cfabric.Fabric(locations=path).loadAll()
+    >>> # Use path / "tf" when .tf files live in a tf/ subdirectory
+    >>> api = cfabric.Fabric(locations=path / "tf").loadAll()
 """
 
 from cfabric.downloader.download import download

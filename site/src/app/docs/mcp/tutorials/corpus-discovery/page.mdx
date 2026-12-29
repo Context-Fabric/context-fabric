@@ -21,24 +21,29 @@ Example response for BHSA:
 
 ```json
 {
-  "node_types": {
-    "word": 426584,
-    "phrase": 253207,
-    "phrase_atom": 267532,
-    "clause": 88131,
-    "clause_atom": 90704,
-    "sentence": 63717,
-    "half_verse": 45180,
-    "verse": 23213,
-    "chapter": 929,
-    "book": 39,
-    "lex": 9230
-  },
-  "sections": ["book", "chapter", "verse"]
+  "name": "bhsa",
+  "node_types": [
+    {"type": "book", "count": 39, "is_slot_type": false},
+    {"type": "chapter", "count": 929, "is_slot_type": false},
+    {"type": "lex", "count": 9230, "is_slot_type": false},
+    {"type": "verse", "count": 23213, "is_slot_type": false},
+    {"type": "half_verse", "count": 45179, "is_slot_type": false},
+    {"type": "sentence", "count": 63717, "is_slot_type": false},
+    {"type": "sentence_atom", "count": 64514, "is_slot_type": false},
+    {"type": "clause", "count": 88131, "is_slot_type": false},
+    {"type": "clause_atom", "count": 90704, "is_slot_type": false},
+    {"type": "phrase", "count": 253203, "is_slot_type": false},
+    {"type": "phrase_atom", "count": 267532, "is_slot_type": false},
+    {"type": "subphrase", "count": 113850, "is_slot_type": false},
+    {"type": "word", "count": 426590, "is_slot_type": true}
+  ],
+  "sections": {
+    "levels": ["book", "chapter", "verse"]
+  }
 }
 ```
 
-The numbers tell you the count of each node type. BHSA has 426,584 words, 88,131 clauses, 39 books. The section hierarchy means you can reference passages like `["Genesis", 1, 1]`.
+The numbers tell you the count of each node type, and `is_slot_type: true` marks the atomic slot unit (`word`). BHSA has 426,590 words, 88,131 clauses, 39 books. The section hierarchy means you can reference passages like `["Genesis", 1, 1]`.
 
 <Callout type="info">
 Node types with higher counts (like `word` and `phrase`) are your primary query targets. Types like `book` and `chapter` are typically used for containment rather than direct matching.
@@ -55,15 +60,18 @@ list_features(node_types=["word"])
 Example response (abbreviated):
 
 ```json
-[
-  {"name": "sp", "kind": "node", "value_type": "str", "description": "Part of speech"},
-  {"name": "lex", "kind": "node", "value_type": "str", "description": "Lexeme (dictionary form)"},
-  {"name": "vs", "kind": "node", "value_type": "str", "description": "Verbal stem"},
-  {"name": "vt", "kind": "node", "value_type": "str", "description": "Verbal tense"},
-  {"name": "gn", "kind": "node", "value_type": "str", "description": "Gender"},
-  {"name": "nu", "kind": "node", "value_type": "str", "description": "Number"},
-  {"name": "ps", "kind": "node", "value_type": "str", "description": "Person"}
-]
+{
+  "features": [
+    {"name": "sp", "kind": "node", "value_type": "str", "description": "Part of speech"},
+    {"name": "lex", "kind": "node", "value_type": "str", "description": "Lexeme (dictionary form)"},
+    {"name": "vs", "kind": "node", "value_type": "str", "description": "Verbal stem"},
+    {"name": "vt", "kind": "node", "value_type": "str", "description": "Verbal tense"},
+    {"name": "gn", "kind": "node", "value_type": "str", "description": "Gender"},
+    {"name": "nu", "kind": "node", "value_type": "str", "description": "Number"},
+    {"name": "ps", "kind": "node", "value_type": "str", "description": "Person"}
+  ],
+  "node_types": ["word"]
+}
 ```
 
 Each entry tells you:
@@ -79,11 +87,14 @@ list_features(node_types=["phrase"])
 ```
 
 ```json
-[
-  {"name": "function", "kind": "node", "value_type": "str", "description": "Syntactic function"},
-  {"name": "typ", "kind": "node", "value_type": "str", "description": "Phrase type"},
-  {"name": "rela", "kind": "node", "value_type": "str", "description": "Relation to parent"}
-]
+{
+  "features": [
+    {"name": "function", "kind": "node", "value_type": "str", "description": "Syntactic function"},
+    {"name": "typ", "kind": "node", "value_type": "str", "description": "Phrase type"},
+    {"name": "rela", "kind": "node", "value_type": "str", "description": "Relation to parent"}
+  ],
+  "node_types": ["phrase"]
+}
 ```
 
 ## Step 3: Examine Feature Details
@@ -102,24 +113,24 @@ Example response:
   "kind": "node",
   "value_type": "str",
   "description": "Part of speech",
-  "node_types": ["word"],
+  "node_types": ["lex", "word"],
   "unique_values": 14,
   "sample_values": [
-    {"value": "subs", "count": 98977},
-    {"value": "prep", "count": 72590},
-    {"value": "conj", "count": 61648},
-    {"value": "verb", "count": 50264},
+    {"value": "subs", "count": 125583},
+    {"value": "verb", "count": 75451},
+    {"value": "prep", "count": 73298},
+    {"value": "conj", "count": 62737},
+    {"value": "nmpr", "count": 35607},
     {"value": "art", "count": 30387},
-    {"value": "nmpr", "count": 34303},
-    {"value": "prps", "count": 4558},
-    {"value": "prde", "count": 3034},
-    {"value": "advb", "count": 6151},
-    {"value": "nega", "count": 6295}
+    {"value": "adjv", "count": 10141},
+    {"value": "nega", "count": 6059},
+    {"value": "prps", "count": 5035},
+    {"value": "advb", "count": 4603}
   ]
 }
 ```
 
-Now you know that `sp=verb` will match 50,264 words, and that "subs" (substantive/noun) is the most common part of speech.
+Now you know that `sp=verb` matches 75,451 nodes across `lex` and `word` (73,710 `word` nodes), and that "subs" (substantive/noun) is the most common part of speech.
 
 <Callout type="tip">
 The sample_values are sorted by frequency. This helps you understand the distribution—rare values might indicate specialized constructions worth investigating.
@@ -145,30 +156,43 @@ Example response for BHSA:
 
 ```json
 {
-  "formats": {
-    "text-orig-full": {
-      "description": "Full Hebrew text with vowels and accents",
-      "samples": ["בְּרֵאשִׁ֖ית", "בָּרָ֣א", "אֱלֹהִ֑ים"]
+  "description": "Shows how text values are encoded in this corpus. Samples provide exhaustive character coverage for understanding the relationship between original script and transliterated forms.",
+  "formats": [
+    {
+      "name": "text-full",
+      "original_script": "{qere_utf8/g_word_utf8}{qere_trailer_utf8/trailer_utf8}",
+      "transliteration": "{qere/g_word}{qere_trailer/trailer}",
+      "samples": [
+        {"original": "בְּ", "transliterated": "B.:-"},
+        {"original": "רֵאשִׁ֖ית", "transliterated": "R;>CI73JT"},
+        {"original": "בָּרָ֣א", "transliterated": "B.@R@74>"}
+      ],
+      "unique_characters": 84,
+      "total_samples": 59
     },
-    "text-phono-full": {
-      "description": "Phonological transcription",
-      "samples": ["bərēšîṯ", "bārāʾ", "ʾĕlōhîm"]
-    },
-    "lex-orig-plain": {
-      "description": "Lexeme in Hebrew script",
-      "samples": ["ראשׁית", "ברא", "אלהים"]
+    {
+      "name": "lex-plain",
+      "original_script": "{lex_utf8} ",
+      "transliteration": "{lex} ",
+      "samples": [
+        {"original": "ראשׁית", "transliterated": "R>CJT/"},
+        {"original": "אלהים", "transliterated": ">LHJM/"},
+        {"original": "ברא", "transliterated": "BR>["}
+      ],
+      "unique_characters": 30,
+      "total_samples": 21
     }
-  }
+  ]
 }
 ```
 
 This tells you:
 - The corpus uses Hebrew script (you might need to match against Hebrew characters)
 - Transliterated forms are available
-- Lexemes are stored without vowel points
+- Lexemes are stored without vowel points, with part-of-speech suffixes (`/` for nouns, `[` for verbs)
 
 <Callout type="warning">
-Always check text formats before writing queries that match against text. A query for `lex=beginning` will fail in BHSA—you need `lex=R>CJT` (the transliterated form) or `lex=ראשׁית` (Hebrew script).
+Always check text formats before writing queries that match against text. A query for `lex=beginning` will fail in BHSA—you need `lex=R>CJT/` (with the trailing `/` for a noun lexeme) or `lex_utf8=ראשׁית` (Hebrew script).
 </Callout>
 
 ## The Complete Discovery Session
@@ -183,7 +207,7 @@ Here's what a typical discovery session looks like:
    → "Words have sp, lex, gn, nu, ps features..."
 
 3. describe_feature("sp")
-   → "Parts of speech: verb (50K), subs (99K), prep (73K)..."
+   → "Parts of speech: subs (126K), verb (75K), prep (73K)..."
 
 4. get_text_formats()
    → "Text is in Hebrew script, lexemes use specific encoding"

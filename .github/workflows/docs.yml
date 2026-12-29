@@ -4,7 +4,11 @@ on:
   push:
     branches: [master, main]
     paths:
-      - 'libs/**/*.py'
+      - 'libs/core/**/*.py'
+      - 'libs/core/**/*.pyi'
+      - 'libs/mcp/**/*.py'
+      - 'libs/benchmarks/**/*.py'
+      - 'libs/core/src/**/*.rs'
       - 'scripts/docs/**'
       - 'griffe.toml'
   workflow_dispatch:

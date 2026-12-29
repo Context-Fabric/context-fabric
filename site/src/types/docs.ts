@@ -71,11 +71,3 @@ export interface DocsIndex {
   packages: Record<string, DocModule>;
   navigation: NavItem[];
 }
-
-export interface SearchItem {
-  type: "module" | "class" | "function" | "method";
-  name: string;
-  path: string;
-  package: string;
-  summary: string;
-}

@@ -32,7 +32,8 @@ def download(
     Example:
         >>> import cfabric
         >>> path = cfabric.download('researcher/cfabric-my-corpus')
-        >>> api = cfabric.Fabric(locations=path).loadAll()
+        >>> # Use path / 'tf' when .tf files live in a tf/ subdirectory
+        >>> api = cfabric.Fabric(locations=path / 'tf').loadAll()
         >>> path = cfabric.download('researcher/cfabric-my-corpus', revision='v2023.1')
     """
     repo_id = _resolve_corpus_id(corpus_id)

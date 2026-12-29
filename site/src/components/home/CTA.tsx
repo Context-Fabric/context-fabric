@@ -56,6 +56,9 @@ export function CTA() {
           )}
         </span>
       </button>
+      <p className="mt-4 text-[0.8125rem] text-[var(--color-text-secondary)]">
+        Requires Python 3.13+
+      </p>
     </section>
   );
 }

@@ -29,12 +29,12 @@
 
 Context-Fabric brings corpus analysis into the AI era. Built on the proven [Text-Fabric](https://github.com/annotation/text-fabric) data model, it introduces a memory-mapped architecture enabling parallel processing for production deployments—REST APIs, multi-worker services, and AI agent tools via MCP.
 
-- **Built for Production** — Memory-mapped arrays enable true parallelization. Multiple workers share data instead of duplicating it.
+- **Built for Production** — A memory-mapped Rust binary cache (`.cfr`) enables true parallelization. Multiple workers share data instead of duplicating it.
 - **AI-Native** — MCP server exposes corpus operations to Claude, GPT, and other LLM-powered tools.
 - **Powerful Data Model** — Standoff annotation, graph traversal, pattern search, and arbitrary feature annotations.
-- **Dramatic Efficiency** — on BHSA, ~477x faster loads and ~27x less resident memory than Text-Fabric, with per-call latency that beats it on every probe.
+- **Dramatic Efficiency** — on BHSA, warm loads take ~0.003 s vs 4.3 s (~1,400x faster) with ~24x less peak resident memory (262 MB vs 6.3 GB, ~96% less) than Text-Fabric, and 12× faster on the 12 perf_gate queries.
 
-→ [Read the article in HIPHIL Novum](https://doi.org/10.7146/hn.171074) · [Technical paper](docs/intro-to-cf/intro-to-cf.pdf)
+→ [Read the article in HIPHIL Novum](https://doi.org/10.7146/hn.171074) · [Technical paper (v0.5.0 / .cfm, Jan 2026)](docs/intro-to-cf/intro-to-cf.pdf)
 
 ---
 
@@ -50,7 +50,7 @@ cfabric-mcp --corpus /path/to/bhsa
 cfabric-mcp --corpus /path/to/bhsa --sse 8000
 ```
 
-The server provides 10 tools for discovery, search, and data access—designed for iterative, token-efficient agent workflows.
+The server provides 11 tools for discovery, search, and data access—designed for iterative, token-efficient agent workflows (`search_csv` is stdio-only).
 
 → [MCP Server Documentation](libs/mcp/README.md)
 
@@ -58,7 +58,7 @@ The server provides 10 tools for discovery, search, and data access—designed f
 
 ## CACCHT Explorer
 
-**CACCHT Explorer** is a program for reading, searching and comparing corpora side by side (BHSA, Samaritan Pentateuch, Dead Sea Scrolls, …), built on Context-Fabric. It runs on your own computer and works offline. It has five interfaces (Parallel, Panes, Reader, Interlinear, Concordance), a lexicon, optional BDB and the JPS 1917 translation, and lets Claude or ChatGPT propose searches.
+**CACCHT Explorer** is a program for reading, searching and comparing corpora side by side (BHSA, Samaritan Pentateuch, Dead Sea Scrolls, …), built on Context-Fabric. It runs on your own computer and works offline. It has five interfaces (Parallel, Panes, Reader, Interlinear, Concordance), a lexicon, optional BDB, the JPS 1917, and the Statenvertaling, and lets Claude or ChatGPT propose searches.
 
 - **Standalone program** (no Python needed): for Windows, macOS and Linux, under [Releases](https://github.com/Context-Fabric/context-fabric/releases) (the release marked *Latest*).
 - **With pip** (Python 3.13 or newer):
@@ -79,19 +79,34 @@ The server provides 10 tools for discovery, search, and data access—designed f
 
 Text-Fabric loads entire corpora into memory—effective for single-user research, but each parallel worker duplicates that memory footprint. Context-Fabric keeps the corpus memory-mapped, so resident memory stays low and multiple workers share the same on-disk pages instead of duplicating the corpus in RAM.
 
-On BHSA (1.4M nodes, 109 features), resident memory after load is **236 MB** versus Text-Fabric's **6.4 GB** — about **27x less** in a single process, with the gap widening across parallel workers because the mmap'd pages are shared.
+On BHSA (1.4M nodes, 109 features), loading adds **8 MB** of resident memory versus Text-Fabric's **6.1 GB**, and peak memory after the gate workload is **262 MB** versus **6.3 GB** — about **24x less** (~96% less) in a single process, with the gap widening across parallel workers because the mmap'd pages are shared.
 
 ---
 
 ## Installation
 
+Requires Python **3.13 or later** (no required runtime dependencies).
+
 ```bash
 # Core library
 pip install context-fabric
 
-# With MCP server
-pip install context-fabric[mcp]
+# With MCP server (installs stable cfabric-mcp>=0.1.9)
+pip install "context-fabric[mcp]"
+
+# Or install the 0.2.0rc1 prerelease directly
+pip install --pre cfabric-mcp
 ```
+
+Optional extras:
+
+| Extra | Adds |
+|---|---|
+| `context-fabric[explorer]` | `cfabric-browser[window]` (CACCHT Explorer) |
+| `context-fabric[mcp]` | `cfabric-mcp>=0.1.9` server for AI agents (or `pip install --pre cfabric-mcp` for `0.2.0rc1`) |
+| `context-fabric[numpy]` | NumPy, for `F.<feature>.vs_array` |
+| `context-fabric[download]` | `huggingface_hub`, for `cfabric.download` |
+| `context-fabric[benchmarks]` | `cfabric-benchmarks` suite |
 
 ## Quick Start
 
@@ -102,13 +117,12 @@ from cfabric import Fabric
 CF = Fabric(locations='path/to/corpus')
 api = CF.load('feature1 feature2')
 
-# Navigate nodes
+# Navigate nodes and traverse structure
 for node in api.N.walk():
     print(api.F.feature1.v(node))
-
-# Traverse structure
-embedders = api.L.u(node)  # nodes containing this node
-embedded = api.L.d(node)   # nodes within this node
+    embedders = api.L.u(node)  # nodes containing this node
+    embedded = api.L.d(node)   # nodes within this node
+    break
 
 # Search patterns
 results = api.S.search('''
@@ -128,6 +142,7 @@ clause
 | **L** | Navigate locality (up/down the hierarchy) |
 | **T** | Retrieve text representations |
 | **S** | Search with structural templates |
+| **C** | Access precomputed data (levels, order, rank, levUp, levDown, ...) |
 
 ---
 
@@ -135,21 +150,26 @@ clause
 
 Context-Fabric trades **one-time compilation cost** for **dramatic runtime efficiency**. Compile once, benefit forever.
 
-Measured on BHSA against Text-Fabric 13.0.19 (idle machine, 2026-06-10):
+Measured on BHSA (Hebrew Bible, 1.4M nodes, 109 features) against Text-Fabric 13.0.19 on the same machine (`cfabric_benchmarks.perf_gate`, 2026-10-14):
 
-| Metric | Text-Fabric | Context-Fabric | Improvement |
-|--------|-------------|----------------|-------------|
-| Load time | 8.6 s | 0.018 s | ~477x faster |
-| Resident memory | 6.4 GB | 236 MB | ~27x less |
-| Compile time | ~8 s | ~57 s | one-time cost |
+| Metric | Text-Fabric | Context-Fabric |
+|--------|-------------|----------------|
+| Load (compiled) | 4.3 s | 0.003 s |
+| Memory added by loading | 6.1 GB | 8 MB |
+| Peak memory after the gate workload | 6.3 GB | 262 MB |
+| 12 gate queries, total | 2.36 s | 0.19 s |
+| First load (compiles the cache) | ~38 s | ~30 s |
+| Cache on disk | 138 MB | 614 MB |
 
-Per-call latency beats Text-Fabric on every probe (e.g. `L.d` 0.75 µs vs 4.36 µs, `T.text` 7.1 µs vs 21.0 µs), and all 34 ETCBC reference queries return Text-Fabric counts in <= Text-Fabric wall time. Full numbers and the per-call table are in the [core README](libs/core/README.md#performance) and `libs/benchmarks/baselines/cf_0.6.0_record.json`.
+The `First load` and `Cache on disk` figures above come from the `perf_gate` session; the separate [`RC1_BASELINES.md`](libs/benchmarks/baselines/RC1_BASELINES.md) cold-load measurement (cache deleted, OS file cache warm) is 35.3 s for Text-Fabric and 28.7 s for Context-Fabric.
+
+Steady-state per-call latency is faster than Text-Fabric on most probes (e.g. `L.d` 0.153 µs vs 0.608 µs, `T.sectionFromNode` 0.51 µs vs 5.68 µs, `T.text` (verse) 1.64 µs vs 9.35 µs). `L.u` (0.144 µs vs 0.115 µs) and a full `N.walk()` (17 ms vs 11 ms) build fresh Python ints where Text-Fabric returns pre-built tuples. Full numbers and the per-call table are in the [core README](libs/core/README.md#performance), `libs/benchmarks/baselines/cf_0.6.0_record.json`, and `libs/benchmarks/baselines/bhsa_tf.json`.
 
 Run benchmarks yourself:
 
 ```bash
 pip install context-fabric[benchmarks]
-python -m cfabric_benchmarks.perf_gate --engine cf --assert
+python -m cfabric_benchmarks.perf_gate --engine cf --assert --strict
 ```
 
 ---

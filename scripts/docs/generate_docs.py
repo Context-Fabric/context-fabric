@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,15 @@ PACKAGES = [
 
 REPO_ROOT = Path(__file__).parent.parent.parent
 OUTPUT_DIR = REPO_ROOT / "docs" / "api"
+GRIFFE_CONFIG = REPO_ROOT / "griffe.toml"
+
+
+def load_griffe_config() -> dict[str, Any]:
+    """Load Griffe settings from griffe.toml."""
+    if not GRIFFE_CONFIG.is_file():
+        return {}
+    with GRIFFE_CONFIG.open("rb") as f:
+        return tomllib.load(f).get("griffe", {})
 
 
 def generate_package_docs(package_name: str, package_path: str) -> dict[str, Any]:
@@ -54,13 +64,22 @@ def generate_package_docs(package_name: str, package_path: str) -> dict[str, Any
     RuntimeError
         If Griffe fails to generate documentation.
     """
+    cfg = load_griffe_config()
+    cmd = [
+        sys.executable, "-m", "griffe", "dump", package_name,
+        "--docstyle", str(cfg.get("docstring_style", "numpy")),
+        "--search", str(REPO_ROOT / package_path),
+    ]
+    if cfg.get("resolve_aliases", True):
+        cmd.append("--resolve-aliases")
+    if not cfg.get("allow_inspection", True):
+        cmd.append("--no-inspection")
+    extensions = [str(ext) for ext in cfg.get("extensions", ["griffe_typingdoc"])]
+    if extensions:
+        cmd.extend(["-e", ",".join(extensions)])
+
     result = subprocess.run(
-        [
-            sys.executable, "-m", "griffe", "dump", package_name,
-            "--docstyle", "numpy",
-            "--search", str(REPO_ROOT / package_path),
-            "--resolve-aliases",
-        ],
+        cmd,
         capture_output=True,
         text=True,
         cwd=REPO_ROOT,
@@ -86,7 +105,7 @@ def process_docstring(docstring: dict[str, Any] | None) -> dict[str, Any]:
         Structured docstring with summary, description, and sections.
     """
     if not docstring:
-        return {"summary": "", "description": "", "sections": {}}
+        return {"summary": "", "description": "", "parsed": []}
 
     value = docstring.get("value", "")
     parts = value.split("\n\n", 1)
@@ -124,6 +143,29 @@ def annotation_to_string(annotation: Any) -> str:
     if cls == "ExprName":
         return annotation.get("name", "")
 
+    if cls == "ExprAttribute":
+        values = annotation.get("values", [])
+        return ".".join(annotation_to_string(v) for v in values)
+
+    if cls == "ExprCall":
+        func = annotation_to_string(annotation.get("function"))
+        args = ", ".join(annotation_to_string(a) for a in annotation.get("arguments", []))
+        return f"{func}({args})"
+
+    if cls == "ExprKeyword":
+        name = annotation.get("name", "")
+        value = annotation_to_string(annotation.get("value"))
+        return f"{name}={value}"
+
+    if cls == "ExprDict":
+        keys = annotation.get("keys", [])
+        values = annotation.get("values", [])
+        pairs = ", ".join(
+            f"{annotation_to_string(k)}: {annotation_to_string(v)}"
+            for k, v in zip(keys, values)
+        )
+        return f"{{{pairs}}}"
+
     if cls == "ExprBinOp":
         left = annotation_to_string(annotation.get("left"))
         right = annotation_to_string(annotation.get("right"))
@@ -132,8 +174,42 @@ def annotation_to_string(annotation: Any) -> str:
 
     if cls == "ExprSubscript":
         left = annotation_to_string(annotation.get("left"))
-        slice_val = annotation_to_string(annotation.get("slice"))
+        slice_obj = annotation.get("slice")
+        if isinstance(slice_obj, dict) and slice_obj.get("cls") == "ExprTuple":
+            elements = slice_obj.get("elements", [])
+            slice_val = (
+                ", ".join(annotation_to_string(e) for e in elements)
+                if elements
+                else "()"
+            )
+        else:
+            slice_val = annotation_to_string(slice_obj)
         return f"{left}[{slice_val}]"
+
+    if cls == "ExprLambda":
+        raw_params = annotation.get("parameters", [])
+        param_parts = []
+        for p in raw_params:
+            if isinstance(p, dict) and "name" in p:
+                p_str = p["name"]
+                p_default = p.get("default")
+                if p_default is not None:
+                    default_str = annotation_to_string(p_default)
+                    if default_str:
+                        p_str += f"={default_str}"
+                param_parts.append(p_str)
+            else:
+                p_str = annotation_to_string(p)
+                if p_str:
+                    param_parts.append(p_str)
+        body = annotation_to_string(annotation.get("body"))
+        if param_parts:
+            return (
+                f"lambda {', '.join(param_parts)}: {body}"
+                if body
+                else f"lambda {', '.join(param_parts)}"
+            )
+        return f"lambda: {body}" if body else "lambda"
 
     if cls == "ExprTuple":
         elements = annotation.get("elements", [])
@@ -169,11 +245,17 @@ def process_parameter(param: dict[str, Any]) -> dict[str, Any]:
     """
     annotation = param.get("annotation")
     type_str = annotation_to_string(annotation)
+    default = param.get("default")
+    default_str = (
+        None
+        if default is None
+        else (default if isinstance(default, str) else annotation_to_string(default))
+    )
 
     return {
         "name": param.get("name", ""),
         "type": type_str,
-        "default": param.get("default"),
+        "default": default_str,
         "kind": param.get("kind", ""),
     }
 
@@ -198,11 +280,18 @@ def process_function(func_data: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(p, dict):
             continue
         pstr = p.get("name", "")
+        kind = p.get("kind", "")
+        if kind in ("variadic positional", "var-positional") and not pstr.startswith("*"):
+            pstr = f"*{pstr}"
+        elif kind in ("variadic keyword", "var-keyword") and not pstr.startswith("**"):
+            pstr = f"**{pstr}"
         type_str = annotation_to_string(p.get("annotation"))
         if type_str:
             pstr += f": {type_str}"
-        if p.get("default") is not None:
-            pstr += f" = {p['default']}"
+        default = p.get("default")
+        if default is not None:
+            default_str = default if isinstance(default, str) else annotation_to_string(default)
+            pstr += f" = {default_str}"
         param_strs.append(pstr)
 
     signature = f"({', '.join(param_strs)})"
@@ -222,19 +311,23 @@ def process_function(func_data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def process_class(cls_data: dict[str, Any]) -> dict[str, Any]:
+def process_class(cls_data: dict[str, Any], parent_path: str = "") -> dict[str, Any]:
     """Process a class definition.
 
     Parameters
     ----------
     cls_data : dict
         Griffe class object.
+    parent_path : str
+        Dotted path of the enclosing module or class.
 
     Returns
     -------
     dict
         Simplified class representation.
     """
+    cls_name = cls_data.get("name", "")
+    cls_path = f"{parent_path}.{cls_name}" if parent_path else (cls_data.get("path") or cls_name)
     members = cls_data.get("members", {})
 
     methods = {}
@@ -257,15 +350,14 @@ def process_class(cls_data: dict[str, Any]) -> dict[str, Any]:
 
     bases = []
     for base in cls_data.get("bases", []):
-        if isinstance(base, dict):
-            bases.append(base.get("canonical", base.get("name", "")))
-        elif isinstance(base, str):
-            bases.append(base)
+        base_str = annotation_to_string(base)
+        if base_str:
+            bases.append(base_str)
 
     return {
-        "name": cls_data.get("name", ""),
+        "name": cls_name,
         "kind": "class",
-        "path": cls_data.get("path", ""),
+        "path": cls_path,
         "docstring": process_docstring(cls_data.get("docstring")),
         "bases": bases,
         "methods": methods,
@@ -273,19 +365,23 @@ def process_class(cls_data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def process_module(mod_data: dict[str, Any]) -> dict[str, Any]:
+def process_module(mod_data: dict[str, Any], parent_path: str = "") -> dict[str, Any]:
     """Process a module definition.
 
     Parameters
     ----------
     mod_data : dict
         Griffe module object.
+    parent_path : str
+        Dotted path of the enclosing package or module.
 
     Returns
     -------
     dict
         Simplified module representation.
     """
+    mod_name = mod_data.get("name", "")
+    mod_path = f"{parent_path}.{mod_name}" if parent_path else (mod_data.get("path") or mod_name)
     members = mod_data.get("members", {})
 
     classes = {}
@@ -298,11 +394,11 @@ def process_module(mod_data: dict[str, Any]) -> dict[str, Any]:
             continue
         kind = member.get("kind", "")
         if kind == "class":
-            classes[name] = process_class(member)
+            classes[name] = process_class(member, mod_path)
         elif kind == "function":
             functions[name] = process_function(member)
         elif kind == "module":
-            submodules[name] = process_module(member)
+            submodules[name] = process_module(member, mod_path)
         elif kind == "alias":
             aliases[name] = {
                 "name": name,
@@ -310,9 +406,9 @@ def process_module(mod_data: dict[str, Any]) -> dict[str, Any]:
             }
 
     return {
-        "name": mod_data.get("name", ""),
+        "name": mod_name,
         "kind": "module",
-        "path": mod_data.get("path", ""),
+        "path": mod_path,
         "docstring": process_docstring(mod_data.get("docstring")),
         "classes": classes,
         "functions": functions,

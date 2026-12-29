@@ -11,10 +11,10 @@ results = S.search('''
 word sp=verb
 ''')
 
-print(f"Found {len(results)} verbs")
+print(f"Found {len(list(results))} verbs")
 ```
 
-Results are tuples of node IDs matching each element in your template.
+With `limit=None` (the default), `S.search()` returns a lazy `SearchResultIterator` yielding tuples of node IDs—calling `len(results)` directly raises `TypeError`. Materialize it with `list(results)` (or use `S.study(...)` and `S.count()` to count without storing every tuple). Unlimited searches are capped at the fail limit (`4 * maxNode` results) and emit a `UserWarning` if more matches exist.
 
 ## Template Syntax
 
@@ -48,8 +48,11 @@ Use `~` for pattern matching:
 # Lexemes starting with BR
 S.search('word lex~BR.*')
 
-# Lexemes ending with H
+# Lexemes ending with H (un-suffixed particles only, since BHSA nouns end in '/' and verbs in '[')
 S.search('word lex~.*H$')
+
+# Match nouns, verbs, or particles ending with H before the optional class suffix
+S.search(r'word lex~.*H[/\[]?$')
 ```
 
 ## Structural Patterns
@@ -98,6 +101,8 @@ clause
 
 ## Positional Relations
 
+In a relation line inside a template, the **left** operand is the previous sibling at the same indentation (or the nearest enclosing parent if there is no previous sibling), and the **right** operand is the atom on the operator line.
+
 ### Before/After
 
 ```python
@@ -105,7 +110,7 @@ clause
 results = S.search('''
 clause
   word sp=verb
-  > word sp=subs
+  < word sp=subs
 ''')
 ```
 
@@ -116,14 +121,15 @@ clause
 results = S.search('''
 phrase
   word sp=art
-  :> word sp=subs
+  <: word sp=subs
 ''')
 ```
 
 ### Same Position
 
 ```python
-# Phrase at clause start
+# Phrase starting at the same first slot as a clause
+# (Note: `=:` only enforces an equal first slot, not containment inside `c`.)
 results = S.search('''
 c:clause
 p:phrase function=Subj
@@ -135,20 +141,49 @@ c =: p
 
 | Operator | Meaning |
 |----------|---------|
-| `<` | Comes before |
-| `>` | Comes after |
+| `=` | Same node |
+| `#` | Different node |
+| `<` | Canonical order before |
+| `>` | Canonical order after |
 | `<:` | Immediately before |
 | `:>` | Immediately after |
-| `=:` | Starts at same position |
-| `:=` | Ends at same position |
-| `::` | Same start and end |
-| `==` | Same slots |
+| `==` | Same slot set |
+| `##` | Different slot set |
+| `&&` | Overlapping slot sets |
+| `||` | Disjoint slot sets |
+| `<<` | Slot set before |
+| `>>` | Slot set after |
+| `=:` | Same first slot |
+| `:=` | Same last slot |
+| `::` | Same first and last slots |
 | `[[` | Left embeds right |
 | `]]` | Left embedded in right |
+| `=k:` | First slots within `k` slots |
+| `:k=` | Last slots within `k` slots |
+| `:k:` | Boundaries within `k` slots |
+| `<k:` | Within `k` slots around `last_slot(left) + 1` (symmetric neighborhood) |
+| `:k>` | Within `k` slots around `first_slot(left) - 1` (symmetric neighborhood) |
+| `.feature=feature.` | Feature equality |
+| `.feature#feature.` | Feature inequality |
+| `.feature<feature.` | Feature less-than |
+| `.feature>feature.` | Feature greater-than |
+| `.feature~regex~feature.` | Regex-normalized feature comparison |
+| `-edge>` | Forward edge |
+| `<edge-` | Backward edge |
+| `<edge>` | Bidirectional edge |
+| `-edge=value>` | Forward valued edge |
+| `<edge=value-` | Backward valued edge |
+| `<edge=value>` | Bidirectional valued edge |
+
+You can print this legend directly in Python with `S.relationsLegend()`. Note that `oslots` cannot be used as an edge search relation (use containment/slot operators instead).
 
 ## Working with Results
 
-Results are tuples matching the template elements:
+The return type of `S.search()` depends on `limit` and `shallow`:
+
+- `limit=None` (default), `shallow=False`: a lazy `SearchResultIterator` yielding tuples of node IDs (do not call `len(results)` directly; iterate or wrap in `list(results)`). Capped at `4 * maxNode` results with a `UserWarning` when truncated.
+- `limit > 0`, `shallow=False`: a `tuple` of result tuples. (If `limit <= 0`, returns a `tuple` capped at `4 * maxNode` with a `UserWarning`.)
+- `shallow=True` (or integer `k`): a `set` of first matching nodes (or of `k`-length result-tuple prefixes); `limit` is ignored.
 
 ```python
 results = S.search('''
@@ -165,10 +200,43 @@ for clause, phrase, word in results:
 ### Limiting Results
 
 ```python
-# Get first 10 results
+# Get first 10 results (returns a tuple)
 results = S.search('''
 word sp=verb
 ''', limit=10)
+```
+
+### Study, Fetch, Count, and Inspection
+
+For counting, inspecting execution plans, or reusing a compiled query, use `S.study()` with `S.fetch()`, `S.count()`, and `S.showPlan(details=...)`. Invalid templates raise `SearchTemplateError` (a subclass of `ValueError`).
+
+```python
+S.study('''
+clause
+  phrase function=Subj
+    word lex=JHWH/
+''')
+
+# Count without materializing result tuples
+print(S.count())
+
+# Inspect the query plan
+S.showPlan(details=True)
+
+# Fetch the first 5 matches
+sample = S.fetch(limit=5)
+```
+
+You can also pass custom node sets with `sets={'mywords': some_nodes}`, deduplicate outer matches with `shallow=True` (or `shallow=k`), and express negated or nested conditions using the quantifiers `/where/`, `/without/`, and `/with/`. Every quantifier block ends with `/-/`; `/where/` requires `/have/`, and `/with/` supports `/or/`:
+
+```python
+# Clauses without any verb
+no_verb = S.search('''
+clause
+/without/
+  word sp=verb
+/-/
+''')
 ```
 
 ## Example: Subject-Verb Agreement
@@ -198,7 +266,7 @@ for clause, subj_phrase, subj_word, pred_phrase, verb in results:
 results = S.search('''
 phrase
   word sp=subs st=c
-  :> word sp=subs st=a
+  <: word sp=subs st=a
 ''')
 
 for phrase, construct, absolute in results:
@@ -215,13 +283,13 @@ clause
     word lex=JHWH/
 ''')
 
-print(f"YHWH appears as subject {len(results)} times")
+print(f"YHWH appears as subject {len(list(results))} times")
 ```
 
 ## Performance Tips
 
 1. **More constraints = faster search**: `word sp=verb vs=qal` is faster than `word sp=verb`
-2. **Put selective constraints first**: If one constraint matches fewer nodes, put it earlier
+2. **Atom order is mainly for readability**: The Rust planner automatically chooses a connectivity-greedy join order by candidate count
 3. **Use `limit`**: When exploring, limit results to avoid processing thousands
 
 ## Next Steps

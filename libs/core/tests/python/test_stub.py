@@ -19,6 +19,9 @@ ALLOWLIST = Path(__file__).with_name("stubtest_allowlist.txt")
 
 
 def test_stub_matches_runtime_extension():
+    # _core.pyi imports numpy under TYPE_CHECKING, and NumPy 2.x has no
+    # 32-bit Windows wheels for Python 3.13.
+    pytest.importorskip("numpy")
     result = subprocess.run(
         [
             sys.executable,

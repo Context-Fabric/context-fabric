@@ -36,6 +36,8 @@ good        # Node 4
 morning     # Node 5
 ```
 
+> **Note:** Inline `# ...` comments in the examples above and below are annotations for this documentation only and are **not** stripped by the `.tf` parser.
+
 ### Explicit Start Position
 
 Use an explicit node number to jump to a new starting position:
@@ -150,11 +152,11 @@ Add `@edgeValues` to store values on edges:
 
 1	2	0
 1	3	5
-2	3
+2	3	
 3	4	0
 ```
 
-Format: `source<tab>target<tab>value`. An empty value field means no value (distinct from 0).
+Format: `source<tab>target<tab>value`. Note the trailing tab on `2\t3\t` — under `@edgeValues`, a 2-field line (`2\t3`) parses as `implicit_node -> 2` with value `3`. An empty value field omits the value for `valueType=int` (distinct from `0`), whereas for `valueType=str`, `""` is stored as an empty string.
 
 ### Slot Containment (oslots)
 
@@ -211,7 +213,7 @@ Defines the hierarchical section structure for navigation (e.g., Genesis 1:1).
 
 ## The WARP Features
 
-Three features are required in every corpus:
+Two features are strictly required in every corpus, with a third optional configuration feature:
 
 ### otype.tf
 
@@ -260,7 +262,7 @@ This edge feature is required for the graph structure to work.
 
 ### otext.tf
 
-Configuration file that defines text rendering formats and section structure. Unlike other TF files, otext has no data section—only metadata.
+Configuration file (optional) that defines text rendering formats, section structure, and document structure. Unlike other TF files, `otext` has no data section—only metadata. It is only required if you use text formatting, section navigation, or structure lookups.
 
 #### Text Format Templates
 
@@ -274,7 +276,9 @@ The `@fmt:` prefix defines named text formats used by `T.text()`:
 
 **Template syntax:**
 - `{feature}` — Insert the value of that feature for each slot
-- `{feat1/feat2}` — Use feat1 if present, otherwise fall back to feat2
+- `{feat1/feat2}` — Use `feat1` if present, otherwise fall back to `feat2`
+- `{feat1/feat2:default}` — Use the first present feature, otherwise fall back to the literal `default` (supports `\t` and `\n` escapes)
+- `type#template` — Prefix with a known node type to render nodes of that type instead of slots (e.g. `phrase#{x}`)
 
 **Example from BHSA:**
 
@@ -287,7 +291,7 @@ This format uses the Qere reading if available, falling back to the Ketiv.
 **Using formats in code:**
 
 ```python
-# Default format (first @fmt: defined, or text-orig-full)
+# Default format (<node_type>-default if defined, else text-orig-full)
 T.text(node)
 
 # Specific format

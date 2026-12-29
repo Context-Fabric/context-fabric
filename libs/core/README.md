@@ -33,6 +33,7 @@ Optional extras:
 | `context-fabric[numpy]` | NumPy, for `F.<feature>.vs_array` |
 | `context-fabric[download]` | `huggingface_hub`, for `cfabric.download` |
 | `context-fabric[mcp]` | the `cfabric-mcp` server for AI agents |
+| `context-fabric[explorer]` | `cfabric-browser[window]>=0.1.2` (CACCHT Explorer) |
 | `context-fabric[benchmarks]` | the `cfabric-benchmarks` suite |
 
 ## Quick start
@@ -129,6 +130,8 @@ Measured on BHSA (Hebrew Bible, 1.4M nodes, 109 features) against Text-Fabric
 | 12 gate queries, total | 2.36 s | 0.19 s |
 | First load (compiles the cache) | ~38 s | ~30 s |
 | Cache on disk | 138 MB | 614 MB |
+
+The `First load` and `Cache on disk` figures are from the `perf_gate` session; the separate `RC1_BASELINES.md` cold-load measurement (cache deleted, OS file cache warm) is 35.3 s for Text-Fabric and 28.7 s for Context-Fabric.
 
 Steady-state latency per call, µs:
 

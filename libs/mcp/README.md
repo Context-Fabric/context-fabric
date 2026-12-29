@@ -4,8 +4,14 @@ Query Context-Fabric corpora via MCP (Model Context Protocol).
 
 ## Installation
 
+Requires Python 3.13 or later and `context-fabric>=0.6.0rc1` (`0.6.0` is released).
+
 ```bash
-pip install cfabric-mcp
+# Install the 0.2.0rc1 prerelease
+pip install --pre cfabric-mcp
+
+# Or install the latest stable cfabric-mcp>=0.1.9 via context-fabric
+pip install "context-fabric[mcp]"
 ```
 
 ## Transports
@@ -85,6 +91,17 @@ rerunning a truncated cached query when more rows are needed.
 | `get_passages` | Get text by section references |
 | `get_node_features` | Get feature values for nodes |
 
+## Resources
+
+The server also exposes 4 read-only MCP resources:
+
+| Resource URI | Description |
+|--------------|-------------|
+| `corpus://{name}` | Detailed corpus information (node types, features, statistics) |
+| `corpus://{name}/node/{id}` | Node details (type, text, section reference, slot positions) |
+| `corpus://{name}/features` | Lists of available node and edge features |
+| `corpus://{name}/types` | Node type counts and node ID ranges |
+
 ## Discovery Flow
 
 The tools are designed for hierarchical, iterative discovery:
@@ -150,6 +167,10 @@ Configure Cursor to connect to: `http://localhost:8000/sse`
 
 For SSE transport, connect to `http://host:port/sse`
 For Streamable HTTP, connect to `http://host:port/mcp`
+
+## Programmatic Use
+
+`CorpusManager.load()` accepts either a single path or an ordered iterable of Text-Fabric locations (preserving core Context-Fabric's feature-precedence semantics). When embedding the MCP tools inside another host process (such as CACCHT Explorer), use `tools.using(registry)` to bind a custom corpus registry for the duration of a call.
 
 ## License
 

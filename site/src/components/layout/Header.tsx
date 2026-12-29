@@ -46,7 +46,7 @@ export function Header() {
         ))}
         <ThemeToggle />
         <Link
-          href="/docs"
+          href="/docs/getting-started"
           className="btn-primary px-4 py-2 rounded-md text-[0.875rem] font-medium transition-opacity"
         >
           Get Started
@@ -102,7 +102,7 @@ export function Header() {
             <div className="flex items-center justify-between pt-2 border-t border-[var(--color-border)]">
               <ThemeToggle />
               <Link
-                href="/docs"
+                href="/docs/getting-started"
                 className="btn-primary px-4 py-2 rounded-md text-[0.875rem] font-medium"
                 onClick={() => setMobileMenuOpen(false)}
               >

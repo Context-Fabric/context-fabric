@@ -10,7 +10,7 @@ The simplest query is just a node type:
 word
 ```
 
-This matches every word in the corpus—426,584 matches in BHSA. Not useful on its own, but a starting point.
+This matches every word in the corpus—426,590 matches in BHSA. Not useful on its own, but a starting point.
 
 Add a feature constraint:
 
@@ -18,7 +18,7 @@ Add a feature constraint:
 word sp=verb
 ```
 
-Now you're matching only words where the part of speech is "verb." In BHSA, that's 50,264 matches.
+Now you're matching only words where the part of speech is "verb." In BHSA, that's 73,710 matches.
 
 Multiple constraints narrow further:
 
@@ -42,7 +42,7 @@ Common regex patterns:
 
 ```text
 word lex~^>MR            # Lexemes starting with >MR
-word lex~.*H$            # Lexemes ending with H
+word lex~.*H[/\[]?$      # Lexemes ending with H (allowing BHSA / noun or [ verb suffix)
 word lex~BR.|.RB         # Lexemes containing BR or RB
 ```
 
@@ -100,24 +100,24 @@ Relations let you specify the relative positions of matched elements. The most c
 | `>` | Comes after |
 | `<:` | Immediately before (adjacent) |
 | `:>` | Immediately after (adjacent) |
-| `==` | Same slots (overlapping) |
+| `==` | Occupy same slots (identical slot set, not merely overlapping) |
 
 Example—find a verb followed by a noun:
 
 ```text
 clause
   word sp=verb
-  > word sp=subs
+  < word sp=subs
 ```
 
-The `>` means the second word comes after the first. In BHSA, this returns thousands of matches.
+The `<` means the first word (the verb) comes before the second word (the noun). In BHSA, this returns thousands of matches.
 
 For adjacent elements, use the colon variants:
 
 ```text
 phrase
   word sp=art
-  :> word sp=subs
+  <: word sp=subs
 ```
 
 This finds an article immediately followed by a noun—the classic Hebrew definite article construction. No intervening words allowed.
@@ -128,8 +128,8 @@ Real queries combine these techniques. Let's find subject-initial clauses where 
 
 ```text
 c:clause
-p:phrase function=Subj
-  word sp=subs
+  p:phrase function=Subj
+    word sp=subs
 c =: p
 ```
 
@@ -152,7 +152,7 @@ Hebrew construct chains link nouns in a possessive relationship. Find them by lo
 ```text
 phrase
   word sp=subs st=c
-  :> word sp=subs st=a
+  <: word sp=subs st=a
 ```
 
 ### Divine Name in Predicate Position
@@ -171,7 +171,7 @@ Find clauses that start with the interrogative he:
 
 ```text
 clause
-  =: word sp=inrg lex=H
+  =: word sp=inrg lex=H=
 ```
 
 <Callout type="note">

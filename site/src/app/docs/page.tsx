@@ -28,7 +28,7 @@ export default function DocsPage() {
           For MCP server support:
         </p>
         <div className="bg-[#1F1F1F] text-white rounded-lg p-4 font-mono text-sm mt-2">
-          <span className="text-[var(--color-accent)]">$</span> pip install context-fabric[mcp]
+          <span className="text-[var(--color-accent)]">$</span> pip install &quot;context-fabric[mcp]&quot;
         </div>
       </section>
 
@@ -49,12 +49,12 @@ api = CF.loadAll()
 
 # Search for patterns
 query = '''
-  verse
-    word lex=MLK
+verse
+  word lex=MLK/
 '''
 
-for result in api.S.search(query):
-    print(api.T.text(result))`}</code>
+for verse, word in api.S.search(query):
+    print(api.T.text(verse))`}</code>
           </pre>
         </div>
       </section>

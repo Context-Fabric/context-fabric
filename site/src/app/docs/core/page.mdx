@@ -46,15 +46,27 @@ Context-Fabric preserves API compatibility with Text-Fabric's core module:
 | API | Purpose | Example |
 |-----|---------|---------|
 | `F` | Node features | `F.sp.v(node)` |
-| `E` | Edge features | `E.parent.f(node)` |
+| `E` | Edge features | `E.mother.f(node)` |
 | `L` | Locality | `L.d(node, otype='word')` |
 | `T` | Text | `T.text(node)` |
 | `S` | Search | `S.search(query)` |
 | `N` | Nodes | `N.walk()` |
+| `C` | Computed data | `C.levels.data` |
+
+### Batch & Cache APIs
+
+Since v0.6.0, Context-Fabric also provides batch helpers for low-overhead bulk access—`F.<feat>.vs(nodes)`, `F.<feat>.vs_array(nodes, fill=0)` (with the optional `numpy` extra), `L.u_many(nodes, otype=...)`, `L.d_many(nodes, otype=...)`, and `T.text_many(items)`—as well as compiled cache management via `Fabric.compile(output_path)`, `Fabric.openMapped(cache_path)`, `Fabric.clearCache()`, and `cfabric.get_cache_dir()`.
 
 ## Tutorials
 
-- [Working with BHSA](/docs/tutorials/working-with-bhsa) - Hands-on examples with the Hebrew Bible corpus
+Start with the [Core Library Tutorials](/docs/core/tutorials) overview, or jump to a specific guide:
+
+- [Loading Corpora](/docs/core/tutorials/loading-corpora) - Loading, selective features, and `.cfr` cache management
+- [Corpus Discovery](/docs/core/tutorials/corpus-discovery) - Inspecting node types, features, and text formats
+- [Feature Access](/docs/core/tutorials/feature-access) - Working with node (`F`) and edge (`E`) features
+- [Navigation](/docs/core/tutorials/navigation) - Locality (`L`), text (`T`), and canonical ordering (`N`)
+- [Search Patterns](/docs/core/tutorials/search-patterns) - Querying structures and relations with `S.search()`
+- [Working with BHSA](/docs/core/tutorials/working-with-bhsa) - Hands-on examples with the Hebrew Bible corpus
 
 ## Related
 

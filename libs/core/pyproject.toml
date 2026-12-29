@@ -95,6 +95,11 @@ environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
 # Wheels for 64-bit and 32-bit Python; a pinned toolchain has only the first.
 before-all = "rustup target add i686-pc-windows-msvc"
 
+[[tool.cibuildwheel.overrides]]
+select = "cp313-win32"
+# NumPy 2.x does not ship 32-bit Windows wheels for Python 3.13.
+test-requires = ["pytest", "mypy"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]

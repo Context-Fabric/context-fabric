@@ -10,7 +10,6 @@ import type {
   DocsIndex,
   NavItem,
   NavSection,
-  SearchItem,
 } from "@/types/docs";
 
 // Read documentation JSON files from the monorepo docs directory at build time
@@ -78,7 +77,7 @@ export const mdxNavigation: NavSection[] = [
     items: [
       { title: "Overview", path: "/docs/file-formats" },
       { title: "TF Format", path: "/docs/file-formats/tf-format" },
-      { title: "CFM Format", path: "/docs/file-formats/cfm-format" },
+      { title: "CFR Format (v4)", path: "/docs/file-formats/cfm-format" },
     ],
   },
   {
@@ -86,6 +85,7 @@ export const mdxNavigation: NavSection[] = [
     type: "manual",
     items: [
       { title: "Overview", path: "/docs/core" },
+      { title: "Tutorials Overview", path: "/docs/core/tutorials" },
       {
         title: "Loading Corpora",
         path: "/docs/core/tutorials/loading-corpora",
@@ -108,6 +108,7 @@ export const mdxNavigation: NavSection[] = [
     type: "manual",
     items: [
       { title: "Overview", path: "/docs/mcp" },
+      { title: "Guides Overview", path: "/docs/mcp/guides" },
       { title: "Server Setup", path: "/docs/mcp/guides/server-setup" },
       { title: "Tools Reference", path: "/docs/mcp/guides/tools" },
       { title: "Agent Context", path: "/docs/mcp/guides/agent-context" },
@@ -115,6 +116,19 @@ export const mdxNavigation: NavSection[] = [
       { title: "LangChain Integration", path: "/docs/mcp/guides/langchain-integration" },
       { title: "ChatGPT Integration", path: "/docs/mcp/guides/chatgpt-integration" },
       { title: "AI Workflows", path: "/docs/mcp/guides/ai-workflows" },
+      { title: "Tutorials", path: "/docs/mcp/tutorials" },
+      {
+        title: "Corpus Discovery",
+        path: "/docs/mcp/tutorials/corpus-discovery",
+      },
+      {
+        title: "Building Queries",
+        path: "/docs/mcp/tutorials/building-queries",
+      },
+      {
+        title: "Analyzing Results",
+        path: "/docs/mcp/tutorials/analyzing-results",
+      },
     ],
   },
   {
@@ -130,7 +144,7 @@ export const mdxNavigation: NavSection[] = [
     type: "manual",
     items: [
       { title: "Technical Paper", path: "/docs/paper" },
-      { title: "GitHub Repository", path: "https://github.com/context-fabric/context-fabric" },
+      { title: "GitHub Repository", path: "https://github.com/Context-Fabric/context-fabric" },
     ],
   },
 ];
@@ -172,8 +186,8 @@ export function getClass(
   path: string[],
   className: string
 ): DocClass | null {
-  const module = getModule(packageName, path);
-  return module?.classes?.[className] ?? null;
+  const mod = getModule(packageName, path);
+  return mod?.classes?.[className] ?? null;
 }
 
 /**
@@ -184,8 +198,76 @@ export function getFunction(
   path: string[],
   functionName: string
 ): DocFunction | null {
-  const module = getModule(packageName, path);
-  return module?.functions?.[functionName] ?? null;
+  const mod = getModule(packageName, path);
+  return mod?.functions?.[functionName] ?? null;
+}
+
+/**
+ * Resolve a module alias target to a valid API doc href, or null if the target
+ * cannot be linked (e.g. an unrendered attribute/constant or stale target).
+ */
+export function resolveAliasHref(
+  packageName: string,
+  target: string
+): string | null {
+  const pkg = packages[packageName];
+  if (!pkg || !target) return null;
+
+  const hasOwn = (obj: Record<string, unknown> | undefined, key: string) =>
+    obj != null && Object.prototype.hasOwnProperty.call(obj, key);
+
+  const visited = new Set<string>();
+  let current = target;
+
+  while (!visited.has(current)) {
+    visited.add(current);
+
+    if (current === packageName) {
+      return `/docs/api/${packageName}`;
+    }
+    if (!current.startsWith(`${packageName}.`)) {
+      return null;
+    }
+
+    const parts = current.slice(packageName.length + 1).split(".");
+    if (parts.some((p) => p.length === 0)) {
+      return null;
+    }
+
+    // Check if the target itself is an existing submodule
+    if (getModule(packageName, parts)) {
+      return `/docs/api/${packageName}/${parts.join("/")}`;
+    }
+
+    // Otherwise check if the target is a class, public function, or alias inside its parent module
+    const modParts = parts.slice(0, -1);
+    const symbolName = parts[parts.length - 1];
+    const parentMod = getModule(packageName, modParts);
+    if (!parentMod) {
+      return null;
+    }
+
+    if (
+      hasOwn(parentMod.classes, symbolName) ||
+      (!symbolName.startsWith("_") && hasOwn(parentMod.functions, symbolName))
+    ) {
+      const modSubPath = modParts.length > 0 ? `/${modParts.join("/")}` : "";
+      return `/docs/api/${packageName}${modSubPath}#${symbolName}`;
+    }
+
+    if (hasOwn(parentMod.aliases, symbolName)) {
+      const nextTarget = parentMod.aliases[symbolName]?.target;
+      if (typeof nextTarget !== "string" || !nextTarget) {
+        return null;
+      }
+      current = nextTarget;
+      continue;
+    }
+
+    return null;
+  }
+
+  return null;
 }
 
 /**
@@ -201,70 +283,6 @@ export function getPackages(): Array<{
     summary: pkg.docstring?.summary || "",
     path: `/docs/api/${name}`,
   }));
-}
-
-/**
- * Build a flat list of all documentable items for search indexing
- */
-export function buildSearchIndex(): SearchItem[] {
-  const items: SearchItem[] = [];
-
-  for (const [pkgName, pkg] of Object.entries(packages)) {
-    function traverse(mod: DocModule, basePath: string) {
-      // Add the module itself
-      items.push({
-        type: "module",
-        name: mod.name,
-        path: basePath,
-        package: pkgName,
-        summary: mod.docstring?.summary || "",
-      });
-
-      // Add classes
-      for (const [name, cls] of Object.entries(mod.classes || {})) {
-        items.push({
-          type: "class",
-          name,
-          path: `${basePath}#${name}`,
-          package: pkgName,
-          summary: cls.docstring?.summary || "",
-        });
-
-        // Add methods
-        for (const [methodName, method] of Object.entries(cls.methods || {})) {
-          if (methodName.startsWith("_") && methodName !== "__init__") continue;
-          items.push({
-            type: "method",
-            name: `${name}.${methodName}`,
-            path: `${basePath}#${name}.${methodName}`,
-            package: pkgName,
-            summary: method.docstring?.summary || "",
-          });
-        }
-      }
-
-      // Add functions
-      for (const [name, fn] of Object.entries(mod.functions || {})) {
-        if (name.startsWith("_")) continue;
-        items.push({
-          type: "function",
-          name,
-          path: `${basePath}#${name}`,
-          package: pkgName,
-          summary: fn.docstring?.summary || "",
-        });
-      }
-
-      // Recurse into submodules
-      for (const [name, child] of Object.entries(mod.modules || {})) {
-        traverse(child, `${basePath}/${name}`);
-      }
-    }
-
-    traverse(pkg, `/docs/api/${pkgName}`);
-  }
-
-  return items;
 }
 
 /**

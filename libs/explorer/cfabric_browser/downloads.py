@@ -168,7 +168,7 @@ def find(name: str) -> Download | None:
 def is_present(download: Download, root: str | Path = ROOT) -> bool:
     """Whether the corpus' data directory is on this computer."""
     data = download.data_dir(root)
-    return (data / "otype.tf").is_file() or (data / ".cfm").is_dir()
+    return (data / "otype.tf").is_file()
 
 
 def fetch(

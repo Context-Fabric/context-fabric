@@ -154,7 +154,7 @@ More templates, with relations such as “starts at the same word” and compari
 
 ### When a template is wrong
 
-The editor checks the template as you type and marks a line it can't use in red, and a red box under the editor says why (*Unknown feature "…"*, for instance). Templates that find nothing usually have a value in English (`sp=noun` instead of `subs`), a lexeme without its ending (`HLK` instead of `HLK[`), or an English book name (`Psalms` instead of `Psalmi`).
+The editor checks the template as you type and marks invalid lines inside the editor (hover over a marked line for the reason). After clicking *Search*, a red box under the editor lists any errors (*Unknown feature "…"*, for instance). Templates that find nothing usually have a value in English (`sp=noun` instead of `subs`), a lexeme without its ending (`HLK` instead of `HLK[`), or an English book name (`Psalms` instead of `Psalmi`).
 
 ## Search terms
 
@@ -213,7 +213,7 @@ Each chart has *Show as table*. Write a feature with `*` and no value in the tem
 
 ## Limits
 
-- A search stops after 60 seconds: *Stopped after 60s with … results. Narrow the template*. Most searches take less than a second.
+- A search stops after 60 seconds: *Stopped after 60s with … results. Narrow the template, or raise --timeout.* Most searches take less than a second.
 - A search stops at 500,000 results (*First … results (stopped at the limit)*).
 - Two searches run at a time; another waits (*Waiting for a free search worker…*).
 - The program keeps the last 100 searches. An older link runs its search again.

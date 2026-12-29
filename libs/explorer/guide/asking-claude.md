@@ -16,7 +16,7 @@ An assistant can be wrong. Check the template, and look at a few results before 
 
 ## Setting it up
 
-**Always first:** start CACCHT Explorer and keep it running. The assistant talks to the running program.
+**HTTP setups and `.mcpb`:** start CACCHT Explorer first and keep it running, as the assistant talks to the running program. (When configured to run `cfabric-browser mcp` directly, the assistant can start the Explorer automatically.)
 
 The Explorer's address for assistants is `http://127.0.0.1:8107/mcp`. 8107 is the program's usual port. If another program had taken it, the log (`.cfabric/logs/cfabric-browser.log` in your home folder) gives the address with the port the Explorer uses; installed with pip, the terminal shows it.
 
@@ -57,7 +57,7 @@ claude mcp add --transport http context-fabric http://127.0.0.1:8107/mcp
 
 ### In ChatGPT or Codex
 
-> **New, and not yet tried with ChatGPT itself.** Please tell us how it goes (see [Questions and problems](problems.md)).
+> **New, and tried by few people with ChatGPT itself.** Please tell us how it goes (see [Questions and problems](problems.md)).
 
 This works through Codex, OpenAI's assistant for working on a computer: in the ChatGPT desktop app, in Codex's own app, and in a terminal. The ChatGPT desktop app may offer it only when you work with Codex there, not in an ordinary chat. All of these share their settings: what you add in one, the others have too.
 

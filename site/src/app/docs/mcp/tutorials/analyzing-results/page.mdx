@@ -30,11 +30,12 @@ Response:
 
 ```json
 {
-  "count": 47832
+  "total_count": 57070,
+  "template": "\nclause\n  phrase function=Pred\n    word sp=verb\n"
 }
 ```
 
-47,832 matches. That's a lot of clauses. Do you want to paginate through all of them, or refine your query first?
+57,070 matches. That's a lot of clauses. Do you want to paginate through all of them, or refine your query first?
 
 <Callout type="tip">
 The count operation is fast—it doesn't need to assemble result objects. Use it liberally during query development to understand the impact of each constraint you add.
@@ -58,19 +59,26 @@ Response:
 
 ```json
 {
-  "total": 14972,
   "results": [
-    {"word": 4, "section": ["Genesis", 1, 3]},
-    {"word": 12, "section": ["Genesis", 1, 4]},
-    {"word": 24, "section": ["Genesis", 1, 5]},
-    ...
+    [{"node": 33, "otype": "word", "text": "יֹּ֥אמֶר ", "section_ref": "Genesis 1:3"}],
+    [{"node": 38, "otype": "word", "text": "יְהִי־", "section_ref": "Genesis 1:3"}],
+    [{"node": 41, "otype": "word", "text": "יַּ֧רְא ", "section_ref": "Genesis 1:4"}]
   ],
-  "cursor_id": "abc123def456",
-  "has_more": true
+  "total_count": 14974,
+  "cached_count": 10000,
+  "results_truncated": true,
+  "template": "\nword sp=verb vt=wayq\n",
+  "cursor": {
+    "id": "abc123def456",
+    "offset": 0,
+    "limit": 10,
+    "has_more": true,
+    "expires_at": 1768108523.0
+  }
 }
 ```
 
-Each result includes the node ID(s) for matched elements and the section reference. The cursor lets you get more.
+Each result is a list of node objects (one per atom in the template) with `node`, `otype`, `text`, and `section_ref`. `cached_count` reports how many matches are held in the cache (up to 10,000 by default), and `results_truncated` is `true` when `cached_count < total_count`. The `cursor` object lets you paginate.
 
 ## Pagination with Cursors
 
@@ -79,11 +87,12 @@ Large result sets are paginated. Use `search_continue` with the cursor ID:
 ```python
 search_continue(
   cursor_id="abc123def456",
+  offset=10,
   limit=10
 )
 ```
 
-This returns the next 10 results and a new cursor. Continue until `has_more` is false.
+This returns the next 10 results and reuses the same `cursor.id` with updated `offset`, `limit`, `has_more`, and `expires_at` fields (along with `total_count`, `cached_count`, `results_truncated`, and `template`). Callers must advance `offset` manually on each page (its default is `0`). Continue until `has_more` is false.
 
 <Callout type="warning">
 Cursors expire after 5 minutes. If you're processing results interactively, don't take too long between pages. For batch processing, consider getting all results in larger chunks.
@@ -119,38 +128,46 @@ Response:
 
 ```json
 {
-  "total": 50264,
-  "statistics": {
-    "vs": {
-      "qal": 28844,
-      "piel": 6070,
-      "hiphil": 8346,
-      "niphal": 4138,
-      "pual": 423,
-      "hophal": 395,
-      "hithpael": 824,
-      "...": "..."
-    },
-    "vt": {
-      "perf": 14986,
-      "impf": 14167,
-      "wayq": 14972,
-      "ptcp": 3015,
-      "infc": 1943,
-      "impv": 2062,
-      "infa": 119
+  "total_count": 73710,
+  "template": "\nword sp=verb\n",
+  "nodes": {
+    "0_word": {
+      "type": "word",
+      "count": 73710,
+      "distributions": {
+        "vs": [
+          {"value": "qal", "count": 50205},
+          {"value": "hif", "count": 9407},
+          {"value": "piel", "count": 6811},
+          {"value": "nif", "count": 4145},
+          {"value": "hit", "count": 960},
+          {"value": "peal", "count": 654},
+          {"value": "pual", "count": 492},
+          {"value": "hof", "count": 427}
+        ],
+        "vt": [
+          {"value": "perf", "count": 21129},
+          {"value": "impf", "count": 16099},
+          {"value": "wayq", "count": 14974},
+          {"value": "ptca", "count": 8403},
+          {"value": "infc", "count": 6607},
+          {"value": "impv", "count": 4306},
+          {"value": "ptcp", "count": 1298},
+          {"value": "infa", "count": 894}
+        ]
+      }
     }
   }
 }
 ```
 
-Instantly you can see: Qal is the dominant stem (57% of verbs). Perfect, imperfect, and wayyiqtol forms are roughly equal. Infinitive absolute is rare.
+Instantly you can see: Qal is the dominant stem (68.1% of verbs), alongside Hebrew stems like Hiphil, Piel, and Niphal and Aramaic stems like `peal` (654 occurrences). Perfect, imperfect, and wayyiqtol forms account for most finite verbs, while infinitive absolute is rare.
 
 This is corpus linguistics at scale—patterns that would take hours to compile manually, delivered in seconds.
 
 ### Statistics by Section
 
-Add `group_by_section=True` to see how distributions vary across the corpus:
+Add `group_by_section=True` to also include a `section_distribution` object keyed by `"book"` alongside `nodes`:
 
 ```python
 search(
@@ -167,30 +184,49 @@ Response:
 
 ```json
 {
-  "total": 14972,
-  "by_section": {
-    "Genesis": {"qal": 1843, "hiphil": 412, "piel": 287, "...": "..."},
-    "Exodus": {"qal": 1456, "hiphil": 389, "piel": 312, "...": "..."},
-    "Leviticus": {"qal": 612, "hiphil": 189, "piel": 234, "...": "..."}
+  "total_count": 14974,
+  "template": "\nword sp=verb vt=wayq\n",
+  "nodes": {
+    "0_word": {
+      "type": "word",
+      "count": 14974,
+      "distributions": {
+        "vs": [
+          {"value": "qal", "count": 11501},
+          {"value": "hif", "count": 1752},
+          {"value": "piel", "count": 988},
+          {"value": "nif", "count": 445},
+          {"value": "hit", "count": 169},
+          {"value": "hsht", "count": 80},
+          {"value": "hof", "count": 33},
+          {"value": "pual", "count": 6}
+        ]
+      }
+    }
+  },
+  "section_distribution": {
+    "book": [
+      {"value": "Genesis", "count": 2106},
+      {"value": "1_Samuel", "count": 1318},
+      {"value": "2_Kings", "count": 1216}
+    ]
   }
 }
 ```
 
-Now you can see how verbal stem usage varies from book to book. Does narrative prose favor certain stems? Does poetry differ from law? The data is there.
+Now you can see how match frequency varies from book to book alongside the overall feature distributions in `nodes`.
 
 ## Getting Passage Text
 
-Sometimes you need the actual text, not just node IDs. The `passages` return type groups results by section and includes the textual content:
+Sometimes you need the actual text, not just node IDs. The `passages` return type formats the first matched node of each result as a readable passage entry (it is not grouped by section):
 
 ```python
 search(
   template="""
-clause
-  phrase function=Pred
-    word lex=MLK/
+word lex=BR>[
 """,
   return_type="passages",
-  limit=5
+  limit=3
 )
 ```
 
@@ -198,18 +234,16 @@ Response:
 
 ```json
 {
+  "total_count": 48,
+  "cached_count": 48,
+  "results_truncated": false,
+  "template": "\nword lex=BR>[\n",
   "passages": [
-    {
-      "section": ["Genesis", 36, 31],
-      "text": "וְאֵ֙לֶּה֙ הַמְּלָכִ֔ים אֲשֶׁ֥ר מָלְכ֖וּ בְּאֶ֣רֶץ אֱד֑וֹם",
-      "matches": [...]
-    },
-    {
-      "section": ["Genesis", 37, 8],
-      "text": "הֲמָלֹ֤ךְ תִּמְלֹךְ֙ עָלֵ֔ינוּ",
-      "matches": [...]
-    }
-  ]
+    {"reference": "Genesis 1:1", "text": "בָּרָ֣א ", "node": 3, "type": "word"},
+    {"reference": "Genesis 1:21", "text": "יִּבְרָ֣א ", "node": 381, "type": "word"},
+    {"reference": "Genesis 1:27", "text": "יִּבְרָ֨א ", "node": 535, "type": "word"}
+  ],
+  "has_more": true
 }
 ```
 
@@ -221,7 +255,7 @@ A typical analytical workflow combines multiple return types:
 
 ```text
 1. COUNT: "How many clauses have consecutive verb forms?"
-   → 14,972 matches
+   → 14,974 matches
 
 2. STATISTICS: "Which verbal stems appear in this construction?"
    → Qal dominates, Hiphil is second, Piel is third
@@ -244,7 +278,7 @@ Sometimes you need additional information about matched nodes. Use `get_node_fea
 
 ```python
 get_node_features(
-  nodes=[4, 12, 24, 38],
+  nodes=[38, 381, 535, 553, 557],
   features=["lex", "gloss", "vs", "vt"]
 )
 ```
@@ -255,4 +289,4 @@ This returns the feature values for each node, letting you build custom analyses
 
 You've learned the discovery workflow, the query syntax, and result analysis. The final tutorial puts it all together with a deep dive into the BHSA corpus.
 
-[Continue to Working with BHSA →](/docs/tutorials/working-with-bhsa)
+[Continue to Working with BHSA →](/docs/core/tutorials/working-with-bhsa)

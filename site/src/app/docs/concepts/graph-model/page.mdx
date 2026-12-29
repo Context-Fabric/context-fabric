@@ -34,11 +34,12 @@ Each non-slot node spans a range of slots. A phrase might span slots 1-3, while 
 
 ## Node Types
 
-Every corpus defines its own set of node types based on its annotation scheme. Use `describe_corpus()` to see what's available:
+Every corpus defines its own set of node types based on its annotation scheme. Use the `describe_corpus()` MCP tool to see what's available (or `cfabric.describe.describe_corpus(api)` in Python):
 
 ```python
+# MCP tool
 describe_corpus()
-# Returns node types like: word, phrase, clause, sentence, paragraph, section, etc.
+# Returns name, node_types, and sections (e.g., word, phrase, clause, sentence, ...)
 ```
 
 <Callout type="note">
@@ -101,7 +102,7 @@ words = L.d(sentence_node, otype="word")
 # What sentence contains this word?
 sentence = L.u(word_node, otype="sentence")[0]
 
-# What is the next sentence?
+# What is the next sentence? (L.n / L.p return empty tuples at corpus boundaries; guard against IndexError in production code)
 next_sent = L.n(sentence_node, otype="sentence")[0]
 
 # What is the previous word?
@@ -120,7 +121,7 @@ All nodes have a natural ordering derived from the slots they contain:
 
 1. **Slot position**: A node's position is defined by its first slot (ties broken by last slot)
 2. **Containment ordering**: A sentence containing slots 1-50 precedes one containing slots 51-100
-3. **Strict sequencing**: Search results return in textual order by default
+3. **Deterministic ordering**: Search results are returned in a deterministic order that may differ from textual order (results match Text-Fabric as sets, and entries within each result tuple follow atom order)
 
 This ordering enables iteration through the corpus in reading order regardless of which node type you traverse.
 
@@ -152,21 +153,19 @@ word pos=verb tense=past
 ```
 sentence
   clause
-  clause
-  clause    # sentences with 3+ clauses
+  < clause
+  < clause    # sentences with 3+ distinct clauses in order
 ```
 
 The graph model makes linguistic structure first-class. It is not reconstructed on the fly from markup or inferred from whitespace. It is the data.
 
 ## Implementation
 
-Under the hood, Context-Fabric stores the graph as memory-mapped arrays:
+Under the hood, the Rust engine compiles the corpus into a single-file `.cfr` v4 binary cache (`CFRUST04`) memory-mapped read-only via `memmap2::Mmap`:
 
-- **Slot positions**: Two arrays (start/end) per non-slot node type
-- **Features**: One array per feature, indexed by node ID
-- **Edges**: Adjacency arrays with optional edge values
+- **Node features**: Either string-pooled, node-sorted `(node_id, pool_id)` pairs (for all-string features) or `Mixed` `(node_id, tag, value)` rows indexed by `CFRROWS1` row offsets
+- **Edge features**: Node-sorted adjacency rows indexed by `CFRROWS1`, optional edge values in `CFREDGE1`, and a reverse target-to-source CSR index in `CFRREVE1`
+- **Ordering and containment**: Canonical `order` / `rank` vectors plus precomputed CSR/lookup sections: `CFRLEVU1` (`levUp`), `CFRLEVD1` (`levDown`), `CFRBND1\0` (slot boundaries: `first_slots` / `last_slots`), `CFRSECT1` (section tables, parsed lazily on first section query), and `CFRSTRC3` (typed structure headings)
+- **Feature metadata**: Stored in `CFRMETA1`
 
-This representation enables:
-- Constant-time feature lookup
-- Efficient range queries for containment
-- Memory-mapped access for corpora larger than RAM
+This layout avoids deserialization and dense array bloat while enabling fast binary/indexed lookups, efficient containment traversal, and zero-copy OS page sharing across worker processes.

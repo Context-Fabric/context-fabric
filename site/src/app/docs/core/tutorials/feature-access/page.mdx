@@ -24,11 +24,11 @@ pos = F.sp.v(123)  # Returns 'verb', 'subs', etc.
 # Part of speech of word 1
 F.sp.v(1)  # 'prep'
 
-# Lexeme of word 5
-F.lex.v(5)  # 'BR>'
+# Lexeme of word 3 (word 5 is '>T')
+F.lex.v(3)  # 'BR>['
 
-# Gender of word 10
-F.gn.v(10)  # 'm' or 'f' or 'NA'
+# Gender of word 10 (definite article 'H@-', so gender is 'NA')
+F.gn.v(10)  # 'NA'
 ```
 
 ### Finding Nodes by Value: `.s(value)`
@@ -36,12 +36,13 @@ F.gn.v(10)  # 'm' or 'f' or 'NA'
 Find all nodes with a specific feature value:
 
 ```python
-# All verbs
-verbs = F.sp.s('verb')
+# All verbs (note: in BHSA 2021, `sp` is also annotated on `lex` nodes)
+verbs = [n for n in F.sp.s('verb') if F.otype.v(n) == 'word']
 print(f"Found {len(verbs)} verbs")
 
-# All words with lexeme 'BR>'
-br_words = F.lex.s('BR>')
+# All nodes with lexeme 'BR>[' (returns 48 word nodes + 1 lex node in BHSA)
+br_nodes = F.lex.s('BR>[')
+br_words = [n for n in br_nodes if F.otype.v(n) == 'word']
 ```
 
 The result is a tuple of node IDs in canonical order.
@@ -51,17 +52,57 @@ The result is a tuple of node IDs in canonical order.
 Iterate through all (node, value) pairs:
 
 ```python
-# Print all unique parts of speech
+# Print (node, part of speech) for every word
 for node, pos in F.sp.items():
-    print(f"Node {node}: {pos}")
+    if F.otype.v(node) == 'word':
+        print(f"Node {node}: {pos}")
+```
+
+To inspect unique values and their counts, use `.freqList()`:
+
+```python
+for value, count in F.sp.freqList():
+    print(f"{value}: {count:,}")
+```
+
+### Batch Value Lookup: `.vs()` and `.vs_array()`
+
+When fetching values for many nodes at once (added in v0.6.0), batch lookups avoid per-node Python call overhead:
+
+```python
+word_nodes = F.otype.s('word')[:1000]
+
+# Returns a list of values (or None where missing)
+pos_list = F.sp.vs(word_nodes)
+
+# Returns a NumPy int64 array for integer features (requires optional numpy extra)
+# Missing entries are filled with `fill` (default 0)
+freq_arr = F.freq_lex.vs_array(word_nodes, fill=0)
 ```
 
 ### Feature Metadata
 
-Access feature documentation:
+Access feature documentation and structural metadata:
 
 ```python
-print(F.sp.meta)  # Metadata about the feature
+print(F.sp.meta)            # Metadata dictionary for the feature
+print(F.sp.valueType)       # Data type ('str', 'int', or None)
+print(F.sp.description)     # Description string (or None)
+print(F.otype.slotType)     # Slot node type (e.g., 'word')
+print(F.otype.maxSlot)      # Highest slot node ID
+print(F.otype.maxNode)      # Highest node ID in the corpus
+print(F.otype.support)      # {node_type: (min_node, max_node)} ranges
+print(F.otype.sInterval('clause'))  # Contiguous (min_node, max_node) interval (or ())
+```
+
+### Dynamic Access (`Fs`, `Es`, `Cs`)
+
+When a feature name is stored in a variable, look it up dynamically on the `api` object (passing `warn=False` to suppress warnings on missing features):
+
+```python
+feat = api.Fs('sp')          # Same as api.F.sp (returns None if missing)
+edge = api.Es('mother')      # Same as api.E.mother (returns None if missing)
+comp = api.Cs('levels')      # Same as api.C.levels (returns None if missing)
 ```
 
 ## Example: BHSA Word Features
@@ -72,12 +113,12 @@ These features are specific to BHSA (Hebrew Bible). Use `list_features(api, node
 |---------|-------------|--------|
 | `sp` | Part of speech | verb, subs, prep, art, conj, ... |
 | `lex` | Lexeme (dictionary form) | Hebrew consonants |
-| `gn` | Grammatical gender | m, f, NA |
-| `nu` | Grammatical number | sg, pl, du, NA |
-| `ps` | Person | p1, p2, p3, NA |
-| `vs` | Verbal stem | qal, piel, hiphil, niphal, ... |
+| `gn` | Grammatical gender | m, f, NA, unknown |
+| `nu` | Grammatical number | sg, pl, du, NA, unknown |
+| `ps` | Person | p1, p2, p3, NA, unknown |
+| `vs` | Verbal stem | qal, piel, hif, nif, ... |
 | `vt` | Verbal tense | perf, impf, wayq, ptca, infc, ... |
-| `st` | State | c (construct), a (absolute) |
+| `st` | State | c (construct), a (absolute), e (emphatic) |
 
 For complete BHSA feature documentation, see the [ETCBC Feature Guide](https://etcbc.github.io/bhsa/features/0_home/).
 
@@ -86,8 +127,9 @@ For complete BHSA feature documentation, see the [ETCBC Feature Guide](https://e
 Edge features represent relationships between nodes. Access them via the `E` API:
 
 ```python
-# Get nodes related to node 123
-related = E.mother.f(123)
+# Get nodes related to a clause node (word nodes have no mother edges)
+clause_node = F.otype.s('clause')[0]
+related = E.mother.f(clause_node)
 ```
 
 ### Forward Edges: `.f(node)`
@@ -95,7 +137,7 @@ related = E.mother.f(123)
 Get target nodes from a source:
 
 ```python
-# Get the mother (embedding parent) of a clause
+# Get the mother (linguistic dependency anchor) of a clause
 mothers = E.mother.f(clause_node)
 ```
 
@@ -107,6 +149,27 @@ Get source nodes pointing to a target:
 # Get nodes that point to this node
 sources = E.mother.t(clause_node)
 ```
+
+### Both Directions, Slots, and Edge Values
+
+Edge features also expose bidirectional lookup, slot inspection, value metadata, and frequency counts:
+
+```python
+# Nodes connected to node in either direction (forward or reverse)
+both = E.mother.b(clause_node)
+
+# Slots belonging to a node (warp edge E.oslots)
+slots = E.oslots.s(clause_node)
+
+# Check whether an edge feature carries values
+has_vals = E.mother.doValues
+
+# Value frequencies (accepts optional nodeTypesFrom / nodeTypesTo filters)
+# Returns a count (int) for valueless edges, or ((value, count), ...) for valued edges
+freq = E.mother.freqList()
+```
+
+For valued edge features (`doValues` is `True`), `.f(node)`, `.t(node)`, and `.b(node)` return tuples of `(target_node, value)` pairs (`tuple[tuple[int, val | None], ...]`) instead of plain node-ID tuples.
 
 ## Checking Feature Existence
 
@@ -124,10 +187,10 @@ if pos is None:
 ## Example: Finding Rare Lexemes
 
 ```python
-# Find words with low-frequency lexemes
+# Find words with low-frequency lexemes (filter to word nodes, since BHSA 2021 also annotates lex nodes)
 rare_words = []
 for node, freq in F.freq_lex.items():
-    if freq < 10:
+    if F.otype.v(node) == 'word' and freq < 10:
         rare_words.append(node)
 
 print(f"Found {len(rare_words)} rare words")
@@ -139,6 +202,8 @@ print(f"Found {len(rare_words)} rare words")
 # Find all masculine plural nouns
 masc_pl_nouns = []
 for word in F.sp.s('subs'):
+    if F.otype.v(word) != 'word':
+        continue
     if F.gn.v(word) == 'm' and F.nu.v(word) == 'pl':
         masc_pl_nouns.append(word)
 

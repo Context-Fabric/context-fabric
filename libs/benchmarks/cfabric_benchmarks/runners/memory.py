@@ -442,10 +442,11 @@ def _load_cf_and_measure(source: str) -> tuple[float, float, float, float]:
     from cfabric import Fabric as CFFabric
 
     compile_time = 0.0
-    cache_path = Path(source) / ".cfm"
+    cfr_dir = Path(source) / ".cfr" / "4"
+    cache_exists = cfr_dir.is_dir() and any(cfr_dir.glob("*.cfr"))
 
     # Check if we need to compile first
-    if not cache_path.exists():
+    if not cache_exists:
         # Compile and discard to get compile time
         compile_start = time.perf_counter()
         cf_compile = CFFabric(locations=source, silent="deep")
@@ -464,7 +465,7 @@ def _load_cf_and_measure(source: str) -> tuple[float, float, float, float]:
     gc.collect()
     memory = get_memory_mb()
 
-    cache_size = get_dir_size_mb(cache_path)
+    cache_size = get_dir_size_mb(cfr_dir) if cfr_dir.is_dir() else 0.0
 
     return memory, load_time, cache_size, compile_time
 

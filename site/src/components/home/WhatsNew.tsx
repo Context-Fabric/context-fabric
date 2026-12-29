@@ -2,23 +2,26 @@ import Link from "next/link";
 import { InstallCommands, type InstallGroup } from "./InstallCommands";
 
 const RELEASE_NOTES_URL =
-  "https://github.com/Context-Fabric/context-fabric/blob/cf-rust/libs/core/CHANGELOG.md";
+  "https://github.com/Context-Fabric/context-fabric/blob/master/libs/core/CHANGELOG.md";
 
 const releaseStats = [
-  { value: "9×", label: "Less memory" },
-  { value: "11×", label: "Faster search" },
-  { value: "0.003s", label: "To load a corpus" },
+  { value: "9×", label: "Less warm-load memory" },
+  { value: "11×", label: "Faster (100 queries)" },
+  { value: "0.003s", label: "Warm corpus load" },
 ];
 
 const installGroups: InstallGroup[] = [
-  { comment: "Python library", commands: ["pip install --pre context-fabric"] },
+  { comment: "Python library", commands: ["pip install context-fabric"] },
   {
-    comment: "MCP server for AI agents",
-    commands: ["pip install --pre cfabric-mcp", "cfabric-mcp --corpus path/to/corpus"],
+    comment: "MCP server for AI agents (context-fabric[mcp] installs stable >=0.1.9)",
+    commands: [
+      "pip install --pre cfabric-mcp  # 0.2.0rc1",
+      "cfabric-mcp --corpus path/to/corpus",
+    ],
   },
 ];
 
-/** Announces the 0.6 release candidate: its gains over 0.5 and how to try it. */
+/** Announces the 0.6 release: its gains over 0.5 and how to try it. */
 export function WhatsNew() {
   return (
     <section
@@ -28,7 +31,7 @@ export function WhatsNew() {
       <div className="max-w-[1000px] mx-auto">
         <div className="text-center mb-12">
           <div className="text-[0.8125rem] font-medium text-[var(--color-accent)] tracking-wide uppercase mb-4">
-            New in 0.6 &middot; Release candidate
+            New in 0.6
           </div>
           <h2 className="text-[2.25rem] md:text-[2.75rem] leading-[1.15] tracking-tight mb-4">
             A new Rust engine under the same API
@@ -53,7 +56,8 @@ export function WhatsNew() {
           ))}
         </div>
         <p className="text-center text-[0.8125rem] text-[var(--color-text-secondary)] mt-6">
-          Compared to Context-Fabric 0.5.8 on the BHSA Hebrew Bible.
+          Compared to Context-Fabric 0.5.8 on BHSA (warm-load RSS and 100 curated queries).
+          See the README for comparisons against Text-Fabric 13.0.19.
         </p>
 
         <div className="max-w-[560px] mx-auto mt-12">

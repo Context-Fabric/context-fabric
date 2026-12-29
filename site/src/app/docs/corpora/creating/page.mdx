@@ -8,15 +8,15 @@ Future releases of Context-Fabric may include AI-assisted corpus creation tools 
 
 ## What You Need
 
-Every corpus requires three special files (the "WARP" features):
+Every corpus strictly requires two special files (the structural "WARP" features), with a third optional configuration file:
 
-| File | Purpose |
-|------|---------|
-| `otype.tf` | Defines node types (word, sentence, paragraph, etc.) |
-| `oslots.tf` | Maps non-slot nodes to their constituent slots |
-| `otext.tf` | Configures text rendering and section navigation |
+| File | Required | Purpose |
+|------|----------|---------|
+| `otype.tf` | Yes | Defines node types (word, sentence, paragraph, etc.) |
+| `oslots.tf` | Yes | Maps non-slot nodes to their constituent slots |
+| `otext.tf` | No | Configures text rendering, sections, and structure |
 
-Plus any number of feature files for your annotations (part of speech, lemma, syntactic function, etc.).
+`otext.tf` is only required if you use text formatting, section navigation, or structure lookups. Plus any number of feature files for your annotations (part of speech, lemma, syntactic function, etc.).
 
 See [TF Format](/docs/file-formats/tf-format) for complete syntax documentation.
 
@@ -36,7 +36,36 @@ If you have data in MQL format (from the Emdros database system), Text-Fabric pr
 
 ### From Custom Formats
 
-For other formats (CSV, JSON, plain text, etc.), use the **Walker API** from Text-Fabric to programmatically build a corpus. The walker lets you iterate through your source data and emit TF nodes and features.
+For other formats (CSV, JSON, plain text, etc.), you can either write `.tf` files directly with Context-Fabric's `Fabric.save(...)` or use the **Walker API** from Text-Fabric.
+
+#### Writing `.tf` Files Directly (`Fabric.save`)
+
+Context-Fabric provides `Fabric.save()` to write node features, edge features, and metadata directly from Python dicts:
+
+```python
+from cfabric import Fabric
+
+CF = Fabric(locations='output_dir')
+CF.save(
+    nodeFeatures={
+        'otype': {1: 'word', 2: 'word', 3: 'sentence'},
+        'word': {1: 'hello', 2: 'world'},
+    },
+    edgeFeatures={
+        'oslots': {3: {1, 2}},
+    },
+    metaData={
+        'otype': {'valueType': 'str'},
+        'word': {'valueType': 'str'},
+        'oslots': {'valueType': 'int'},
+    },
+    location='output_dir',
+    module='',
+    silent='auto',
+)
+```
+
+For streaming construction with automatic embedder tracking, you can also use the **Walker API** from Text-Fabric.
 
 ## The Walker API (Text-Fabric)
 

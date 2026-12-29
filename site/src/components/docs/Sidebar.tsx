@@ -80,8 +80,18 @@ function NavItemComponent({
   const hasChildren = item.children && item.children.length > 0;
   const isParentOfActive =
     hasChildren &&
-    item.children!.some((child) => currentPath.startsWith(child.path));
-  const [isOpen, setIsOpen] = useState(isActive || isParentOfActive);
+    item.children!.some(
+      (child) => currentPath === child.path || currentPath.startsWith(child.path + "/")
+    );
+  const shouldAutoOpen = Boolean(isActive || isParentOfActive);
+  const [isOpen, setIsOpen] = useState(shouldAutoOpen);
+  const [prevShouldAutoOpen, setPrevShouldAutoOpen] = useState(shouldAutoOpen);
+  if (shouldAutoOpen !== prevShouldAutoOpen) {
+    setPrevShouldAutoOpen(shouldAutoOpen);
+    if (shouldAutoOpen) {
+      setIsOpen(true);
+    }
+  }
 
   const linkClasses = clsx(
     "block py-1.5 px-2 rounded text-[0.875rem] transition-colors flex-1",
@@ -165,16 +175,19 @@ function CollapsibleSection({
     (item) =>
       currentPath === item.path ||
       currentPath.startsWith(item.path + "/") ||
-      (item.children?.some((child) => currentPath.startsWith(child.path)))
+      (item.children?.some(
+        (child) => currentPath === child.path || currentPath.startsWith(child.path + "/")
+      ))
   );
 
   const [isOpen, setIsOpen] = useState(defaultOpen || hasActiveItem);
-
-  useEffect(() => {
+  const [prevHasActiveItem, setPrevHasActiveItem] = useState(hasActiveItem);
+  if (hasActiveItem !== prevHasActiveItem) {
+    setPrevHasActiveItem(hasActiveItem);
     if (hasActiveItem) {
       setIsOpen(true);
     }
-  }, [hasActiveItem]);
+  }
 
   return (
     <div>
@@ -238,11 +251,11 @@ interface SidebarProps {
 export function Sidebar({ navigation }: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Close on route change
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   // Close on escape
   useEffect(() => {
