@@ -290,7 +290,7 @@ pub fn sections_with(
     })
 }
 
-pub fn structure(corpus: &Corpus) -> Option<StructureData> {
+pub fn structure(corpus: &Corpus, lev_up: &[Vec<u32>]) -> Option<StructureData> {
     let otext = corpus.otext();
     let structure_types = otext.structure_types;
     let structure_features = otext.structure_features;
@@ -332,7 +332,8 @@ pub fn structure(corpus: &Corpus) -> Option<StructureData> {
             continue;
         };
         let mut nodes = vec![node];
-        nodes.extend(corpus.u(node, None).into_iter().filter(|embedder| {
+        let embedders = lev_up.get(node as usize - 1).into_iter().flatten().copied();
+        nodes.extend(embedders.filter(|embedder| {
             corpus
                 .node_type(*embedder)
                 .is_some_and(|embedder_type| allowed_higher_types.contains(embedder_type))

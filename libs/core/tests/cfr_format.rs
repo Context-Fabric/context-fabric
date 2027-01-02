@@ -268,6 +268,65 @@ fn compiled_cache_stores_the_structure() {
     );
 }
 
+#[test]
+fn many_headings_compile_quickly() {
+    const WORDS: u32 = 10_000;
+    const PER_BOOK: u32 = 10;
+    let temp = tempfile::tempdir().unwrap();
+    let source = temp.path().join("headings");
+    let first_sentence = WORDS + 1;
+    let first_book = 2 * WORDS + 1;
+    let last_book = first_book + WORDS / PER_BOOK - 1;
+    let mut oslots = format!("@edge\n@valueType=str\n\n{first_sentence}\t1\n");
+    let mut title = format!("@node\n@valueType=str\n\n{first_sentence}\ts1\n");
+    for word in 2..=WORDS {
+        oslots.push_str(&format!("{word}\n"));
+        title.push_str(&format!("s{word}\n"));
+    }
+    for start in (1..=WORDS).step_by(PER_BOOK as usize) {
+        oslots.push_str(&format!("{start}-{}\n", start + PER_BOOK - 1));
+        title.push_str(&format!("b{start}\n"));
+    }
+    let otype = format!(
+        "@node\n@valueType=str\n\n1-{WORDS}\tword\n{first_sentence}-{}\tsentence\n{first_book}-{last_book}\tbook\n",
+        2 * WORDS
+    );
+    write_files(
+        &source,
+        &[
+            ("otype.tf", otype.as_str()),
+            ("oslots.tf", oslots.as_str()),
+            ("title.tf", title.as_str()),
+            (
+                "otext.tf",
+                "@config\n@structureTypes=book,sentence\n@structureFeatures=title,title\n\n",
+            ),
+        ],
+    );
+    let cache_path = temp.path().join("headings.cfr");
+    let started = Instant::now();
+    compile_features(&source, &cache_path, &[]).unwrap();
+    assert!(started.elapsed() < Duration::from_secs(20));
+
+    let mapped = MappedCompiledCorpus::open(&cache_path).unwrap();
+    assert_eq!(
+        mapped.top().unwrap(),
+        Some((first_book..=last_book).collect::<Vec<_>>())
+    );
+    let heading = mapped.heading_from_node(2 * WORDS).unwrap().unwrap();
+    let values = heading
+        .into_iter()
+        .map(|part| part.heading)
+        .collect::<Vec<_>>();
+    assert_eq!(
+        values,
+        [
+            Some(FeatureValue::string("b9991")),
+            Some(FeatureValue::string("s10000")),
+        ]
+    );
+}
+
 /// The index sections of the three-level corpus (words 1-6, verses 7 and 8,
 /// chapter 9 and book 10 over the same six slots) read back row by row.
 #[test]
