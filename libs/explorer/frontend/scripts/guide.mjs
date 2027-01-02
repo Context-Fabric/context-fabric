@@ -248,6 +248,8 @@ export function sitePage(pages, i) {
       <a href="../#method">Method</a>
       <a href="../#publications">Publications</a>
       <a href="../news.html">News</a>
+      <a href="../cite.html">Cite us</a>
+      <a href="../used-by.html">Used by</a>
       <a href="../#team">Team</a>
       <a class="nav__gh" href="https://github.com/CACCHT">GitHub<span aria-hidden="true"> ↗</span></a>
     </nav>

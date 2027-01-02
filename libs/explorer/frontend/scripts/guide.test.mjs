@@ -52,10 +52,12 @@ describe("the guide's pages", () => {
     expect(sitePage(pages, i)).toContain('href="https://caccht.github.io/explorer/interfaces.html"');
   });
 
-  it("has News in the website's menu, and opens other sites in a new tab only there", () => {
+  it("has the site's pages in the website's menu, and opens other sites in a new tab only there", () => {
     pages.forEach((p, i) => {
       const site = sitePage(pages, i);
       expect(site, p.name).toContain('<a href="../news.html">News</a>');
+      expect(site, p.name).toContain('<a href="../cite.html">Cite us</a>');
+      expect(site, p.name).toContain('<a href="../used-by.html">Used by</a>');
       for (const [tag] of site.matchAll(/<a\s[^>]*>/g)) {
         const external = /href="https?:/.test(tag) && !tag.includes('href="https://caccht.github.io/');
         expect(tag.includes('target="_blank"'), tag).toBe(external);
