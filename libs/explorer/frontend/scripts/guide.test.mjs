@@ -51,6 +51,19 @@ describe("the guide's pages", () => {
     expect(sitePage(pages, i)).toContain('href="../assets/css/site.css"');
     expect(sitePage(pages, i)).toContain('href="https://caccht.github.io/explorer/interfaces.html"');
   });
+
+  it("has News in the website's menu, and opens other sites in a new tab only there", () => {
+    pages.forEach((p, i) => {
+      const site = sitePage(pages, i);
+      expect(site, p.name).toContain('<a href="../news.html">News</a>');
+      for (const [tag] of site.matchAll(/<a\s[^>]*>/g)) {
+        const external = /href="https?:/.test(tag) && !tag.includes('href="https://caccht.github.io/');
+        expect(tag.includes('target="_blank"'), tag).toBe(external);
+        if (external) expect(tag).toMatch(/rel="[^"]*\bnoopener\b[^"]*"/);
+      }
+      expect(appPage(pages, i), p.name).not.toContain("target=");
+    });
+  });
 });
 
 // Italics in the guide that are not the Explorer's own labels: other programs'
