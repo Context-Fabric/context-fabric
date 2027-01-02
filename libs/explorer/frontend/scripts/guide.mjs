@@ -186,6 +186,17 @@ ${page.html}${neighbours(pages, i)}
 `;
 }
 
+/** On the website, links to other sites open in a new tab, as on its other pages. */
+export function externalInNewTab(html) {
+  return html.replace(/<a\s[^>]*>/g, (tag) => {
+    const host = /\shref="https?:\/\/([^/"]+)/.exec(tag)?.[1];
+    if (!host || host === "caccht.github.io") return tag;
+    const rel = /\srel="([^"]*)"/.exec(tag)?.[1].split(/\s+/) ?? [];
+    if (!rel.includes("noopener")) rel.push("noopener");
+    return `${tag.replace(/\srel="[^"]*"/, "").slice(0, -1)} rel="${rel.join(" ")}" target="_blank">`;
+  });
+}
+
 // the website's pages, as its data-use.html: the same head, bar and footer
 export function sitePage(pages, i) {
   const page = pages[i];
@@ -201,7 +212,7 @@ export function sitePage(pages, i) {
     .join("");
   const index = page.name === "index";
   const title = index ? `${escape(page.title)} — CACCHT` : `${escape(page.title)} — CACCHT Explorer`;
-  return `<!doctype html>
+  return externalInNewTab(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -236,6 +247,7 @@ export function sitePage(pages, i) {
       <a href="../#tools">Tools</a>
       <a href="../#method">Method</a>
       <a href="../#publications">Publications</a>
+      <a href="../news.html">News</a>
       <a href="../#team">Team</a>
       <a class="nav__gh" href="https://github.com/CACCHT">GitHub<span aria-hidden="true"> ↗</span></a>
     </nav>
@@ -286,7 +298,7 @@ ${page.html}${neighbours(pages, i)}
 </footer>
 </body>
 </html>
-`;
+`);
 }
 
 function write(dir, pages, page) {
