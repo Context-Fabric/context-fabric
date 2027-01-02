@@ -2051,7 +2051,7 @@
                 "description": "Read-only proxy of a mapping.",
                 "parsed": []
               },
-              "value": "mappingproxy({'__new__': <built-in method __new__ of type object at 0x563620521500>, '__getattribute__': <slot wrapper '__getattribute__' of 'cfabric._core.EdgeFeatures' objects>, '__dir__': <method '__dir__' of 'cfabric._core.EdgeFeatures' objects>, '__dict__': <attribute '__dict__' of 'cfabric._core.EdgeFeatures' objects>, '__doc__': 'The edge features of an API (TF `E`): like `F`, each `E.<feature>` handle\\nis stored in the instance `__dict__` on first access.', '__module__': 'cfabric._core'})"
+              "value": "mappingproxy({'__new__': <built-in method __new__ of type object at 0x560ca39dc5d0>, '__getattribute__': <slot wrapper '__getattribute__' of 'cfabric._core.EdgeFeatures' objects>, '__dir__': <method '__dir__' of 'cfabric._core.EdgeFeatures' objects>, '__dict__': <attribute '__dict__' of 'cfabric._core.EdgeFeatures' objects>, '__doc__': 'The edge features of an API (TF `E`): like `F`, each `E.<feature>` handle\\nis stored in the instance `__dict__` on first access.', '__module__': 'cfabric._core'})"
             },
             "__doc__": {
               "name": "__doc__",
@@ -4269,7 +4269,7 @@
                 "description": "Read-only proxy of a mapping.",
                 "parsed": []
               },
-              "value": "mappingproxy({'__new__': <built-in method __new__ of type object at 0x5636204c4c70>, '__getattribute__': <slot wrapper '__getattribute__' of 'cfabric._core.NodeFeatures' objects>, '__dir__': <method '__dir__' of 'cfabric._core.NodeFeatures' objects>, '__dict__': <attribute '__dict__' of 'cfabric._core.NodeFeatures' objects>, '__doc__': \"The node features of an API (TF `F`): `F.<feature>` resolves to one\\nlong-lived `NodeFeature` handle, stored in the instance `__dict__` on first\\naccess so later `F.<feature>` lookups are plain attribute hits (no\\n`__getattr__` fallback) and every access shares the handle's intern table.\", '__module__': 'cfabric._core'})"
+              "value": "mappingproxy({'__new__': <built-in method __new__ of type object at 0x560ca3a08670>, '__getattribute__': <slot wrapper '__getattribute__' of 'cfabric._core.NodeFeatures' objects>, '__dir__': <method '__dir__' of 'cfabric._core.NodeFeatures' objects>, '__dict__': <attribute '__dict__' of 'cfabric._core.NodeFeatures' objects>, '__doc__': \"The node features of an API (TF `F`): `F.<feature>` resolves to one\\nlong-lived `NodeFeature` handle, stored in the instance `__dict__` on first\\naccess so later `F.<feature>` lookups are plain attribute hits (no\\n`__getattr__` fallback) and every access shares the handle's intern table.\", '__module__': 'cfabric._core'})"
             },
             "__doc__": {
               "name": "__doc__",
