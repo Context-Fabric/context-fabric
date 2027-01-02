@@ -62,8 +62,22 @@ pub(crate) fn write_compiled_to(corpus: &Corpus, file: &File, output_path: &Path
         output_path,
     )?;
     write_edge_values_section(&mut writer, &corpus.edge_features, output_path)?;
-    write_structure_section(&mut writer, corpus, output_path)?;
-    write_index_sections(&mut writer, corpus, &row_indexes, output_path)?;
+    let slot_sets: BTreeMap<u32, Vec<u32>> = corpus.oslots_items().into_iter().collect();
+    let lev_up = precompute::lev_up(
+        &slot_sets,
+        &corpus.rank(),
+        corpus.max_slot(),
+        corpus.max_node(),
+    );
+    write_structure_section(&mut writer, corpus, &lev_up, output_path)?;
+    write_index_sections(
+        &mut writer,
+        corpus,
+        &slot_sets,
+        &lev_up,
+        &row_indexes,
+        output_path,
+    )?;
     writer.flush().map_err(|source| CfError::Io {
         path: output_path.to_path_buf(),
         source,
@@ -102,22 +116,22 @@ type RowIndexEntry<'a> = (RowIndexKind, &'a str, Vec<u32>);
 fn write_index_sections<W: Write>(
     writer: &mut W,
     corpus: &Corpus,
+    slot_sets: &BTreeMap<u32, Vec<u32>>,
+    lev_up: &[Vec<u32>],
     row_indexes: &[RowIndexEntry<'_>],
     path: &Path,
 ) -> Result<()> {
     let max_slot = corpus.max_slot();
     let max_node = corpus.max_node();
-    let slot_sets: BTreeMap<u32, Vec<u32>> = corpus.oslots_items().into_iter().collect();
     let rank = corpus.rank();
 
-    let lev_up = precompute::lev_up(&slot_sets, &rank, max_slot, max_node);
     write_magic(writer, LEV_UP_MAGIC, path)?;
-    write_csr(writer, &lev_up, path)?;
+    write_csr(writer, lev_up, path)?;
 
     // levDown is indexed by non-slot nodes (`max_slot+1..=max_node`); store it
     // as a full `1..=max_node` CSR with empty rows for slots so the accessor is
     // uniform with levUp. The offsets overhead is ~max_slot u32 (negligible).
-    let lev_down = precompute::lev_down(&lev_up, &rank, max_slot, max_node);
+    let lev_down = precompute::lev_down(lev_up, &rank, max_slot, max_node);
     let mut lev_down_full = vec![Vec::new(); max_node as usize];
     for (index, row) in lev_down.iter().enumerate() {
         let node = max_slot as usize + 1 + index;
@@ -128,7 +142,7 @@ fn write_index_sections<W: Write>(
     write_magic(writer, LEV_DOWN_MAGIC, path)?;
     write_csr(writer, &lev_down_full, path)?;
 
-    let boundary = precompute::boundary(&slot_sets, &rank, max_slot);
+    let boundary = precompute::boundary(slot_sets, &rank, max_slot);
     write_magic(writer, BOUNDARY_MAGIC, path)?;
     write_csr(writer, &boundary.first_slots, path)?;
     write_csr(writer, &boundary.last_slots, path)?;
@@ -137,7 +151,7 @@ fn write_index_sections<W: Write>(
     write_row_index_section(writer, row_indexes, path)?;
 
     if max_node > 0
-        && let Some(sections) = precompute::sections_with(corpus, &lev_up, &lev_down)
+        && let Some(sections) = precompute::sections_with(corpus, lev_up, &lev_down)
     {
         write_magic(writer, SECTIONS_MAGIC, path)?;
         write_sections_section(writer, &sections, path)?;
@@ -330,8 +344,13 @@ fn write_edge_values_section<W: Write>(
     Ok(())
 }
 
-fn write_structure_section<W: Write>(writer: &mut W, corpus: &Corpus, path: &Path) -> Result<()> {
-    let Some(data) = precompute::structure(corpus) else {
+fn write_structure_section<W: Write>(
+    writer: &mut W,
+    corpus: &Corpus,
+    lev_up: &[Vec<u32>],
+    path: &Path,
+) -> Result<()> {
+    let Some(data) = precompute::structure(corpus, lev_up) else {
         return Ok(());
     };
     writer
